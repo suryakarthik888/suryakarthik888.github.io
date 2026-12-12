@@ -15,6 +15,8 @@
 :root{--ink:#1F1D26;--ink2:#4A4757;--muted:#6E6A78;--soft:#8E8A97;--line:#ECEAF0;--orange:#FF8A1F;--orange-lip:#D96A00;--green:#1E9058;--bg:#FFFFFF}
 *{box-sizing:border-box}
 
+html,body{overflow-x:hidden;overflow-x:clip}
+a,button{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img{max-width:100%}
@@ -189,7 +191,12 @@ footer.f{max-width:1180px;margin:90px auto 0;padding:26px 40px 36px;border-top:2
   .hero .txt{flex:none}
   .guy{width:100%;flex:none;margin-top:8px}
   .hero .wrap{gap:24px}
-  #contact{padding-top:72px}
+  #contact{padding-top:56px}
+  .stage{height:372px;margin-top:8px}
+  #pre .nm{left:24px;top:28px}
+  #pre .wu{left:24px;right:auto;top:52px}
+  #pre .ct{left:16px}
+  footer.f{margin-top:40px}
   .case .go{flex-wrap:wrap;gap:14px 18px}
   .case{position:relative;top:auto!important;flex-direction:column;min-height:0;border-radius:28px}
   .case .l{padding:32px 24px 28px}
@@ -1006,10 +1013,10 @@ function runDrop(slot, delay){
   setTimeout(()=>{
     const t0 = performance.now(), D = 1800; bot.style.display = 'block';
     (function f(now){
-      const p = (now - t0) / D; let x=-460,y=-260,op=0;
-      if (p<.5){ const e=1-Math.pow(1-p/.5,3); x=-460*(1-e); y=-260*(1-e); op=Math.min(1,p/.08); }
+      const p = (now - t0) / D; const k = Math.min(1, innerWidth/1000); let x=-460*k,y=-260*k,op=0;
+      if (p<.5){ const e=1-Math.pow(1-p/.5,3); x=-460*k*(1-e); y=-260*k*(1-e); op=Math.min(1,p/.08); }
       else if (p<.66){ x=0;y=0;op=1; if(!slot.classList.contains('open')){ slot.classList.add('open'); carry.style.display='none'; } }
-      else { const q=(p-.66)/.34,e=q*q; x=300*e; y=-200*e; op=1-q; }
+      else { const q=(p-.66)/.34,e=q*q; x=300*k*e; y=-200*k*e; op=1-q; }
       bot.style.opacity = op; bot.style.transform = 'translate3d('+x+'px,'+y+'px,0)';
       if (p<1) requestAnimationFrame(f); else bot.style.display='none';
     })(t0);
