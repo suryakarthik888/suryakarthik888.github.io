@@ -101,20 +101,19 @@ nav.pill .cv{flex:0 0 auto;margin:0 8px 0 10px;height:40px;padding:0 18px;border
 .sec-top{margin-bottom:48px}
 .eyebrow{display:block;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
 .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.chips li{font-weight:600;font-size:14px;color:var(--ink2);background:rgba(255,255,255,.75);border:1px solid rgba(31,29,38,.08);padding:7px 14px;border-radius:999px;transition:transform .15s ease,background .15s ease}
-.chips li:hover{transform:translateY(-2px);background:#fff}
+.chips li{font-weight:600;font-size:13px;color:var(--ink2);background:rgba(31,29,38,.06);padding:5px 10px;border-radius:6px;cursor:default}
 .case .chips{margin-top:28px;padding-top:24px;border-top:1px solid rgba(31,29,38,.1)}
 .case{transform-origin:50% 0;will-change:transform}
 .lead{margin:24px 0 0;font-weight:600;font-size:22px;line-height:1.45;letter-spacing:-.01em;max-width:420px}
 .side{flex:1 1 420px;display:flex;flex-direction:column;gap:28px;padding-top:8px}
 .blk small{display:block;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:12px}
 .edu{font-weight:600;font-size:15px}
-.path{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.path li{font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;background:#F4F2F7;color:var(--ink2);display:flex;align-items:center}
-.path li:not(:first-child):before{content:"→";margin-right:10px;color:var(--soft);font-weight:700}
-.path li:not(.cur){background:none;padding-left:0;padding-right:0}
-.path li.cur:before{color:#E8740C}
-.path li.cur{background:#FFF0E0;color:#B85A00;padding-left:14px}
+.path{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.path li{position:relative;padding-left:22px;font-weight:500;font-size:15px;line-height:1.3;color:var(--muted)}
+.path li:after{content:"";position:absolute;left:3px;top:6px;width:8px;height:8px;border-radius:50%;background:#D6D2DD}
+.path li:not(:last-child):before{content:"";position:absolute;left:6.5px;top:17px;width:1px;height:calc(100% + 1px);background:#E3E0E8}
+.path li.cur{color:var(--ink);font-weight:700}
+.path li.cur:after{background:var(--orange);box-shadow:0 0 0 4px #FFE9D2}
 
 /* about */
 #about{padding:120px 0 120px}
@@ -210,7 +209,6 @@ footer.f{max-width:1180px;margin:90px auto 0;padding:26px 40px 36px;border-top:2
   .case{flex-direction:column;min-height:0;border-radius:28px;margin-bottom:24px}
   .case:nth-of-type(1){top:76px}.case:nth-of-type(2){top:92px}
   .case .chips{margin-top:22px;padding-top:20px}
-  .chips li{font-size:13px;padding:6px 12px}
   .stats{gap:24px}
   .lead{font-size:19px}
   .row .dt{flex-basis:auto;padding:0}
@@ -611,7 +609,7 @@ footer.f{max-width:1180px;margin:90px auto 0;padding:26px 40px 36px;border-top:2
         <div class="blk"><small>My path</small>
           <ol class="path"><li>Marketing design</li><li>Product design</li><li class="cur">Games, motion &amp; characters</li></ol></div>
         <div class="blk"><small>Toolkit</small>
-          <ul class="chips"><li>Figma</li><li>Framer</li><li>Lottie</li><li>Kling AI</li><li>Claude</li></ul></div>
+          <span class="edu">Figma · Framer · Lottie · Kling AI · Claude</span></div>
         <div class="blk"><small>Education</small><span class="edu">B.Tech, Information Technology · GMRIT</span></div>
       </div>
     </div>
