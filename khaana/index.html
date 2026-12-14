@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Khaana Kya Khaun? 🍛</title>
+<meta name="description" content="Can't decide lunch? Spin the desi food wheel.">
+<meta property="og:title" content="Khaana Kya Khaun? 🍛">
+<meta property="og:description" content="Can't decide lunch? Spin the desi food wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#F6E9D8; --ink:#2C1222; --pink:#E0389A; --saffron:#F0A046; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body { font-family:Inter,system-ui,sans-serif; color:#fff; overflow:hidden;
+    background:linear-gradient(180deg,#8F2BEA 0%,#4D30DA 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding-bottom:40px; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; opacity:.18; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  header { text-align:center; }
+  h1 { font-family:Anton,sans-serif; font-weight:400; font-size:clamp(40px,11vw,64px); letter-spacing:.5px; line-height:1;
+    background:linear-gradient(180deg,#fff 30%,#FFC7E6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { opacity:.8; font-size:15px; margin-top:8px; }
+  #stage { position:relative; width:min(88vw,420px); aspect-ratio:1; margin-top:4vh; }
+  canvas { width:100%; height:100%; display:block; }
+  #ptr { position:absolute; left:50%; top:-14px; width:34px; height:52px; transform:translateX(-50%); transform-origin:50% 8px; z-index:2;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
+  #hub { position:absolute; left:50%; top:50%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; border:0;
+    background:var(--pink); color:#fff; font-family:Anton,sans-serif; font-size:clamp(16px,4.6vw,22px); letter-spacing:1px; cursor:pointer;
+    box-shadow:0 6px 0 #9E1C68, 0 10px 24px rgba(0,0,0,.3); transition:transform .12s; }
+  #hub:active { transform:translate(-50%,-46%); box-shadow:0 2px 0 #9E1C68; }
+  #hub:disabled { cursor:default; filter:saturate(.7); }
+  .hint { margin-top:5vh; font-size:14px; opacity:.75; text-align:center; }
+  footer { position:fixed; bottom:14px; font-size:12px; opacity:.7; }
+  footer a { color:#fff; }
+  /* result */
+  #res { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; z-index:5; color:var(--ink); }
+  #res.on { display:flex; }
+  #wipe { position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%; background:var(--cream); transform:translate(-50%,-50%) scale(0); }
+  #res.on #wipe { animation:wipe .45s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes wipe { to { transform:translate(-50%,-50%) scale(400); } }
+  #burst { position:absolute; width:min(130vw,760px); height:min(130vw,760px); left:calc(50% - min(65vw,380px)); top:calc(42% - min(65vw,380px)); transform:scale(0); }
+  #res.on #burst { animation:pop .5s .12s cubic-bezier(.3,1.6,.5,1) forwards, spin 14s linear infinite; }
+  @keyframes pop { to { transform:scale(1); } }
+  @keyframes spin { from { rotate:0deg; } to { rotate:360deg; } }
+  #food { position:relative; width:min(62vw,320px); transform:scale(0) rotate(-8deg); margin-top:-6vh; }
+  #res.on #food { animation:foodpop .55s .18s cubic-bezier(.3,1.7,.5,1) forwards; }
+  @keyframes foodpop { to { transform:scale(1) rotate(0); } }
+  #res h2 { position:relative; font-family:Anton,sans-serif; font-weight:400; font-size:clamp(38px,10vw,58px); margin-top:3vh; opacity:0; text-align:center; line-height:1.05; }
+  #res .line { position:relative; font-size:16px; font-weight:700; margin-top:8px; opacity:0; text-align:center; padding:0 24px; }
+  #res.on h2, #res.on .line, #res.on .btns { animation:up .4s .5s ease-out forwards; }
+  @keyframes up { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  .btns { position:relative; display:flex; gap:12px; margin-top:4vh; opacity:0; }
+  .btns button, .btns a { font:700 15px Inter,sans-serif; border-radius:999px; padding:14px 22px; border:0; cursor:pointer; text-decoration:none; }
+  #again { background:var(--ink); color:#fff; }
+  #share { background:var(--pink); color:#fff; }
+  .conf { position:absolute; width:14px; height:10px; background:#8CD43A; clip-path:polygon(50% 0,100% 100%,0 100%); left:50%; top:42%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KHAANA KYA KHAUN?</h1>
+  <p>Can't decide? Let the wheel decide 🍽️</p>
+</header>
+<div id="stage">
+  <svg id="ptr" viewBox="0 0 34 52"><path d="M3 0h28l-11 50h-6z" fill="#2C1222"/><circle cx="17" cy="9" r="4" fill="#E0389A"/></svg>
+  <canvas id="c"></canvas>
+  <button id="hub" aria-label="Spin the wheel">SPIN</button>
+</div>
+<div class="hint">Tap SPIN. No cheating 😤</div>
+<footer>made by <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a></footer>
+
+<div id="res" role="dialog" aria-live="polite">
+  <div id="wipe"></div>
+  <svg id="burst" viewBox="-100 -100 200 200"></svg>
+  <div id="confs"></div>
+  <img id="food" alt="">
+  <h2 id="name"></h2>
+  <div class="line" id="line"></div>
+  <div class="btns"><button id="again">Spin again</button><a id="share" target="_blank" rel="noopener">Share on X</a></div>
+</div>
+
+<script>
+const URL_ = 'https://suryakarthik888.github.io/khaana/';
+const FOODS = [
+  { id:'dosa', name:'Masala Dosa', line:'Crispy outside, aloo inside. Perfect.' },
+  { id:'vadapav', name:'Vada Pav', line:'Cheap, fast, legendary.' },
+  { id:'panipuri', name:'Pani Puri', line:'Bhaiya, ek aur 🙏' },
+  { id:'samosa', name:'Samosa', line:'Chutney extra. Diet tomorrow.' },
+  { id:'idli', name:'Idli Sambar', line:'Light lunch, happy tummy.' },
+  { id:'pavbhaji', name:'Pav Bhaji', line:'Extra butter wala, obviously.' },
+  { id:'biry34', name:'Biryani', line:'Aaj toh biryani hi banta hai 🍛' },
+];
+const N = FOODS.length, SEG = 2 * Math.PI / N;
+const imgs = FOODS.map(f => { const i = new Image(); i.src = 'img/' + f.id + '.webp'; return i; });
+const top_ = new Image(); top_.src = 'img/birytop.webp';
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let rot = -Math.PI / 2 - SEG * 0.5 + Math.random() * 0.2, spinning = false;
+function size() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; draw(); }
+function draw() {
+  const W = cv.width, R = W / 2 - 4, c = W / 2;
+  ctx.clearRect(0, 0, W, W);
+  // rim
+  ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fillStyle = '#F0A046'; ctx.fill();
+  ctx.lineWidth = R * .035; ctx.strokeStyle = '#C86E28'; ctx.stroke();
+  const r2 = R * .9;
+  for (let i = 0; i < N; i++) {
+    const a0 = rot + (i - .5) * SEG;
+    ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, r2, a0, a0 + SEG); ctx.closePath();
+    ctx.fillStyle = i % 2 ? '#EEE2D4' : '#FCF4E8'; ctx.fill();
+    ctx.strokeStyle = '#DCC8B9'; ctx.lineWidth = R * .012; ctx.stroke();
+  }
+  // studs on rim
+  for (let i = 0; i < N * 2; i++) { const a = rot + i * SEG / 2; ctx.beginPath(); ctx.arc(c + Math.cos(a) * R * .95, c + Math.sin(a) * R * .95, R * .018, 0, 7); ctx.fillStyle = '#FFF3DA'; ctx.fill(); }
+  // foods
+  for (let i = 0; i < N; i++) {
+    const a = rot + i * SEG, im = imgs[i]; if (!im.complete || !im.naturalWidth) continue;
+    const s = R * .42, k = s / Math.max(im.naturalWidth, im.naturalHeight);
+    ctx.save(); ctx.translate(c + Math.cos(a) * R * .6, c + Math.sin(a) * R * .6); ctx.rotate(a + Math.PI / 2);
+    ctx.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); ctx.restore();
+  }
+}
+imgs.forEach(i => i.onload = draw); addEventListener('resize', size); size();
+
+// sound
+let ac;
+function au() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+function tick() {
+  const a = au(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = 'square'; o.frequency.value = 1900; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + .05);
+}
+function ding() {
+  const a = au(), t = a.currentTime;
+  [784, 1175, 1568].forEach((f, k) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t + k * .07); g.gain.exponentialRampToValueAtTime(.12, t + k * .07 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + k * .07 + .9);
+    o.connect(g).connect(a.destination); o.start(t + k * .07); o.stop(t + k * .07 + 1); });
+}
+
+const ptr = document.getElementById('ptr'), hub = document.getElementById('hub');
+let flick = 0;
+function spin() {
+  if (spinning) return; spinning = true; hub.disabled = true; au();
+  const pick = Math.floor(Math.random() * N);
+  const jitter = (Math.random() - .5) * SEG * .6;
+  // pointer is at -PI/2; food i sits at rot + i*SEG
+  let target = -Math.PI / 2 - pick * SEG + jitter;
+  const turns = 5 + Math.floor(Math.random() * 2);
+  while (target < rot) target += 2 * Math.PI;
+  target += turns * 2 * Math.PI;
+  const start = rot, dist = target - start, dur = 4600 + Math.random() * 800, t0 = performance.now();
+  let lastSeg = Math.floor((-Math.PI / 2 - start) / SEG + .5);
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+    rot = start + dist * e;
+    const seg = Math.floor((-Math.PI / 2 - rot) / SEG + .5);
+    if (seg !== lastSeg) { lastSeg = seg; tick(); flick = 1; }
+    flick *= .82; ptr.style.transform = `translateX(-50%) rotate(${-flick * 18}deg)`;
+    draw();
+    if (p < 1) requestAnimationFrame(frame); else setTimeout(() => show(pick), 350);
+  }
+  requestAnimationFrame(frame);
+}
+hub.onclick = spin;
+
+// result
+const res = document.getElementById('res'), burst = document.getElementById('burst');
+function star(r1, r2, n, col, rot0) {
+  let d = ''; for (let k = 0; k < n * 2; k++) { const r = k % 2 ? r2 : r1, a = (rot0 + k * 180 / n) * Math.PI / 180; d += (k ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }
+  return `<path d="${d}Z" fill="${col}"/>`;
+}
+burst.innerHTML = star(100, 58, 9, '#F5A623', 0) + star(76, 47, 9, '#E8452C', 20) + star(58, 43, 9, '#F7C64A', 10);
+function show(i) {
+  const f = FOODS[i];
+  document.getElementById('food').src = 'img/' + f.id + '.webp';
+  document.getElementById('name').textContent = f.name.toUpperCase();
+  document.getElementById('line').textContent = f.line;
+  const txt = `the wheel said ${f.name} for lunch 🍽️ spin yours 👇\n${URL_}`;
+  document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(txt);
+  const cf = document.getElementById('confs'); cf.innerHTML = '';
+  for (let k = 0; k < 22; k++) {
+    const d = document.createElement('div'); d.className = 'conf'; const a = Math.random() * 6.28, r = 160 + Math.random() * 240;
+    d.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r + 120}px)) rotate(${Math.random() * 720}deg)`, opacity: 0 }],
+      { duration: 1100 + Math.random() * 500, delay: 150, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+    cf.appendChild(d);
+  }
+  res.classList.remove('on'); void res.offsetWidth; res.classList.add('on'); ding();
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+document.getElementById('again').onclick = () => { res.classList.remove('on'); spinning = false; hub.disabled = false; setTimeout(spin, 250); };
+</script>
+</body>
+</html>
