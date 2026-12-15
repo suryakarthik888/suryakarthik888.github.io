@@ -39,14 +39,15 @@
   #wipe { position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%; background:var(--cream); transform:translate(-50%,-50%) scale(0); }
   #res.on #wipe { animation:wipe .45s cubic-bezier(.2,.7,.2,1) forwards; }
   @keyframes wipe { to { transform:translate(-50%,-50%) scale(400); } }
-  #burst { position:absolute; width:min(130vw,760px); height:min(130vw,760px); left:calc(50% - min(65vw,380px)); top:calc(42% - min(65vw,380px)); transform:scale(0); }
+  #hero { position:relative; width:min(68vw,330px); aspect-ratio:1; display:flex; align-items:center; justify-content:center; }
+  #burst { position:absolute; left:-22%; top:-22%; width:144%; height:144%; transform:scale(0); }
   #res.on #burst { animation:pop .5s .12s cubic-bezier(.3,1.6,.5,1) forwards, spin 14s linear infinite; }
   @keyframes pop { to { transform:scale(1); } }
   @keyframes spin { from { rotate:0deg; } to { rotate:360deg; } }
-  #food { position:relative; width:min(62vw,320px); transform:scale(0) rotate(-8deg); margin-top:-6vh; }
+  #food { position:relative; width:92%; transform:scale(0) rotate(-8deg); }
   #res.on #food { animation:foodpop .55s .18s cubic-bezier(.3,1.7,.5,1) forwards; }
   @keyframes foodpop { to { transform:scale(1) rotate(0); } }
-  #res h2 { position:relative; font-family:Anton,sans-serif; font-weight:400; font-size:clamp(38px,10vw,58px); margin-top:3vh; opacity:0; text-align:center; line-height:1.05; }
+  #res h2 { position:relative; font-family:Anton,sans-serif; font-weight:400; font-size:clamp(38px,10vw,58px); margin-top:calc(min(68vw,330px) * .3); opacity:0; text-align:center; line-height:1.05; }
   #res .line { position:relative; font-size:16px; font-weight:700; margin-top:8px; opacity:0; text-align:center; padding:0 24px; }
   #res.on h2, #res.on .line, #res.on .btns { animation:up .4s .5s ease-out forwards; }
   @keyframes up { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
@@ -54,7 +55,7 @@
   .btns button, .btns a { font:700 15px Inter,sans-serif; border-radius:999px; padding:14px 22px; border:0; cursor:pointer; text-decoration:none; }
   #again { background:var(--ink); color:#fff; }
   #share { background:var(--pink); color:#fff; }
-  .conf { position:absolute; width:14px; height:10px; background:#8CD43A; clip-path:polygon(50% 0,100% 100%,0 100%); left:50%; top:42%; }
+  .conf { position:absolute; width:14px; height:10px; background:#8CD43A; clip-path:polygon(50% 0,100% 100%,0 100%); left:50%; top:50%; }
 </style>
 </head>
 <body>
@@ -72,9 +73,11 @@
 
 <div id="res" role="dialog" aria-live="polite">
   <div id="wipe"></div>
-  <svg id="burst" viewBox="-100 -100 200 200"></svg>
-  <div id="confs"></div>
-  <img id="food" alt="">
+  <div id="hero">
+    <svg id="burst" viewBox="-100 -100 200 200"></svg>
+    <div id="confs"></div>
+    <img id="food" alt="">
+  </div>
   <h2 id="name"></h2>
   <div class="line" id="line"></div>
   <div class="btns"><button id="again">Spin again</button><a id="share" target="_blank" rel="noopener">Share on X</a></div>
