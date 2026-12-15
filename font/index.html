@@ -47,7 +47,7 @@
   .dots{display:flex;gap:5px;margin-top:14px}
   .dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
   .dots i.ok{background:var(--green)} .dots i.no{background:var(--red)} .dots i.cur{background:var(--white)}
-  .stage{margin-top:18px;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 #000;min-height:210px;display:flex;align-items:center;justify-content:center;padding:22px 16px;position:relative;overflow:hidden}
+  .stage{margin-top:18px;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 #000;min-height:210px;display:flex;align-items:center;justify-content:center;padding:22px 16px;position:relative;overflow:visible}
   .word{font-size:clamp(40px,12vw,58px);line-height:1.08;text-align:center;word-break:break-word;opacity:0;transform:scale(.92);transition:opacity .18s, transform .25s cubic-bezier(.2,1.6,.4,1)}
   .word.in{opacity:1;transform:none}
   .timer{height:8px;background:#1E1C25;border-radius:4px;margin-top:16px;overflow:hidden}
@@ -94,15 +94,26 @@
   .join button{appearance:none;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);font:800 16px Inter;padding:0 16px;border-radius:12px;box-shadow:3px 3px 0 #000;cursor:pointer}
   .join button:disabled{opacity:.5}
   .pts{color:var(--muted);font-weight:600;font-size:15px;margin-top:10px}
+  /* ❄️ winter theme */
+  .snowy{position:relative}
+  .cap{position:absolute;left:-9px;top:-13px;width:calc(100% + 18px);height:34px;fill:#C9F1FA;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
+  .btn.snowy .cap{top:-12px;height:26px}
+  .rank.snowy .cap{top:-14px;height:28px}
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .drift{position:fixed;left:0;right:0;bottom:0;height:46px;pointer-events:none;z-index:0}
+  .drift svg{width:100%;height:100%;display:block;fill:#C9F1FA}
+  .app{z-index:1;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
   .load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12px "Space Mono",monospace;color:rgba(18,17,23,.5)}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="drift" aria-hidden="true"><svg viewBox="0 0 400 46" preserveAspectRatio="none"><path d="M0,22 C40,8 80,10 120,20 C160,30 190,30 230,18 C270,6 310,6 350,16 C370,21 388,20 400,14 L400,46 L0,46 Z"/></svg></div>
 <div class="app">
   <!-- START -->
   <section class="screen on" id="s-start">
     <div class="tag">FOR DESIGNERS 🔤</div>
-    <h1>Guess the<br><span>Font</span></h1>
+    <h1>Guess the<br><span class="snowy"><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg>Font</span></h1>
     <p class="sub">10 rounds. 8 seconds each.<br>How good is your font eye?</p>
     <div class="specimens">
       <div class="spec" style="font-family:'Playfair Display'">Aa</div>
@@ -111,7 +122,7 @@
       <div class="spec" style="font-family:'Space Mono'">Aa</div>
     </div>
     <div class="grow"></div>
-    <button class="btn" id="start">Start game</button>
+    <button class="btn snowy" id="start"><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg>Start game</button>
     <p class="foot">made by <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a></p>
   </section>
 
@@ -122,7 +133,7 @@
       <span style="display:flex;align-items:center;gap:6px"><button class="mute" id="mute" aria-label="Sound on">🔊</button><span class="score">Score <b id="score">0</b></span></span>
     </div>
     <div class="dots" id="dots"></div>
-    <div class="stage" id="stage"><div class="word" id="word"></div><div class="pop" id="pop">+1</div></div>
+    <div class="stage snowy" id="stage"><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg><div class="word" id="word"></div><div class="pop" id="pop">+1</div></div>
     <div class="timer"><i id="bar"></i></div>
     <p class="q">Which font is this?</p>
     <div class="opts" id="opts"></div>
@@ -133,7 +144,7 @@
   <section class="screen" id="s-end">
     <div class="tag">YOUR RESULT</div>
     <div class="big"><span id="final">0</span><small>/10</small></div>
-    <div class="rank" id="rank"></div>
+    <div class="rank snowy"><span id="rank"></span><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg></div>
     <p class="line" id="line"></p>
     <p class="pts" id="pts"></p>
     <div class="board" id="board">
@@ -144,7 +155,7 @@
     <div class="missed" id="missed"></div>
     <div class="grow"></div>
     <div class="row">
-      <button class="btn" id="share">Share my score on X</button>
+      <button class="btn snowy" id="share"><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg>Share my score on X</button>
       <button class="btn ghost" id="again">Play again</button>
     </div>
   </section>
@@ -160,7 +171,7 @@ const FONTS = {
 };
 const CAT = {}; Object.entries(FONTS).forEach(([c,l])=>l.forEach(f=>CAT[f]=c));
 const ALL = Object.keys(CAT);
-const WORDS = ['Pixel perfect','Ship it','Hello World','Chai break','Kerning','Final_v2_final','Make it pop','Dark mode','Auto layout','Design system','Make the logo bigger','Lorem ipsum','Just one more tweak','Hug contents','Ctrl + Z','Bangalore','Figma file'];
+const WORDS = ['Secret Santa','Jingle bells','Happy 2027','Snow day','Pixel perfect','Ship it','Hello World','Chai break','Kerning','Final_v2_final','Make it pop','Dark mode','Auto layout','Design system','Make the logo bigger','Lorem ipsum','Just one more tweak','Hug contents','Ctrl + Z','Bangalore','Figma file'];
 const RANKS = [
   [10,'Type God 👑','Perfect score. Typographers fear you.'],
   [8,'Kerning King 🔍','You notice when the spacing is off by 1px.'],
@@ -306,6 +317,33 @@ $('share').onclick = ()=>{
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/font/'), '_blank', 'noopener');
 };
 setMute();
+
+/* ❄️ falling snow: sparse dots + star flakes, like a cosy app home screen */
+(function(){
+  const c=document.getElementById('snow'), x=c.getContext('2d'); let W,H,dpr,flakes=[];
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; c.width=W*dpr; c.height=H*dpr; x.setTransform(dpr,0,0,dpr,0,0); }
+  function mk(y){ const star=Math.random()<.38; return {x:Math.random()*W, y:y??Math.random()*H, star, r: star? 7+Math.random()*5 : 2+Math.random()*3.2,
+    v: 18+Math.random()*26, sw: .6+Math.random()*1.2, ph: Math.random()*6.28, rot: Math.random()*6.28, vr:(Math.random()-.5)*.8, a:.75+Math.random()*.25}; }
+  function init(){ size(); const n=Math.round(Math.min(34, W*H/16000)); flakes=Array.from({length:n},()=>mk()); }
+  function draw(f){
+    x.globalAlpha=f.a; x.fillStyle=x.strokeStyle='#B8ECF8';
+    if(!f.star){ x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill(); return; }
+    x.save(); x.translate(f.x,f.y); x.rotate(f.rot); x.lineWidth=Math.max(2,f.r*.32); x.lineCap='round'; x.beginPath();
+    for(let k=0;k<3;k++){ const a=k*Math.PI/3; x.moveTo(Math.cos(a)*f.r,Math.sin(a)*f.r); x.lineTo(-Math.cos(a)*f.r,-Math.sin(a)*f.r); }
+    x.stroke(); x.restore();
+  }
+  let last=performance.now();
+  function tick(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now; x.clearRect(0,0,W,H);
+    for(const f of flakes){
+      if(!still){ f.ph+=dt*f.sw; f.y+=f.v*dt; f.x+=Math.sin(f.ph)*12*dt; f.rot+=f.vr*dt; if(f.y>H+14) Object.assign(f, mk(-14)); }
+      draw(f);
+    }
+    x.globalAlpha=1; if(!still) requestAnimationFrame(tick);
+  }
+  addEventListener('resize', size); init(); requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
