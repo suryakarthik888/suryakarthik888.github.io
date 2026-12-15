@@ -108,6 +108,7 @@ const ALL = [
   { id:'idli', name:'Idli Sambar', line:'Light lunch, happy tummy.' },
   { id:'pavbhaji', name:'Pav Bhaji', line:'Extra butter wala, obviously.' },
   { id:'paneertikka', name:'Paneer Tikka', line:'Veg protein, fully loaded 💪' },
+  { id:'paneerbiryani', name:'Paneer Biryani', line:'Biryani for the veg gang 🧀' },
   { id:'biry34', name:'Biryani', line:'Aaj toh biryani hi banta hai 🍛', nv:1 },
   { id:'tandoori', name:'Tandoori Chicken', line:'High protein, full josh 💪', nv:1 },
   { id:'chicken65', name:'Chicken 65', line:'Spicy, crispy, no regrets 🌶️', nv:1 },
@@ -146,8 +147,8 @@ function draw() {
   // foods
   for (let i = 0; i < N; i++) {
     const a = rot + i * SEG, im = imgs[i]; if (!im.complete || !im.naturalWidth) continue;
-    const s = R * .42 * Math.min(1.3, Math.max(.82, 8 / N)), k = s / Math.max(im.naturalWidth, im.naturalHeight);
-    ctx.save(); ctx.translate(c + Math.cos(a) * R * .6, c + Math.sin(a) * R * .6); ctx.rotate(a + Math.PI / 2);
+    const s = R * .42 * Math.min(1.3, Math.max(.6, 8 / N)), k = s / Math.max(im.naturalWidth, im.naturalHeight);
+    ctx.save(); ctx.translate(c + Math.cos(a) * R * (N > 10 ? .64 : .6), c + Math.sin(a) * R * (N > 10 ? .64 : .6)); ctx.rotate(a + Math.PI / 2);
     ctx.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); ctx.restore();
   }
 }
