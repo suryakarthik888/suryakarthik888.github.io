@@ -68,18 +68,19 @@
   .pop{position:absolute;top:12px;right:14px;font:800 13px/1 "Inter";background:var(--ink);color:var(--card);padding:6px 9px;border-radius:999px;opacity:0;transform:translateY(6px);transition:.2s}
   .pop.on{opacity:1;transform:none}
   /* result */
-  .big{font:900 clamp(96px,30vw,140px)/.9 "Archivo Black",sans-serif;margin-top:26px;letter-spacing:-.03em}
+  .big{font:900 clamp(80px,24vw,112px)/.9 "Archivo Black",sans-serif;margin-top:18px;letter-spacing:-.03em}
   .big small{font-size:.4em;color:var(--muted)}
   .rank{display:inline-block;align-self:flex-start;margin-top:16px;background:var(--card);color:var(--ink);font:900 26px/1.1 "Archivo Black",sans-serif;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 #000;transform:rotate(-2deg)}
-  .line{color:#C9C5D3;font-size:16px;line-height:1.45;margin-top:18px}
-  .missed{margin-top:18px;border-top:1.5px solid var(--line);padding-top:14px}
+  .line{color:#C9C5D3;font-size:15px;line-height:1.45;margin-top:14px}
+  .missed{margin-top:14px;border-top:1.5px solid var(--line);padding-top:14px}
   .missed h3{font:700 12px/1 "Space Mono",monospace;color:var(--muted);margin:0 0 10px;letter-spacing:.06em}
   .missed div{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;gap:12px}
   .missed .s{font-size:24px;color:var(--white)}
   .missed .n{font-size:13px;color:var(--muted);white-space:nowrap}
-  .row{display:grid;gap:10px;margin-top:22px}
+  .row{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;position:sticky;bottom:0;z-index:5;margin:18px -18px 0;padding:14px 18px calc(74px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(18,17,23,0) 0,rgba(18,17,23,0) 70px,var(--bg) 70px,var(--bg) 80%,rgba(18,17,23,0))}
+  .row .btn{font-size:17px;padding:16px 12px}
   .mute{appearance:none;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px}
-  .board{margin-top:20px;border:2px solid var(--line);border-radius:16px;padding:14px 14px 8px;background:#17161C}
+  .board{margin-top:16px;border:2px solid var(--line);border-radius:16px;padding:14px 14px 8px;background:#17161C}
   .board h3{font:700 12px/1 "Space Mono",monospace;color:var(--muted);margin:0 0 10px;letter-spacing:.06em;display:flex;justify-content:space-between}
   .board ol{list-style:none;margin:0;padding:0}
   .board li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:9px 4px;border-top:1px solid var(--line);font-weight:700;font-size:16px}
@@ -93,15 +94,15 @@
   .join input:focus{border-color:var(--card)}
   .join button{appearance:none;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);font:800 16px Inter;padding:0 16px;border-radius:12px;box-shadow:3px 3px 0 #000;cursor:pointer}
   .join button:disabled{opacity:.5}
-  .pts{color:var(--muted);font-weight:600;font-size:15px;margin-top:10px}
+  .pts{color:var(--card);font-weight:800}
   /* ❄️ winter theme */
   .snowy{position:relative}
   .cap{position:absolute;left:-9px;top:-13px;width:calc(100% + 18px);height:34px;fill:#C9F1FA;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
   .btn.snowy .cap{top:-12px;height:26px}
   .rank.snowy .cap{top:-14px;height:28px}
   #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-  .drift{position:fixed;left:0;right:0;bottom:0;height:24px;pointer-events:none;z-index:0}
-  .snowman{position:fixed;right:14px;bottom:10px;width:34px;height:46px;pointer-events:none;z-index:0;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
+  .drift{z-index:6 !important;position:fixed;left:0;right:0;bottom:0;height:calc(24px + env(safe-area-inset-bottom));pointer-events:none;z-index:0}
+  .snowman{position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));width:42px;height:56px;pointer-events:none;z-index:6;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
   @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
   @media (prefers-reduced-motion: reduce){.snowman{animation:none}}
   .drift svg{width:100%;height:100%;display:block;fill:#C9F1FA}
@@ -159,9 +160,8 @@
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="tag">YOUR RESULT</div><button class="mute" id="mute2" aria-label="Sound on">🔊</button></div>
     <div class="big"><span id="final">0</span><small>/10</small></div>
     <div class="rank snowy"><span id="rank"></span><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg></div>
-    <p class="line" id="line"></p>
-    <p class="pts" id="pts"></p>
-    <div class="board" id="board">
+    <p class="line"><span id="line"></span> <span class="pts" id="pts"></span></p>
+        <div class="board" id="board">
       <h3><span>TODAY'S TOP 10</span><span id="lbNote"></span></h3>
       <ol id="lbList"></ol>
       <form class="join" id="join"><input id="nm" maxlength="16" placeholder="Your name or X handle" autocomplete="nickname"><button id="sv">Add me</button></form>
@@ -169,7 +169,7 @@
     <div class="missed" id="missed"></div>
     <div class="grow"></div>
     <div class="row">
-      <button class="btn" id="share">Share my score on X</button>
+      <button class="btn" id="share">Share on X</button>
       <button class="btn ghost" id="again">Play again</button>
     </div>
   </section>
@@ -273,11 +273,11 @@ function go(){ clearTimeout(autoNext); if(!locked) return; state.i++; state.i<RO
 function end(){
   const s = state.score; const [ ,rank,line] = RANKS.find(r=>s>=r[0]);
   $('final').textContent = s; $('rank').textContent = rank; $('line').textContent = line;
-  const miss = state.rounds.filter((r,k)=>!state.res[k]).slice(0,4);
+  const miss = state.rounds.filter((r,k)=>!state.res[k]).slice(0,3);
   $('missed').innerHTML = miss.length ? '<h3>THE ONES THAT GOT YOU</h3>' + miss.map(r=>`<div><span class="s" style="font-family:'${r.font}',serif">${r.word}</span><span class="n">${r.font}</span></div>`).join('') : '';
   $('missed').style.display = miss.length?'block':'none';
   state.rank = rank;
-  $('pts').textContent = `${state.pts} points (speed counts)`;
+  $('pts').textContent = `${state.pts} pts`;
   $('nm').value = myName; $('join').style.display='flex'; $('sv').disabled=false; $('sv').textContent='Add me';
   show('s-end'); loadBoard(null);
   beep(523,.1); setTimeout(()=>beep(659,.1),90); setTimeout(()=>beep(784,.14),180);
