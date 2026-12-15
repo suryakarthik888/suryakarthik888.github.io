@@ -323,9 +323,13 @@ setMute();
 const XMAS = (function(){
   let ctx, master, on=false, timers=[];
   const N = m => 440*Math.pow(2,(m-69)/12);
-  function level(){ if(master) master.gain.setTargetAtTime(soundOn ? .55 : 0, ctx.currentTime, .15); }
+  function level(){ if(master) master.gain.setTargetAtTime(soundOn ? .9 : 0, ctx.currentTime, .15); }
   function start(){
-    if(on) return; try{ ctx = ac = ac || new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+    if(on) return;
+    // iPhone: let web audio play even when the ring/silent switch is on silent
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    try{ const el=new Audio('data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA'); el.loop=true; el.volume=0.01; el.setAttribute('playsinline',''); el.play().catch(()=>{}); window.__keepAlive=el; }catch(e){}
+    try{ ctx = ac = ac || new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
     ctx.resume && ctx.resume(); on=true;
     master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); level();
     pad(); twinkleLoop(); events();
@@ -333,7 +337,7 @@ const XMAS = (function(){
   // soft warm pad, slow chord changes (C Am F G)
   function pad(){
     const chords=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]], lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.connect(master);
-    const g=ctx.createGain(); g.gain.value=0; g.connect(lp); g.gain.setTargetAtTime(.022, ctx.currentTime, 2);
+    const g=ctx.createGain(); g.gain.value=0; g.connect(lp); g.gain.setTargetAtTime(.045, ctx.currentTime, 1.5);
     const osc=[0,1,2].map(i=>{ const o=ctx.createOscillator(), o2=ctx.createOscillator(); o.type=o2.type='triangle'; o2.detune.value=7; o.connect(g); o2.connect(g); o.start(); o2.start(); return [o,o2]; });
     let k=0; const set=()=>{ const ch=chords[k++%4]; osc.forEach((p,i)=>p.forEach(o=>o.frequency.setTargetAtTime(N(ch[i]), ctx.currentTime, .6))); };
     set(); timers.push(setInterval(set, 4000));
@@ -348,7 +352,7 @@ const XMAS = (function(){
   }
   function twinkleLoop(){
     const notes=[84,86,88,91,93,96];
-    const go=()=>{ chime(notes[Math.random()*notes.length|0], .022+Math.random()*.012); timers.push(setTimeout(go, 1400+Math.random()*1800)); };
+    const go=()=>{ chime(notes[Math.random()*notes.length|0], .05+Math.random()*.02); timers.push(setTimeout(go, 1400+Math.random()*1800)); };
     timers.push(setTimeout(go, 900));
   }
   // sleigh bells: a quick shake of small metallic hits
@@ -357,10 +361,10 @@ const XMAS = (function(){
     for(let i=0;i<n;i++){
       const t=t0 + i*(.05+Math.random()*.035) + (i>n/2 ? .12 : 0);
       [2350,3480,5170].forEach((f,j)=>{ const o=ctx.createOscillator(), v=ctx.createGain(); o.type='sine'; o.frequency.value=f*(1+(Math.random()-.5)*.04);
-        v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.018/(j+1),t+.002); v.gain.exponentialRampToValueAtTime(.0001,t+.18+.1*Math.random());
+        v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.04/(j+1),t+.002); v.gain.exponentialRampToValueAtTime(.0001,t+.18+.1*Math.random());
         o.connect(v).connect(master); o.start(t); o.stop(t+.35); });
       const b=ctx.createBuffer(1, ctx.sampleRate*.04|0, ctx.sampleRate), d=b.getChannelData(0); for(let k=0;k<d.length;k++) d[k]=(Math.random()*2-1)*(1-k/d.length);
-      const s=ctx.createBufferSource(), hp=ctx.createBiquadFilter(), v=ctx.createGain(); s.buffer=b; hp.type='highpass'; hp.frequency.value=6000; v.gain.value=.03;
+      const s=ctx.createBufferSource(), hp=ctx.createBiquadFilter(), v=ctx.createGain(); s.buffer=b; hp.type='highpass'; hp.frequency.value=6000; v.gain.value=.06;
       s.connect(hp).connect(v).connect(master); s.start(t);
     }
   }
@@ -376,7 +380,7 @@ const XMAS = (function(){
       const b=ctx.createBuffer(1, ctx.sampleRate*.12|0, ctx.sampleRate), d=b.getChannelData(0); for(let k=0;k<d.length;k++) d[k]=(Math.random()*2-1)*(1-k/d.length);
       const ns=ctx.createBufferSource(), nb=ctx.createBiquadFilter(), ng=ctx.createGain(); ns.buffer=b; nb.type='bandpass'; nb.frequency.value=1200; nb.Q.value=1; ng.gain.value=.25; ns.connect(nb).connect(ng).connect(sum); ns.start(t);
       sum.connect(env).connect(master);
-      env.gain.setValueAtTime(0,t); env.gain.linearRampToValueAtTime(.55,t+.05); env.gain.setValueAtTime(.55,t+.14); env.gain.exponentialRampToValueAtTime(.0001,t+.32);
+      env.gain.setValueAtTime(0,t); env.gain.linearRampToValueAtTime(.9,t+.05); env.gain.setValueAtTime(.9,t+.14); env.gain.exponentialRampToValueAtTime(.0001,t+.32);
       o.start(t); vib.start(t); o.stop(t+.36); vib.stop(t+.36);
     }
   }
@@ -384,7 +388,7 @@ const XMAS = (function(){
   function events(){
     let count=0;
     const go=()=>{ count++; (count%3===2 ? hoho : bells)(); timers.push(setTimeout(go, 8000+Math.random()*4000)); };
-    timers.push(setTimeout(go, 3500));
+    timers.push(setTimeout(go, 2000));
   }
   return {start, level};
 })();
