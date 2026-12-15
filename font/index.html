@@ -307,7 +307,7 @@ $('join').addEventListener('submit', async e=>{
     $('join').style.display='none'; loadBoard({name,score:state.pts});
   }catch(err){ $('sv').disabled=false; $('sv').textContent='Try again'; }
 });
-$('start').onclick = ()=>{ beep(600,.05); XMAS.start(); newGame(); };
+$('start').onclick = ()=>{ beep(600,.05); newGame(); };
 $('again').onclick = ()=>newGame();
 $('opts').addEventListener('click', e=>{ const b=e.target.closest('.opt'); if(b && !locked){ e.stopPropagation(); answer(b); } });
 $('s-game').addEventListener('click', e=>{ if(locked && !e.target.closest('.mute')) go(); });
