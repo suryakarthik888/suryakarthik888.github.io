@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desi Auto 🛺</title>
+<meta name="description" content="A pixel-art auto rickshaw made of stacked slices. Drag to spin it.">
+<meta property="og:title" content="Desi Auto 🛺">
+<meta property="og:description" content="A pixel-art auto rickshaw made of stacked slices. Drag to spin it.">
+<meta name="theme-color" content="#7CCBF2">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#7CCBF2;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;color:#13233A;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .top{position:fixed;left:0;right:0;top:0;padding:calc(18px + env(safe-area-inset-top)) 20px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+  .title{font-weight:900;font-size:30px;letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 #13233A}
+  .sub{font-weight:700;font-size:14px;color:#13233A;opacity:.7;margin-top:4px}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:0 20px calc(22px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  button{appearance:none;border:3px solid #13233A;background:#FFD23F;color:#13233A;font:800 16px/1 inherit;font-family:inherit;padding:14px 18px;border-radius:14px;box-shadow:4px 4px 0 #13233A;cursor:pointer}
+  button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #13233A}
+  button.alt{background:#fff}
+  .credit{position:fixed;right:14px;top:calc(22px + env(safe-area-inset-top));font-weight:700;font-size:12px;color:#13233A;opacity:.6;pointer-events:auto;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><div><div class="title">Desi Auto 🛺</div><div class="sub">drag to spin · made of 22 slices</div></div></div>
+<a class="credit" href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a>
+<div class="bar"><button id="slices">Show slices</button><button class="alt" id="spin">Auto spin: on</button></div>
+<script>
+/* ---------- voxel model: x = length (front at high x), y = width, z = height ---------- */
+const LX=30, LY=16, LZ=22;
+const C={
+  green:[46,158,72], green2:[34,120,56], yellow:[255,201,40], yellow2:[232,168,18],
+  black:[30,30,38], grey:[130,138,150], white:[245,244,236], glass:[150,216,240],
+  seat:[122,62,42], light:[255,240,150], red:[230,60,60], plate:[250,250,250]
+};
+function vox(x,y,z){
+  const cy=(LY-1)/2;
+  // wheels (discs in the x-z plane)
+  const wheel=(wx,wz,r,y0,y1)=> y>=y0&&y<=y1 && (x-wx)**2+(z-wz)**2<=r*r;
+  if(wheel(25,2.5,2.6,7,8)||wheel(6,2.5,2.6,1,2)||wheel(6,2.5,2.6,13,14)){
+    const d=Math.hypot(x-(x>15?25:6), z-2.5); return d<1.2?C.grey:C.black;
+  }
+  // chassis floor
+  if(z>=3&&z<=4&&x>=3&&x<=25&&y>=2&&y<=13){
+    if(x>=19){ const t=(x-19)*.55; if(y<2+t||y>13-t) return null; }
+    return C.black;
+  }
+  // front cowl (tapered nose)
+  if(x>=17&&x<=27&&z>=5&&z<=12){
+    const t=Math.max(0,(x-17))*.5; if(y<2+t||y>13-t) return null;
+    if(x>=26&&z>=10&&z<=11&&Math.abs(y-cy)<=1) return C.light;      // headlight
+    if(z===12) return C.black;
+    if(x>=26) return C.green2;
+    return (z<=6)?C.green2:C.green;
+  }
+  // windshield
+  if(x>=18&&x<=19&&z>=13&&z<=17&&y>=4&&y<=11){ return (y===4||y===11||z===17)?C.black:C.glass; }
+  // handlebar
+  if(x===17&&z===13&&y>=5&&y<=10) return C.black;
+  // rear body: low side walls + back panel
+  if(x>=2&&x<=16&&z>=5&&z<=11){
+    const wall = y<=1||y>=14||x<=2;
+    if(wall){ if(x===2&&z>=6&&z<=7&&y>=6&&y<=9) return C.plate; if(x===2&&z===8&&(y===3||y===12)) return C.red; return z===11?C.black:(z<=6?C.green2:C.green); }
+    return null;
+  }
+  // passenger seat + backrest
+  if(x>=4&&x<=10&&y>=3&&y<=12&&z>=8&&z<=9) return C.seat;
+  if(x>=3&&x<=4&&y>=3&&y<=12&&z>=10&&z<=14) return C.seat;
+  // pillars
+  if(((x===3||x===20)&&(y===1||y===14))&&z>=10&&z<=18) return C.black;
+  // canopy: rounded rear, flat roof
+  if(z>=18&&z<=20&&x>=2&&x<=21&&y>=1&&y<=14){
+    if(z===20&&(y===1||y===14||x===2||x===21)) return null;
+    return z===18?C.yellow2:C.yellow;
+  }
+  if(x>=1&&x<=2&&y>=1&&y<=14&&z>=10&&z<=17) return z<=11?C.black:C.yellow2;   // rear canvas
+  return null;
+}
+/* ---------- build slice images ---------- */
+const S=document.createElement('canvas');
+const slices=[];
+for(let z=0;z<LZ;z++){
+  const cv=document.createElement('canvas'); cv.width=LX+2; cv.height=LY+2; const g=cv.getContext('2d'); const im=g.createImageData(LX+2,LY+2);
+  const shade=.74+.26*(z/(LZ-1));
+  const has=(x,y)=>x>=0&&x<LX&&y>=0&&y<LY&&!!vox(x,y,z);
+  let any=false;
+  for(let x=0;x<LX;x++) for(let y=0;y<LY;y++){
+    const c=vox(x,y,z); if(!c) continue; any=true;
+    const top=!vox(x,y,z+1), edge=!has(x+1,y)||!has(x-1,y)||!has(x,y+1)||!has(x,y-1);
+    let k=shade*(edge?.8:1)*(top?1.1:1);
+    const i=((y+1)*(LX+2)+(x+1))*4; im.data[i]=Math.min(255,c[0]*k); im.data[i+1]=Math.min(255,c[1]*k); im.data[i+2]=Math.min(255,c[2]*k); im.data[i+3]=255;
+  }
+  g.putImageData(im,0,0); slices.push(any?cv:null);
+}
+/* road platform slices: dark asphalt disc + red/white curb ring + dashed centre line */
+const R=30, plat=[];
+for(let z=0;z<3;z++){
+  const cv=document.createElement('canvas'); cv.width=cv.height=R*2+1; const g=cv.getContext('2d'); const im=g.createImageData(R*2+1,R*2+1);
+  for(let x=-R;x<=R;x++) for(let y=-R;y<=R;y++){
+    const d=Math.hypot(x,y); if(d>R) continue;
+    let c=[74,78,92];
+    if(d>R-3){ const a=Math.atan2(y,x); c = (Math.floor((a+Math.PI)/(Math.PI/10))%2) ? [240,240,236]:[220,64,64]; }
+    else if(z===2&&Math.abs(y)<=0&&Math.floor((x+R)/4)%2===0&&Math.abs(x)<R-5) c=[240,240,236];
+    if(z<2) c=c.map(v=>v*.7);
+    const i=((y+R)*(R*2+1)+(x+R))*4; im.data[i]=c[0]; im.data[i+1]=c[1]; im.data[i+2]=c[2]; im.data[i+3]=255;
+  }
+  g.putImageData(im,0,0); plat.push(cv);
+}
+/* ---------- render ---------- */
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+let VW=320, VH=480;
+function size(){ const s=Math.max(2, Math.round(Math.min(innerWidth/170, innerHeight/250))); VW=Math.ceil(innerWidth/s); VH=Math.ceil(innerHeight/s); cv.width=VW; cv.height=VH; g.imageSmoothingEnabled=false; }
+addEventListener('resize', size); size();
+let ang=-.6, vel=0, auto=true, gap=0, gapT=0, dragging=false, lastX=0, t0=performance.now();
+const clouds=Array.from({length:6},(_,i)=>({x:Math.random()*400,y:20+Math.random()*120,w:24+Math.random()*30,v:3+Math.random()*4}));
+function cloud(x,y,w){ g.fillStyle='#fff'; g.fillRect(x,y,w,6); g.fillRect(x+4,y-4,w*.5,5); g.fillRect(x+w*.4,y-7,w*.35,8); g.fillStyle='rgba(19,35,58,.08)'; g.fillRect(x,y+6,w,2); }
+function drawStack(imgs,cx,cy,base,step,rot,scale,fill){
+  const n=Math.max(1,Math.round(fill));
+  imgs.forEach((im,z)=>{ if(!im) return; const h=step*z;
+    for(let k=0;k<n;k++){
+      g.save(); g.translate(cx, Math.round(cy-base-h-k)); g.scale(scale, scale*.58); g.rotate(rot); g.drawImage(im,-im.width/2,-im.height/2); g.restore();
+    }});
+}
+function frame(now){
+  const dt=Math.min(.05,(now-t0)/1000); t0=now;
+  if(!dragging){ if(auto) vel+=(0.55-vel)*dt*2; else vel*=Math.pow(.05,dt); ang+=vel*dt; }
+  gap += (gapT-gap)*Math.min(1,dt*6);
+  // sky
+  const sky=g.createLinearGradient(0,0,0,VH); sky.addColorStop(0,'#7CCBF2'); sky.addColorStop(1,'#BDE8FA'); g.fillStyle=sky; g.fillRect(0,0,VW,VH);
+  clouds.forEach(c=>{ c.x+=c.v*dt; if(c.x>VW+40) c.x=-60; cloud(Math.round(c.x),Math.round(c.y*VH/480),Math.round(c.w)); });
+  const cx=Math.round(VW/2), cy=Math.round(VH*.66);
+  // shadow
+  g.fillStyle='rgba(19,35,58,.18)'; g.beginPath(); g.ellipse(cx, cy+10, 50, 18, 0, 0, 7); g.fill();
+  drawStack(plat, cx, cy, 0, 2, ang, 1.75, 2);
+  const bob = Math.round(Math.sin(now/180)*0.6);
+  const st=2.1+gap*3.4; drawStack(slices, cx, cy-bob, 6, st, ang, 2.5, 2.1*(1-gap)+1*gap);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{ dragging=true; lastX=e.clientX; vel=0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{ if(!dragging) return; const dx=e.clientX-lastX; lastX=e.clientX; const d=dx*0.012; ang+=d; vel=d*60; });
+const up=()=>{ dragging=false; };
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+const bS=document.getElementById('slices'), bA=document.getElementById('spin');
+bS.onclick=()=>{ gapT = gapT ? 0 : 1; bS.textContent = gapT ? 'Stack back' : 'Show slices'; };
+bA.onclick=()=>{ auto=!auto; bA.textContent='Auto spin: '+(auto?'on':'off'); };
+</script>
+</body>
+</html>
