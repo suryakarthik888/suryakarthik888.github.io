@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guess the Font</title>
-<meta name="description" content="10 rounds. 8 seconds each. How good is your font eye?">
+<meta name="description" content="New fonts every day. 10 rounds, 8 seconds each. How good is your font eye?">
 <meta property="og:title" content="Guess the Font 🔤">
 <meta property="og:description" content="10 rounds. 8 seconds each. How good is your font eye?">
 <meta property="og:image" content="https://suryakarthik888.github.io/font/og.png">
@@ -130,9 +130,9 @@
 <div class="app">
   <!-- START -->
   <section class="screen on" id="s-start">
-    <div class="tag">FOR DESIGNERS 🔤</div>
+    <div class="tag">DAILY · FOR DESIGNERS 🔤</div>
     <h1>Guess the<br><span class="snowy"><svg class="cap" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M6,30 C0,30 0,14 8,10 C20,3 40,4 60,4 L340,4 C365,4 392,2 398,12 C402,20 398,32 388,30 C380,29 376,22 366,22 C356,22 352,34 334,34 C316,34 314,22 300,22 L110,22 C96,22 94,30 80,30 C66,30 62,20 50,20 L30,20 C22,20 20,30 6,30 Z"/></svg>Font</span></h1>
-    <p class="sub">10 rounds. 8 seconds each.<br>How good is your font eye?</p>
+    <p class="sub">10 rounds. 8 seconds each.<br><b style="color:var(--white)">New fonts every day.</b></p>
     <div class="specimens">
       <div class="spec" style="font-family:'Playfair Display'">Aa</div>
       <div class="spec" style="font-family:'Bebas Neue'">Aa</div>
@@ -374,8 +374,14 @@ $('share').onclick = ()=>{
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/font/'), '_blank', 'noopener');
 };
 setMute();
-if(playedToday()){ $('start').textContent="See today's result"; const p=document.querySelector('#s-start .sub'); if(p) p.innerHTML='You already played today.<br>New fonts drop tomorrow 🌙'; }
-if(playedToday()){ $('start').textContent="See today's result"; const p=document.querySelector('#s-start .sub'); if(p) p.innerHTML='You already played today.<br>New fonts drop tomorrow 🌙'; }
+function untilTomorrow(){ const ms=86400e3-((Date.now()+5.5*3600e3)%86400e3); const h=Math.floor(ms/3600e3), m=Math.floor(ms%3600e3/60e3); return `${h}h ${String(m).padStart(2,'0')}m`; }
+function tick(){ $('again').textContent=`New fonts in ${untilTomorrow()} 🌙`; }
+tick(); setInterval(tick, 30000);
+if(playedToday()){ $('start').textContent="See today's result"; const p=document.querySelector('#s-start .sub'); if(p) p.innerHTML='You already played today.<br><b style="color:var(--white)">New fonts in '+untilTomorrow()+' 🌙</b>'; }
+function untilTomorrow(){ const ms=86400e3-((Date.now()+5.5*3600e3)%86400e3); const h=Math.floor(ms/3600e3), m=Math.floor(ms%3600e3/60e3); return `${h}h ${String(m).padStart(2,'0')}m`; }
+function tick(){ $('again').textContent=`New fonts in ${untilTomorrow()} 🌙`; }
+tick(); setInterval(tick, 30000);
+if(playedToday()){ $('start').textContent="See today's result"; const p=document.querySelector('#s-start .sub'); if(p) p.innerHTML='You already played today.<br><b style="color:var(--white)">New fonts in '+untilTomorrow()+' 🌙</b>'; }
 
 /* 🎄 cosy christmas ambience: soft pad + music-box twinkles + random sleigh bells / ho ho ho */
 const XMAS = (function(){
