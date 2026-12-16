@@ -89,6 +89,9 @@
   .board li.msg{display:block;color:var(--muted);font-weight:500;font-size:14px;text-align:center}
   .board .sc{color:var(--card);font-variant-numeric:tabular-nums}
   .board .c{color:var(--muted);font-weight:600;font-size:13px;margin-left:6px}
+  .you{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#C9C5D3;font-size:14px;font-weight:600}
+  .you b{color:var(--white)}
+  .you button{appearance:none;background:none;border:1.5px solid #3A3745;color:var(--white);font:700 13px Inter;padding:7px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
   .join{display:flex;gap:8px;margin-top:12px}
   .join input{flex:1;min-width:0;background:#1B1A21;border:2px solid #3A3745;border-radius:12px;color:var(--white);font:700 16px Inter;padding:13px 12px;outline:none}
   .join input:focus{border-color:var(--card)}
@@ -164,7 +167,8 @@
         <div class="board" id="board">
       <h3><span>TODAY'S TOP 10</span><span id="lbNote"></span></h3>
       <ol id="lbList"></ol>
-      <form class="join" id="join"><input id="nm" maxlength="16" placeholder="Your name or X handle" autocomplete="nickname"><button id="sv">Add me</button></form>
+      <div class="you" id="you"><span id="youTxt"></span><button type="button" id="chg">✏️ change name</button></div>
+      <form class="join" id="join" style="display:none"><input id="nm" maxlength="16" placeholder="Your name or X handle" autocomplete="nickname"><button id="sv">Save</button></form>
     </div>
     <div class="missed" id="missed"></div>
     <div class="grow"></div>
@@ -213,7 +217,7 @@ function setMute(){ ['mute','mute2'].forEach(id=>{ $(id).textContent = soundOn?'
 function newGame(){
   const fonts = shuffle(ALL).slice(0, ROUNDS);
   const words = shuffle(WORDS);
-  state = {i:0, score:0, pts:0, saved:false, res:[], rounds: fonts.map((f,i)=>{
+  state = {i:0, score:0, pts:0, saved:false, name:'', res:[], rounds: fonts.map((f,i)=>{
     const same = shuffle(FONTS[CAT[f]].filter(x=>x!==f));
     const other = shuffle(ALL.filter(x=>CAT[x]!==CAT[f]));
     const hard = i>=3;  // first 3 rounds are warm-ups
@@ -278,8 +282,10 @@ function end(){
   $('missed').style.display = miss.length?'block':'none';
   state.rank = rank;
   $('pts').textContent = `${state.pts} pts`;
-  $('nm').value = myName; $('join').style.display='flex'; $('sv').disabled=false; $('sv').textContent='Add me';
+  state.name = myName || funName();
+  youLine(); $('join').style.display='none'; $('you').style.display='flex';
   show('s-end'); loadBoard(null);
+  clearTimeout(state.autoT); state.autoT = setTimeout(()=>saveScore(state.name), 8000);
   beep(523,.1); setTimeout(()=>beep(659,.1),90); setTimeout(()=>beep(784,.14),180);
 }
 /* ---------- leaderboard ---------- */
@@ -310,24 +316,42 @@ async function loadBoard(me){
   try{ renderBoard(await fetchBoard(), me); $('board').style.display='block'; }
   catch(e){ $('board').style.display='none'; }
 }
-$('join').addEventListener('submit', async e=>{
-  e.preventDefault(); if(state.saved) return;
-  const name=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!name){ $('nm').focus(); return; }
-  $('sv').disabled=true; $('sv').textContent='Saving…';
+const ADJ=['Kerning','Pixel','Serif','Bold','Italic','Gradient','Vector','Retro','Neon','Chunky','Sleek','Fancy'];
+const ANI=['Koala','Panda','Sloth','Badger','Otter','Tiger','Llama','Gecko','Falcon','Bunny','Yak','Lynx'];
+function funName(){ const n=`${ADJ[Math.random()*ADJ.length|0]} ${ANI[Math.random()*ANI.length|0]}`; return n.slice(0,16); }
+function youLine(){ $('youTxt').innerHTML = (state.saved ? 'Saved as ' : 'Playing as ') + '<b></b>'; $('youTxt').querySelector('b').textContent = state.name; }
+async function saveScore(name, keep){
+  if(state.saved) return; state.saved = true; clearTimeout(state.autoT); state.name = name; youLine();
+  const body=JSON.stringify({name, score:state.pts, correct:state.score, day:today()});
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/font_scores`,{method:'POST',headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({name,score:state.pts,correct:state.score,day:today()})});
+    const r=await fetch(`${SB_URL}/rest/v1/font_scores`,{method:'POST',keepalive:!!keep,headers:{...SB_H,Prefer:'return=minimal'},body});
     if(!r.ok) throw 0;
-    state.saved=true; myName=name; try{localStorage.setItem('gtf.name',name)}catch(err){}
-    $('join').style.display='none'; loadBoard({name,score:state.pts});
-  }catch(err){ $('sv').disabled=false; $('sv').textContent='Try again'; }
+    myName = name; try{ localStorage.setItem('gtf.name', name) }catch(err){}
+    if(!keep) loadBoard({name, score:state.pts});
+  }catch(err){ state.saved = false; youLine(); }
+}
+$('chg').onclick = ()=>{
+  clearTimeout(state.autoT);
+  $('nm').value = (myName && !ADJ.some(a=>myName.startsWith(a+' '))) ? myName : '';
+  $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus();
+  if(state.saved) $('sv').textContent = 'Save for next game';
+};
+$('join').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!name){ $('nm').focus(); return; }
+  $('join').style.display='none'; $('you').style.display='flex'; $('sv').textContent='Save';
+  if(state.saved){ myName=name; try{ localStorage.setItem('gtf.name', name) }catch(err){} $('youTxt').innerHTML='Next games will use <b></b>'; $('youTxt').querySelector('b').textContent=name; return; }
+  saveScore(name);
 });
+addEventListener('pagehide', ()=>{ if(state && state.name && !state.saved && $('s-end').classList.contains('on')) saveScore(state.name, true); });
 $('start').onclick = ()=>{ beep(600,.05); newGame(); };
-$('again').onclick = ()=>newGame();
+$('again').onclick = ()=>{ if(!state.saved && state.name) saveScore(state.name); newGame(); };
 $('opts').addEventListener('click', e=>{ const b=e.target.closest('.opt'); if(b && !locked){ e.stopPropagation(); answer(b); } });
 $('s-game').addEventListener('click', e=>{ if(locked && !e.target.closest('.mute')) go(); });
 const toggleMute = e=>{ e.stopPropagation(); soundOn=!soundOn; try{localStorage.setItem('gtf.sound', soundOn?'1':'0')}catch(err){} setMute(); };
 $('mute').onclick = toggleMute; $('mute2').onclick = toggleMute;
 $('share').onclick = ()=>{
+  if(!state.saved && state.name) saveScore(state.name);
   const txt = `I got ${state.score}/10 (${state.pts} pts) on Guess the Font 🔤\n${state.rank.replace(/[^\x00-\x7F]/g,'').trim()}. Can you beat me?`;
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/font/'), '_blank', 'noopener');
 };
