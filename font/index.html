@@ -174,7 +174,7 @@
     <div class="grow"></div>
     <div class="row">
       <button class="btn" id="share">Share on X</button>
-      <button class="btn ghost" id="again">Play again</button>
+      <button class="btn ghost" id="again" disabled style="opacity:.75">New fonts tomorrow 🌙</button>
     </div>
   </section>
 </div>
@@ -207,6 +207,10 @@ document.getElementById('gf').href = 'https://fonts.googleapis.com/css2?'+fam+'&
 const $ = id=>document.getElementById(id);
 const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick = a=>a[Math.random()*a.length|0];
+function seeded(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
+const dshuffle=(a,rnd)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const DAYKEY='gtf.day';
+function playedToday(){ try{ const d=JSON.parse(localStorage.getItem(DAYKEY)||'null'); return d && d.d===today() ? d : null; }catch(e){ return null; } }
 
 let state, timerRAF, t0, locked, autoNext;
 let soundOn = true; try{ soundOn = localStorage.getItem('gtf.sound')!=='0' }catch(e){}
@@ -215,6 +219,9 @@ function beep(f,d=.08,type='sine',g=.06){ if(!soundOn) return; try{ ac=ac||new (
 function setMute(){ ['mute','mute2'].forEach(id=>{ $(id).textContent = soundOn?'🔊':'🔇'; $(id).setAttribute('aria-label', soundOn?'Sound on':'Sound off'); }); if(window.XMAS) XMAS.level(); }
 
 function newGame(){
+  const done = playedToday(); if(done) return showDone(done);
+  const rnd = seeded('gtf-'+today());                 // same 10 fonts for everyone today
+  const shuffle = a=>dshuffle(a, rnd);
   const fonts = shuffle(ALL).slice(0, ROUNDS);
   const words = shuffle(WORDS);
   state = {i:0, score:0, pts:0, saved:false, name:'', res:[], rounds: fonts.map((f,i)=>{
@@ -227,6 +234,16 @@ function newGame(){
   })};
   $('dots').innerHTML = Array.from({length:ROUNDS},()=>'<i></i>').join('');
   show('s-game'); next();
+}
+function showDone(d){
+  state = {i:ROUNDS, score:d.score, pts:d.pts, saved:true, name:myName, res:[], rounds:[]};
+  const [ ,rank,line] = RANKS.find(r=>d.score>=r[0]); state.rank = rank;
+  $('final').textContent=d.score; $('rank').textContent=rank; $('line').textContent=line; $('pts').textContent=`${d.pts} pts`;
+  $('missed').innerHTML = (d.miss||[]).length ? '<h3>THE ONES THAT GOT YOU</h3>' + d.miss.map(([w,f])=>`<div><span class="s" style="font-family:'${f}',serif">${w}</span><span class="n">${f}</span></div>`).join('') : '';
+  $('missed').style.display = (d.miss||[]).length?'block':'none';
+  $('you').style.display = myName ? 'flex' : 'none'; $('join').style.display='none';
+  if(myName){ $('youTxt').innerHTML='Saved as <b></b>'; $('youTxt').querySelector('b').textContent=myName; }
+  show('s-end'); loadBoard(myName ? {name:myName, score:d.pts} : null);
 }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); window.scrollTo(0,0); }
 
@@ -284,6 +301,7 @@ function end(){
   $('pts').textContent = `${state.pts} pts`;
   state.name = myName || funName();
   youLine(); $('join').style.display='none'; $('you').style.display='flex';
+  try{ localStorage.setItem(DAYKEY, JSON.stringify({d:today(), score:s, pts:state.pts, miss:miss.map(r=>[r.word,r.font])})); }catch(e){}
   show('s-end'); loadBoard(null);
   clearTimeout(state.autoT); state.autoT = setTimeout(()=>saveScore(state.name), 8000);
   beep(523,.1); setTimeout(()=>beep(659,.1),90); setTimeout(()=>beep(784,.14),180);
@@ -345,7 +363,7 @@ $('join').addEventListener('submit', e=>{
 });
 addEventListener('pagehide', ()=>{ if(state && state.name && !state.saved && $('s-end').classList.contains('on')) saveScore(state.name, true); });
 $('start').onclick = ()=>{ beep(600,.05); newGame(); };
-$('again').onclick = ()=>{ if(!state.saved && state.name) saveScore(state.name); newGame(); };
+
 $('opts').addEventListener('click', e=>{ const b=e.target.closest('.opt'); if(b && !locked){ e.stopPropagation(); answer(b); } });
 $('s-game').addEventListener('click', e=>{ if(locked && !e.target.closest('.mute')) go(); });
 const toggleMute = e=>{ e.stopPropagation(); soundOn=!soundOn; try{localStorage.setItem('gtf.sound', soundOn?'1':'0')}catch(err){} setMute(); };
@@ -356,6 +374,8 @@ $('share').onclick = ()=>{
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/font/'), '_blank', 'noopener');
 };
 setMute();
+if(playedToday()){ $('start').textContent="See today's result"; const p=document.querySelector('#s-start .sub'); if(p) p.innerHTML='You already played today.<br>New fonts drop tomorrow 🌙'; }
+if(playedToday()){ $('start').textContent="See today's result"; const p=document.querySelector('#s-start .sub'); if(p) p.innerHTML='You already played today.<br>New fonts drop tomorrow 🌙'; }
 
 /* 🎄 cosy christmas ambience: soft pad + music-box twinkles + random sleigh bells / ho ho ho */
 const XMAS = (function(){
