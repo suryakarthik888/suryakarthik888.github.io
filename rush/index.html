@@ -359,7 +359,7 @@ function spawn(){
 }
 let combo=0, comboT=0, weaveT=0, boostStep=0, nightShown=false, nextMark=1000, calmT=0, fxT=0;
 function banner(txt){ const e=$('ban'); e.textContent=txt; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
-function closeCall(){ combo = comboT>0 ? combo+1 : 1; comboT=1.6; const e=$('cc'); e.textContent = combo>1 ? 'CLOSE CALL x'+combo : 'CLOSE CALL!'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
+function closeCall(){ combo = comboT>0 ? combo+1 : 1; comboT=1.6; const e=$('cc'); e.textContent = combo>1 ? 'CLOSE CALL x'+Math.min(combo,10) : 'CLOSE CALL!'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
 function crash(c){ combo=0;
   lives--; drawHearts(); shake=.35; inv=2.0; speed=Math.max(BASE, speed*.7);
   if(c){ cars=cars.filter(x=>x!==c); burst(RX0+S*4+LANE*(c.lx+.5), PY-(c.y-P)*S*Q, c.type); }
@@ -388,7 +388,7 @@ function scnX(o){ const M=SCN[o.k], fw=S*6, off=S*2+fw + (M.LY/2)*S + o.col*S*26
 function update(dt){
   if(st==='play'||st==='attract'){
     const m=P/10;
-    if(st==='play' && m>=nextMark){ boostStep=Math.min(8,boostStep+1); banner('SPEED UP ⚡'); calmT=2.2; fxT=1.6; nextMark+=1000; }
+    if(st==='play' && m>=nextMark){ boostStep=Math.min(8,boostStep+1); banner('SPEED UP ⚡'); combo=0; comboT=0; calmT=2.2; fxT=1.6; nextMark+=1000; }
     if(st==='play' && m>=5000 && !nightShown){ nightShown=true; banner('NIGHT RIDE 🌙'); }
     const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085) * (1 + .08*boostStep);
     speed += (target-speed)*Math.min(1,dt*1.5);
