@@ -267,7 +267,7 @@ const WAVES=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),l:2+Mat
 let st='attract', P=0, speed=0, lane=1, xLane=1, xVel=0, lives=3, inv=0, shake=0, cars=[], parts=[], nextSpawn=60, deadT=0, honked=0;
 let soundOn=true; try{ soundOn=localStorage.getItem('rush.sound')!=='0' }catch(e){}
 const aEng=document.getElementById('aEng'), aCrash=document.getElementById('aCrash'), aHonk=document.getElementById('aHonk');
-aEng.preservesPitch=false; aEng.webkitPreservesPitch=false; aEng.volume=.45;
+aEng.preservesPitch=false; aEng.webkitPreservesPitch=false; aEng.volume=.6;
 const $=id=>document.getElementById(id);
 function setMute(){ $('mute').textContent=soundOn?'🔊':'🔇'; aEng.muted=!soundOn; aCrash.muted=!soundOn; aHonk.muted=!soundOn; }
 setMute();
@@ -291,8 +291,16 @@ function extendSafe(u){
 }
 function blockedLanes(u0,u1,M=70){ const L=new Set([safeAt(u0-M),safeAt(u1+M)]); for(const s of safe){ if(s.u>u0-M && s.u<u1+M){ L.add(s.lane); const p=safe[safe.indexOf(s)-1]; if(p) L.add(p.lane); } } return L; }
 function gapAt(m){ const k=Math.min(1, m/2600); return 78 - 50*(k*(2-k)) + Math.random()*14; }   // 78 → 28 units, eases in
+function claims(o){ const L=new Set([o.lane, Math.round(o.lx)]); if(o.chg&&o.chg.ph>=1) L.add(o.chg.to); return L; }
+function changeOK(c,to){ const win=200;
+  if(cars.some(o=>o!==c && o.chg && o.chg.ph>=1 && Math.abs(o.y-c.y)<win)) return false;      // one merge at a time
+  // after this move, there must still be an open lane at this stretch (and not only the one we came from)
+  for(let dy=-c.len; dy<=c.len; dy+=6){ const y=c.y+dy, used=new Set([to, c.lane]);
+    for(const o of cars){ if(o!==c && Math.abs(o.y-y)<o.len/2+20) claims(o).forEach(l=>used.add(l)); }
+    if(used.size>=3) return false; }
+  return true; }
 function laneFree(c,l){ const u=c.y-TV*TT, res=blockedLanes(u-c.len/2, u+c.len/2, 50);
-  return l>=0 && l<=2 && !res.has(l) && !cars.some(o=>o!==c && (Math.abs(o.lx-l)<.9) && Math.abs(o.y-c.y)<(o.len+c.len)/2+8); }
+  return l>=0 && l<=2 && !res.has(l) && !cars.some(o=>o!==c && claims(o).has(l) && Math.abs(o.y-c.y)<(o.len+c.len)/2+8); }
 /* a car may cut into the reserved lane only if its own lane then becomes the escape route */
 function canSwap(c,to){ if(to<0||to>2) return false; const u=c.y-TV*TT, h=c.len/2, W=h+120;
   if(safeAt(u)!==to) return false; if(safe.some(s=>s.u>u-W && s.u<u+W)) return false;
@@ -306,7 +314,7 @@ function spawn(){
   const len=MODELS[type].len, u=ahead-TV*TT;
   extendSafe(u);
   const reserved=blockedLanes(u-len/2-20, u+len/2+20);
-  const options=[0,1,2].filter(l=>!reserved.has(l) && !cars.some(c=>(c.lane===l||Math.abs(c.lx-l)<.9) && Math.abs(c.y-ahead)<(c.len+len)/2+14));
+  const options=[0,1,2].filter(l=>!reserved.has(l) && !cars.some(c=>claims(c).has(l) && Math.abs(c.y-ahead)<(c.len+len)/2+14));
   if(!options.length) return;
   const l=options[Math.random()*options.length|0];
   const m=P/10, pc = m<1000 ? 0 : Math.min(.9, .5 + (m-1000)/5000);
@@ -353,7 +361,7 @@ function update(dt){
   fillScenery(); TT+=dt; for(const c of cars){ c.y += c.v*dt;
     const ch=c.chg; if(!ch) continue; const ahead=c.y-P;
     const bt=Math.max(.6, .95 - (P/10-1000)/6000), trig=Math.min(275, (speed-TV)*(bt+.35) + 40 + ch.at*.4);
-    if(ch.ph===0 && ahead<trig && ahead>60){ const d=[-1,1].sort(()=>Math.random()-.5).find(d=>laneFree(c,c.lane+d)||canSwap(c,c.lane+d));
+    if(ch.ph===0 && ahead<trig && ahead>60){ const d=[-1,1].sort(()=>Math.random()-.5).find(d=>c.lane+d>=0&&c.lane+d<=2&&changeOK(c,c.lane+d)&&(laneFree(c,c.lane+d)||canSwap(c,c.lane+d)));
       if(d!==undefined){ ch.to=c.lane+d; if(!laneFree(c,ch.to)) doSwap(c,ch.to); ch.ph=1; ch.t=bt; } }
     else if(ch.ph===1){ ch.t-=dt; if(ch.t<=0){ ch.ph=2; c.lane=ch.to; } }
     else if(ch.ph===2){ c.lx += Math.sign(ch.to-c.lx)*Math.min(Math.abs(ch.to-c.lx), dt*2.2); if(c.lx===ch.to) c.chg=null; }
@@ -374,7 +382,7 @@ function update(dt){
   for(const p of parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*DPR*dt; }
   parts=parts.filter(p=>p.t<p.life);
   if(st==='play'){ $('dist').textContent=Math.floor(P/10).toLocaleString(); }
-  if(soundOn && !aEng.paused) aEng.playbackRate=Math.min(2, .8 + speed/330);
+  if(soundOn && !aEng.paused) aEng.playbackRate=Math.min(1.45, .9 + (speed-BASE)/(MAXV-BASE)*.55);
 }
 
 function draw(t){
