@@ -389,7 +389,7 @@ function update(dt){
   if(st==='play'||st==='attract'){
     const m=P/10;
     if(st==='play' && m>=nextMark){ boostStep=Math.min(8,boostStep+1); banner('SPEED UP ⚡'); combo=0; comboT=0; calmT=2.2; fxT=1.6; nextMark+=1000; }
-    if(st==='play' && m>=5000 && !nightShown){ nightShown=true; banner('NIGHT RIDE 🌙'); }
+    if(st==='play' && m>=2000 && !nightShown){ nightShown=true; banner('NIGHT RIDE 🌙'); }
     const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085) * (1 + .08*boostStep);
     speed += (target-speed)*Math.min(1,dt*1.5);
   }
@@ -430,7 +430,7 @@ function update(dt){
   if(soundOn && !aEng.paused) aEng.playbackRate=Math.min(1.6, .9 + (speed-BASE)/(MAXV-BASE)*.55);
 }
 
-const nightAmt=()=>Math.max(0,Math.min(1,(P/10-5000)/220));
+const nightAmt=()=>Math.max(0,Math.min(1,(P/10-2000)/220));
 function draw(t){
   const sx = shake>0 ? (Math.random()-.5)*shake*40*DPR : 0, sy = shake>0 ? (Math.random()-.5)*shake*40*DPR : 0;
   g.setTransform(1,0,0,1,sx,sy);
@@ -495,7 +495,7 @@ function drawScene(t, N){
 let last=performance.now();
 function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!document.hidden){ update(dt); draw(now/1000); } requestAnimationFrame(loop); }
 reset(); st='attract'; requestAnimationFrame(loop);
-setTimeout(()=>{ try{ buildNight(); }catch(e){} }, 1200);   // prepare night sprites early so there's no hiccup at 5 km
+setTimeout(()=>{ try{ buildNight(); }catch(e){} }, 1200);   // prepare night sprites early so there's no hiccup at 2 km
 
 /* ================= input ================= */
 function move(d){ if(st!=='play') return; const nl=Math.max(0,Math.min(2,lane+d)); if(nl!==lane) weaveT=.9; lane=nl; }
@@ -505,7 +505,7 @@ let tsX=null; cv.addEventListener('touchstart',e=>{ tsX=e.touches[0].clientX; },
 
 /* ================= flow ================= */
 function today(){ return new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10); }
-const QUIPS=[[0,'Even Bangalore traffic was kinder 😅'],[300,'Decent ride, but the trucks won today.'],[700,'Solid driving, auto anna would be proud 🛺'],[1200,'Pro driver. Uber should hire you.'],[2000,'Legend of the road 👑'],[3500,'Auto anna level: unlocked ⚡'],[5000,'Night rider. Bangalore never sleeps 🌙']];
+const QUIPS=[[0,'Even Bangalore traffic was kinder 😅'],[300,'Decent ride, but the trucks won today.'],[700,'Solid driving, auto anna would be proud 🛺'],[1200,'Pro driver. Uber should hire you.'],[1600,'Legend of the road 👑'],[2000,'Night rider. Bangalore never sleeps 🌙'],[3500,'Auto anna level: unlocked ⚡']];
 /* ---------- daily leaderboard ---------- */
 const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1', SB_H={apikey:SB_KEY,'Content-Type':'application/json'};
 const ADJ=['Turbo','Honking','Zigzag','Filter','Pothole','Speedy','Desi','Lucky','Masala','Signal','Sneaky','Midnight'];
