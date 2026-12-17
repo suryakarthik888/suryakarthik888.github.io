@@ -37,12 +37,16 @@
   .foot a{color:#fff}
   .pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:900 40px "Archivo Black";color:#FF5A5A;text-shadow:0 4px 0 #13233A;opacity:0;pointer-events:none;z-index:2;transition:opacity .2s, transform .6s}
   .pop.on{opacity:1;transform:translate(-50%,-90%)}
+  .cc{position:fixed;left:50%;top:22%;transform:translate(-50%,0);font:900 20px "Archivo Black";color:#FFD21E;text-shadow:0 3px 0 #13233A;opacity:0;pointer-events:none;z-index:2;white-space:nowrap}
+  .cc.on{animation:cc .9s ease-out}
+  @keyframes cc{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud" id="hud" style="display:none"><div class="hearts" id="hearts">❤️❤️❤️</div><div style="display:flex;align-items:center"><div class="dist"><span id="dist">0</span><small> m</small></div><button class="mute" id="mute">🔊</button></div></div>
 <div class="pop" id="pop">−1 ❤️</div>
+<div class="cc" id="cc"></div>
 
 <section class="overlay on" id="start">
   <div class="tag">SPRITE STACKED 🛺</div>
@@ -161,7 +165,7 @@ function layout(){
   DPR=Math.min(2, window.devicePixelRatio||1); W=Math.round(innerWidth*DPR); H=Math.round(innerHeight*DPR); cv.width=W; cv.height=H; g.imageSmoothingEnabled=false;
   LANE=Math.min(W*.24, 150*DPR); S=Math.max(2, Math.round(LANE*.62/16)); LANE=Math.round(S*25);
   ROADW=LANE*3 + S*8; RX0=Math.round((W-ROADW)/2); PY=Math.round(H*.74);
-  for(const k in MODELS){ SPR[k]={}; for(const t of (k==='auto'?TILTS:[0])) SPR[k][t]=renderStack(SL[k], -Math.PI/2 + t*Math.PI/180, S); }
+  for(const k in MODELS){ SPR[k]={}; for(const t of TILTS) SPR[k][t]=renderStack(SL[k], -Math.PI/2 + t*Math.PI/180, S); }
   buildRoadTile();
 }
 let TILE=null, TILEH=0;
@@ -200,11 +204,20 @@ function extendSafe(u){
   while(safe[safe.length-1].u < u+400){
     const last=safe[safe.length-1], d=Math.random()<.5?-1:1;
     let nl=last.lane+d; if(nl<0||nl>2) nl=last.lane-d;
-    safe.push({u:last.u+180+Math.random()*220, lane:nl});
+    safe.push({u:last.u+240+Math.random()*300, lane:nl});
   }
   while(safe.length>3 && safe[2].u < P-TV*TT-300) safe.splice(1,1);
 }
-function blockedLanes(u0,u1){ const M=70, L=new Set([safeAt(u0-M),safeAt(u1+M)]); for(const s of safe){ if(s.u>u0-M && s.u<u1+M){ L.add(s.lane); const p=safe[safe.indexOf(s)-1]; if(p) L.add(p.lane); } } return L; }
+function blockedLanes(u0,u1,M=70){ const L=new Set([safeAt(u0-M),safeAt(u1+M)]); for(const s of safe){ if(s.u>u0-M && s.u<u1+M){ L.add(s.lane); const p=safe[safe.indexOf(s)-1]; if(p) L.add(p.lane); } } return L; }
+function gapAt(m){ const k=Math.min(1, m/2600); return 78 - 50*(k*(2-k)) + Math.random()*14; }   // 78 → 28 units, eases in
+function laneFree(c,l){ const u=c.y-TV*TT, res=blockedLanes(u-c.len/2, u+c.len/2, 50);
+  return l>=0 && l<=2 && !res.has(l) && !cars.some(o=>o!==c && (Math.abs(o.lx-l)<.9) && Math.abs(o.y-c.y)<(o.len+c.len)/2+8); }
+/* a car may cut into the reserved lane only if its own lane then becomes the escape route */
+function canSwap(c,to){ if(to<0||to>2) return false; const u=c.y-TV*TT, h=c.len/2, W=h+120;
+  if(safeAt(u)!==to) return false; if(safe.some(s=>s.u>u-W && s.u<u+W)) return false;
+  return !cars.some(o=>o!==c && Math.abs(o.lx-c.lane)<.9 && Math.abs(o.y-c.y)<W+o.len/2); }
+function doSwap(c,to){ const u=c.y-TV*TT, h=c.len/2, a=c.lane; let i=safe.findIndex(s=>s.u>u); if(i<0) i=safe.length;
+  safe.splice(i,0,{u:u-h-75,lane:a},{u:u+h+75,lane:to}); }
 function spawn(){
   const ahead = P + (PY/(S*Q)) + 60;
   const r=Math.random();
@@ -212,14 +225,17 @@ function spawn(){
   const len=MODELS[type].len, u=ahead-TV*TT;
   extendSafe(u);
   const reserved=blockedLanes(u-len/2-20, u+len/2+20);
-  const options=[0,1,2].filter(l=>!reserved.has(l) && !cars.some(c=>c.lane===l && Math.abs(c.y-ahead)<(c.len+len)/2+14));
+  const options=[0,1,2].filter(l=>!reserved.has(l) && !cars.some(c=>(c.lane===l||Math.abs(c.lx-l)<.9) && Math.abs(c.y-ahead)<(c.len+len)/2+14));
   if(!options.length) return;
   const l=options[Math.random()*options.length|0];
-  cars.push({type, lane:l, y:ahead, v:TV, len});
+  const m=P/10, pc = m<1000 ? 0 : Math.min(.9, .5 + (m-1000)/5000);
+  cars.push({type, lane:l, lx:l, y:ahead, v:TV, len, chg: Math.random()<pc ? {at:110+Math.random()*130, ph:0} : null, near:false});
 }
-function crash(c){
+let combo=0, comboT=0;
+function closeCall(){ combo = comboT>0 ? combo+1 : 1; comboT=1.6; const e=$('cc'); e.textContent = combo>1 ? 'CLOSE CALL x'+combo : 'CLOSE CALL!'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
+function crash(c){ combo=0;
   lives--; drawHearts(); shake=.35; inv=2.0; speed=Math.max(BASE, speed*.7);
-  if(c){ cars=cars.filter(x=>x!==c); burst(laneX(c.lane), PY-(c.y-P)*S*Q, c.type); }
+  if(c){ cars=cars.filter(x=>x!==c); burst(RX0+S*4+LANE*(c.lx+.5), PY-(c.y-P)*S*Q, c.type); }
   burst(laneX(xLane), PY, 'auto');
   try{ aCrash.currentTime=0; aCrash.play(); }catch(e){}
   try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){}
@@ -241,19 +257,27 @@ function update(dt){
   // lanes
   const tx=lane; const k=Math.min(1,dt*14); const nx=xLane+(tx-xLane)*k; xVel=(nx-xLane)/Math.max(dt,1e-3); xLane=nx;
   // traffic
-  TT+=dt; for(const c of cars) c.y += c.v*dt;
+  TT+=dt; for(const c of cars){ c.y += c.v*dt;
+    const ch=c.chg; if(!ch) continue; const ahead=c.y-P;
+    const bt=Math.max(.6, .95 - (P/10-1000)/6000), trig=Math.min(275, (speed-TV)*(bt+.35) + 40 + ch.at*.4);
+    if(ch.ph===0 && ahead<trig && ahead>60){ const d=[-1,1].sort(()=>Math.random()-.5).find(d=>laneFree(c,c.lane+d)||canSwap(c,c.lane+d));
+      if(d!==undefined){ ch.to=c.lane+d; if(!laneFree(c,ch.to)) doSwap(c,ch.to); ch.ph=1; ch.t=bt; } }
+    else if(ch.ph===1){ ch.t-=dt; if(ch.t<=0){ ch.ph=2; c.lane=ch.to; } }
+    else if(ch.ph===2){ c.lx += Math.sign(ch.to-c.lx)*Math.min(Math.abs(ch.to-c.lx), dt*2.2); if(c.lx===ch.to) c.chg=null; }
+  }
   cars=cars.filter(c=>c.y > P-120);
-  if(st!=='over'){ while(P + (PY/(S*Q)) + 60 > nextSpawn + 0){ spawn(); nextSpawn += Math.max(34, 92 - P*.012); } }
+  if(st!=='over'){ while(P + (PY/(S*Q)) + 60 > nextSpawn + 0){ spawn(); nextSpawn += gapAt(P/10); } }
   if(st==='attract'){ // auto-dodge in attract mode
     if(safe.length){ const pu=P-TV*TT; const want=safeAt(pu+90); if(want!==lane) lane+=Math.sign(want-lane); }
   }
   // collisions
   if(st==='play' && inv<=0){
     for(const c of cars){
-      if(Math.abs(xLane-c.lane)<.62 && Math.abs(c.y-P) < (c.len+30)/2*.78){ crash(c); break; }
+      if(Math.abs(xLane-c.lx)<.62 && Math.abs(c.y-P) < (c.len+30)/2*.78){ crash(c); break; }
+      if(!c.near && c.y < P-(c.len+30)/2*.6 && Math.abs(xLane-c.lx)<1.25 && Math.abs(xLane-c.lx)>.6){ c.near=true; closeCall(); }
     }
   }
-  inv=Math.max(0,inv-dt); shake=Math.max(0,shake-dt);
+  comboT=Math.max(0,comboT-dt); inv=Math.max(0,inv-dt); shake=Math.max(0,shake-dt);
   for(const p of parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*DPR*dt; }
   parts=parts.filter(p=>p.t<p.life);
   if(st==='play'){ $('dist').textContent=Math.floor(P/10).toLocaleString(); }
@@ -276,7 +300,7 @@ function draw(t){
   const off = scroll % TILEH;
   for(let y=-TILEH+off; y<H; y+=TILEH) g.drawImage(TILE, RX0, Math.round(y));
   // shadows + cars sorted by screen y (far first)
-  const items = cars.map(c=>({k:c.type, x:laneX(c.lane), y:PY-(c.y-P)*S*Q, t:0}));
+  const items = cars.map(c=>{ const ch=c.chg; let t=0; if(ch&&ch.ph===2){ t=Math.sign(ch.to-c.lx)*6; } return {k:c.type, x:RX0 + S*4 + LANE*(c.lx+.5), y:PY-(c.y-P)*S*Q, t, c}; });
   const tilt = Math.max(-14, Math.min(14, -xVel*7));
   const tk = TILTS.reduce((a,b)=>Math.abs(b-tilt)<Math.abs(a-tilt)?b:a);
   const showMe = !(st==='over') && !(inv>0 && st==='play' && Math.floor(t*12)%2===0) && st!=='dying';
@@ -287,6 +311,8 @@ function draw(t){
     const sp=SPR[it.k][it.t]||SPR[it.k][0];
     g.fillStyle='rgba(20,40,60,.25)'; g.beginPath(); g.ellipse(it.x+S*2, it.y+S*3, LANE*.36, LANE*.36*Q*1.25, 0, 0, 7); g.fill();
     g.drawImage(sp.c, Math.round(it.x - sp.ax), Math.round(it.y - sp.ay));
+    const ch=it.c&&it.c.chg; if(ch && ch.ph>=1 && Math.floor(t*6)%2===0){ const dir=Math.sign(ch.to-it.c.lx)||Math.sign(ch.to-it.c.lane); const bx=it.x + dir*LANE*.3, half=it.c.len*S*.5*Q;
+      g.fillStyle='#FFA41C'; g.shadowColor='#FFB84A'; g.shadowBlur=10*DPR; for(const yy of [it.y-half-S*6, it.y+half-S*6]) g.fillRect(Math.round(bx-S*1.5), Math.round(yy), Math.round(S*3), Math.round(S*3)); g.shadowBlur=0; }
   }
   for(const p of parts){ g.globalAlpha=1-p.t/p.life; g.fillStyle=p.c; g.fillRect(Math.round(p.x),Math.round(p.y),Math.round(p.s),Math.round(p.s)); }
   g.globalAlpha=1;
