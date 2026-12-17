@@ -261,8 +261,8 @@ const ROUNDS=10;
 const timeFor=i=> i<4?7000 : i<7?6000 : 5000;
 function seeded(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
 const today=()=>new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);   // India date
-const DAYKEY='dtr.day';
-function playedToday(){ try{ const d=JSON.parse(localStorage.getItem(DAYKEY)||'null'); return d && d.d===today() ? d : null; }catch(e){ return null; } }
+const DAYKEY='dtr.day', TEST=/[?&]test\b/.test(location.search);
+function playedToday(){ if(TEST) return null; try{ const d=JSON.parse(localStorage.getItem(DAYKEY)||'null'); return d && d.d===today() ? d : null; }catch(e){ return null; } }
 let state, timerRAF, t0, locked, autoNext, drag=null, G={};
 let soundOn=true; try{ soundOn=localStorage.getItem('dtr.sound')!=='0' }catch(e){}
 let ac;
@@ -352,8 +352,9 @@ function fillResult(total,offs){ $('launch').innerHTML=launchScene(); const [,ra
 function end(){
   fillResult(state.total,state.offs);
   state.name=myName||funName(); youLine(); $('join').style.display='none'; $('you').style.display='flex';
-  try{ localStorage.setItem(DAYKEY,JSON.stringify({d:today(),total:state.total,pp:state.pp,offs:state.offs})); }catch(e){}
+  if(!TEST) try{ localStorage.setItem(DAYKEY,JSON.stringify({d:today(),total:state.total,pp:state.pp,offs:state.offs})); }catch(e){}
   show('s-end'); loadBoard(null);
+  if(TEST){ $('again').disabled=false; $('again').textContent='Play again (test) 🔁'; $('again').onclick=()=>newGame(); $('you').style.display='none'; return; }
   clearTimeout(state.autoT); state.autoT=setTimeout(()=>saveScore(state.name),8000);
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14,'triangle',.05),i*100));
 }
@@ -393,7 +394,7 @@ const ANI=['Elf','Reindeer','Penguin','Polar Bear','Owl','Fox','Robin','Bunny','
 function funName(){ return `${ADJ[Math.random()*ADJ.length|0]} ${ANI[Math.random()*ANI.length|0]}`.slice(0,16); }
 function youLine(){ $('youTxt').innerHTML=(state.saved?'Saved as ':'Playing as ')+'<b></b>'; $('youTxt').querySelector('b').textContent=state.name; }
 async function saveScore(name,keep){
-  if(state.saved) return; state.saved=true; clearTimeout(state.autoT); state.name=name; youLine();
+  if(TEST||state.saved) return; state.saved=true; clearTimeout(state.autoT); state.name=name; youLine();
   const body=JSON.stringify({name,score:state.total,correct:state.pp,day:today()});
   try{ const r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',keepalive:!!keep,headers:{...SB_H,Prefer:'return=minimal'},body});
     if(!r.ok) throw 0; myName=name; try{ localStorage.setItem('dtr.name',name) }catch(err){}
@@ -406,6 +407,7 @@ $('join').addEventListener('submit',e=>{ e.preventDefault(); const name=$('nm').
   if(state.saved){ myName=name; try{ localStorage.setItem('dtr.name',name) }catch(err){} $('youTxt').innerHTML='Next games will use <b></b>'; $('youTxt').querySelector('b').textContent=name; return; }
   saveScore(name); });
 addEventListener('pagehide',()=>{ if(state&&state.name&&!state.saved&&$('s-end').classList.contains('on')) saveScore(state.name,true); });
+if(TEST){ const t=document.querySelector('#s-start .tag'); t.textContent='🧪 TEST MODE · scores not saved'; }
 $('start').onclick=()=>{ beep(660,.06,'triangle'); newGame(); };
 const toggleMute=e=>{ e.stopPropagation(); soundOn=!soundOn; try{localStorage.setItem('dtr.sound',soundOn?'1':'0')}catch(err){} setMute(); };
 $('mute').onclick=toggleMute; $('mute2').onclick=toggleMute;
@@ -414,7 +416,7 @@ $('share').onclick=()=>{ if(!state.saved&&state.name) saveScore(state.name);
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/centre/'),'_blank','noopener'); };
 setMute();
 function untilTomorrow(){ const ms=86400e3-((Date.now()+5.5*3600e3)%86400e3); const h=Math.floor(ms/3600e3), m=Math.floor(ms%3600e3/60e3); return `${h}h ${String(m).padStart(2,'0')}m`; }
-function tick(){ $('again').textContent=`New rounds in ${untilTomorrow()} 🌙`; }
+function tick(){ if(TEST&&state&&state.i>=ROUNDS) return; $('again').textContent=`New rounds in ${untilTomorrow()} 🌙`; }
 tick(); setInterval(tick,30000);
 if(location.search.includes('reset')){ try{ localStorage.removeItem(DAYKEY) }catch(e){} }
 if(playedToday()){ $('start').textContent="See today's result"; }
