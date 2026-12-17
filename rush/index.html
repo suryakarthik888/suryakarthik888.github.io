@@ -188,26 +188,41 @@ function setMute(){ $('mute').textContent=soundOn?'🔊':'🔇'; aEng.muted=!sou
 setMute();
 const BASE=95, MAXV=270;
 function laneX(l){ return RX0 + S*4 + LANE*(l+.5); }
-function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; drawHearts(); }
+function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; drawHearts(); }
 function drawHearts(){ $('hearts').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives); }
 
+/* a guaranteed escape route: traffic all moves at one speed (so it can never bunch into a wall),
+   and one "safe lane" path through the traffic is reserved, including room to switch lanes */
+const TV=50; let TT=0, safe=[];            // TT = traffic clock; safe = [{u, lane}] in traffic frame
+function safeAt(u){ let l=safe[0].lane; for(const s of safe){ if(s.u<=u) l=s.lane; else break; } return l; }
+function extendSafe(u){
+  if(!safe.length) safe.push({u:-1e9, lane:1}, {u:u, lane:1});
+  while(safe[safe.length-1].u < u+400){
+    const last=safe[safe.length-1], d=Math.random()<.5?-1:1;
+    let nl=last.lane+d; if(nl<0||nl>2) nl=last.lane-d;
+    safe.push({u:last.u+180+Math.random()*220, lane:nl});
+  }
+  while(safe.length>3 && safe[2].u < P-TV*TT-300) safe.splice(1,1);
+}
+function blockedLanes(u0,u1){ const M=70, L=new Set([safeAt(u0-M),safeAt(u1+M)]); for(const s of safe){ if(s.u>u0-M && s.u<u1+M){ L.add(s.lane); const p=safe[safe.indexOf(s)-1]; if(p) L.add(p.lane); } } return L; }
 function spawn(){
   const ahead = P + (PY/(S*Q)) + 60;
-  const near = cars.filter(c=>Math.abs(c.y-ahead)<75).map(c=>c.lane);
-  const used = [...new Set(near)];
-  let options=[0,1,2];
-  if(used.length>=2) options=used;                       // never block all three lanes
-  const l=options[Math.random()*options.length|0];
-  const r=Math.random(), d=P/10;
+  const r=Math.random();
   const type = r<.3?'auto' : r<.55?'amb' : r<.8?'omni' : 'truck';
-  const v = (type==='truck'?38:type==='auto'?48:56) + Math.random()*14;
-  cars.push({type, lane:l, y:ahead, v, len:MODELS[type].len});
+  const len=MODELS[type].len, u=ahead-TV*TT;
+  extendSafe(u);
+  const reserved=blockedLanes(u-len/2-20, u+len/2+20);
+  const options=[0,1,2].filter(l=>!reserved.has(l) && !cars.some(c=>c.lane===l && Math.abs(c.y-ahead)<(c.len+len)/2+14));
+  if(!options.length) return;
+  const l=options[Math.random()*options.length|0];
+  cars.push({type, lane:l, y:ahead, v:TV, len});
 }
 function crash(c){
   lives--; drawHearts(); shake=.35; inv=2.0; speed=Math.max(BASE, speed*.7);
   if(c){ cars=cars.filter(x=>x!==c); burst(laneX(c.lane), PY-(c.y-P)*S*Q, c.type); }
   burst(laneX(xLane), PY, 'auto');
   try{ aCrash.currentTime=0; aCrash.play(); }catch(e){}
+  try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){}
   const p=$('pop'); p.textContent = lives>0 ? '−1 ❤️' : 'OUCH!'; p.classList.add('on'); setTimeout(()=>p.classList.remove('on'), 650);
   cars=cars.filter(x=>Math.abs(x.y-P)>90 || x.y<P-40);     // clear the way to respawn
   if(lives<=0){ st='dying'; deadT=1.0; }
@@ -226,12 +241,11 @@ function update(dt){
   // lanes
   const tx=lane; const k=Math.min(1,dt*14); const nx=xLane+(tx-xLane)*k; xVel=(nx-xLane)/Math.max(dt,1e-3); xLane=nx;
   // traffic
-  for(const c of cars) c.y += c.v*dt;
+  TT+=dt; for(const c of cars) c.y += c.v*dt;
   cars=cars.filter(c=>c.y > P-120);
   if(st!=='over'){ while(P + (PY/(S*Q)) + 60 > nextSpawn + 0){ spawn(); nextSpawn += Math.max(34, 92 - P*.012); } }
   if(st==='attract'){ // auto-dodge in attract mode
-    const block=cars.find(c=>c.lane===lane && c.y>P && c.y-P<95);
-    if(block){ const free=[0,1,2].filter(l=>!cars.some(c=>c.lane===l&&Math.abs(c.y-P-40)<70)); if(free.length) lane=free.sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane))[0]; }
+    if(safe.length){ const pu=P-TV*TT; const want=safeAt(pu+90); if(want!==lane) lane+=Math.sign(want-lane); }
   }
   // collisions
   if(st==='play' && inv<=0){
