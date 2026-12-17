@@ -495,6 +495,8 @@ $('chg').onclick=()=>{ $('nm').value=ADJ.some(a=>myName.startsWith(a+' '))?'':my
 $('join').addEventListener('submit',async e=>{ e.preventDefault(); const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!n){ $('nm').focus(); return; }
   myName=n; try{localStorage.setItem('rush.name',n)}catch(err){} $('join').style.display='none'; $('you').style.display='flex';
   const b=dayBest(); if(b>0){ await saveRide(b); } youLine('Saved as '); loadBoard(); });
+// players whose best today was saved by an older version (no player id) get it re-saved once
+try{ if(localStorage.getItem('rush.synced')!==today() && dayBest()>0){ saveRide(dayBest()); } localStorage.setItem('rush.synced',today()); }catch(e){}
 function gameOver(){
   const m=Math.floor(P/10); $('final').textContent=m.toLocaleString();
   let best=0; try{ best=+localStorage.getItem('rush.best')||0; if(m>best){ localStorage.setItem('rush.best', m); } }catch(e){}
