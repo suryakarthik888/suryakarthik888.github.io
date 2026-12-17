@@ -310,7 +310,7 @@ function setMute(){ $('mute').textContent=soundOn?'🔊':'🔇'; aEng.muted=!sou
 setMute();
 const BASE=95, MAXV=270;
 function laneX(l){ return RX0 + S*4 + LANE*(l+.5); }
-function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; scn=[]; scnNext={}; boostStep=0; nightShown=false; drawHearts(); }
+function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; scn=[]; scnNext={}; boostStep=0; nightShown=false; nextMark=1000; calmT=0; fxT=0; drawHearts(); }
 function drawHearts(){ $('hearts').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives); }
 
 /* a guaranteed escape route: traffic all moves at one speed (so it can never bunch into a wall),
@@ -357,7 +357,7 @@ function spawn(){
   const m=P/10, pc = m<1000 ? 0 : Math.min(.9, .5 + (m-1000)/5000);
   cars.push({type, lane:l, lx:l, y:ahead, v:TV, len, chg: Math.random()<pc ? {at:110+Math.random()*130, ph:0} : null, near:false});
 }
-let combo=0, comboT=0, weaveT=0, boostStep=0, nightShown=false;
+let combo=0, comboT=0, weaveT=0, boostStep=0, nightShown=false, nextMark=1000, calmT=0, fxT=0;
 function banner(txt){ const e=$('ban'); e.textContent=txt; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function closeCall(){ combo = comboT>0 ? combo+1 : 1; comboT=1.6; const e=$('cc'); e.textContent = combo>1 ? 'CLOSE CALL x'+combo : 'CLOSE CALL!'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
 function crash(c){ combo=0;
@@ -387,10 +387,10 @@ function fillScenery(){
 function scnX(o){ const M=SCN[o.k], fw=S*6, off=S*2+fw + (M.LY/2)*S + o.col*S*26; return o.side<0 ? RX0-off : RX0+ROADW+off; }
 function update(dt){
   if(st==='play'||st==='attract'){
-    const m=P/10, step = st==='play' && m>=3000 ? Math.min(8, Math.floor((m-3000)/500)+1) : 0;
-    if(step>boostStep){ boostStep=step; banner('SPEED UP ⚡'); }
+    const m=P/10;
+    if(st==='play' && m>=nextMark){ boostStep=Math.min(8,boostStep+1); banner('SPEED UP ⚡'); calmT=2.2; fxT=1.6; nextMark+=1000; }
     if(st==='play' && m>=5000 && !nightShown){ nightShown=true; banner('NIGHT RIDE 🌙'); }
-    const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085) * (1 + .08*step);
+    const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085) * (1 + .08*boostStep);
     speed += (target-speed)*Math.min(1,dt*1.5);
   }
   if(st==='dying'){ speed*=Math.pow(.2,dt); deadT-=dt; if(deadT<=0){ st='over'; gameOver(); } }
@@ -408,7 +408,11 @@ function update(dt){
     else if(ch.ph===2){ c.lx += Math.sign(ch.to-c.lx)*Math.min(Math.abs(ch.to-c.lx), dt*2.2); if(c.lx===ch.to) c.chg=null; }
   }
   cars=cars.filter(c=>c.y > P-120);
-  if(st!=='over'){ while(P + (PY/(S*Q)) + 60 > nextSpawn + 0){ spawn(); nextSpawn += gapAt(P/10); } }
+  // empty road around every 1000 m: stop spawning just before the mark, resume ~2 s after it
+  const line=P + (PY/(S*Q)) + 60, quiet = st==='play' && (calmT>0 || line/10 >= nextMark-8);
+  calmT=Math.max(0,calmT-dt); fxT=Math.max(0,fxT-dt);
+  if(quiet) nextSpawn=Math.max(nextSpawn, line);
+  else if(st!=='over'){ while(line > nextSpawn){ spawn(); nextSpawn += gapAt(P/10); } }
   if(st==='attract'){ // auto-dodge in attract mode
     if(safe.length){ const pu=P-TV*TT; const want=safeAt(pu+90); if(want!==lane) lane+=Math.sign(want-lane); }
   }
@@ -433,6 +437,9 @@ function draw(t){
   const n=nightAmt();
   if(n<1) drawScene(t, null);
   if(n>0){ const N=buildNight(); g.globalAlpha=n; drawScene(t, N); drawLights(t, n); g.globalAlpha=1; }
+  if(fxT>0){ g.globalAlpha=Math.min(1,fxT)*.55; g.fillStyle='#FFFFFF'; const sc=P*S*Q*2.2;
+    for(let i=0;i<14;i++){ const x=RX0+S*8+((i*977)%1000)/1000*(ROADW-S*16), len=(60+(i*53)%80)*DPR, y=((i*331*DPR + sc) % (H+len*2)) - len; g.fillRect(Math.round(x), Math.round(y), Math.max(2,S*.6|0), Math.round(len)); }
+    g.globalAlpha=1; }
   for(const p of parts){ g.globalAlpha=1-p.t/p.life; g.fillStyle=p.c; g.fillRect(Math.round(p.x),Math.round(p.y),Math.round(p.s),Math.round(p.s)); }
   g.globalAlpha=1;
 }
