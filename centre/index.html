@@ -82,7 +82,19 @@ h1 em{font-style:normal;color:var(--gold)}
 .frame{border:10px solid #D9A63E;border-radius:4px;background:#FBF1E0;box-shadow:inset 0 0 0 3px #B98626,0 4px 0 #0001}
 .mirror{border-radius:50%;border:9px solid #C9CFD6;background:radial-gradient(circle at 35% 30%,#F4FBFF,#BFD7E6 70%);box-shadow:0 4px 0 #0001}
 .rug{border-radius:50%;background:#C83A33;box-shadow:inset 0 0 0 7px #E9C46A,inset 0 0 0 12px #C83A33,inset 0 0 0 15px #E9C46A}
-.chimney{background:#B5533C;background-image:linear-gradient(#0000 92%,#8E3D2B 92%),linear-gradient(90deg,#0000 96%,#8E3D2B 96%);background-size:100% 20px,40px 20px;box-shadow:inset 0 0 0 4px #8E3D2B;border-radius:4px 4px 0 0}
+.sofa{background:#3E7C6B;border-radius:22px 22px 8px 8px;box-shadow:inset 0 -6px 0 #2F6255}
+.sofa::before{content:"";position:absolute;left:0;top:30%;width:16%;bottom:0;background:#346B5C;border-radius:16px 16px 6px 6px}
+.sofa::after{content:"";position:absolute;right:0;top:30%;width:16%;bottom:0;background:#346B5C;border-radius:16px 16px 6px 6px}
+.sofa i{position:absolute;left:16%;right:16%;top:56%;bottom:10%;background:#4A8E7C;border-radius:8px}
+.leg{position:absolute;width:8px;height:10px;background:#5B3A22;border-radius:0 0 3px 3px}
+.curtain{position:absolute;background:repeating-linear-gradient(90deg,#C83A33 0 8px,#B8322B 8px 12px);border-radius:0 0 10px 10px;pointer-events:none}
+.sill{position:absolute;height:9px;background:#FFFDF8;border-radius:3px;box-shadow:0 3px 0 #E3D3B6;pointer-events:none}
+.nail{position:absolute;width:7px;height:7px;border-radius:50%;background:#7A6A5A;pointer-events:none}
+.str{position:absolute;pointer-events:none;overflow:visible}
+.fringe{position:absolute;width:10px;background:repeating-linear-gradient(#E9C46A 0 3px,transparent 3px 6px);pointer-events:none}
+.casing{position:absolute;border:7px solid #FFFDF8;border-bottom:0;border-radius:18px 18px 0 0;pointer-events:none}
+.tgt.pulse{animation:pulse 1s ease-out 2}
+@keyframes pulse{0%{outline:3px solid rgba(245,192,74,.95);outline-offset:2px}100%{outline:3px solid rgba(245,192,74,0);outline-offset:14px}}
 /* item */
 .item{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 4px 3px rgba(0,0,0,.28));pointer-events:none;z-index:3}
 .item svg{display:block;width:100%;height:100%}
@@ -192,6 +204,7 @@ const ITEMS={
   photo:{w:76,h:56,name:'family photo',svg:`<svg viewBox="0 0 76 56"><rect width="76" height="56" rx="3" fill="#fff"/><rect x="5" y="5" width="66" height="46" fill="#9ED2F0"/><circle cx="56" cy="17" r="6" fill="#FFD66B"/><path d="M5 51 L26 27 L40 41 L50 32 L71 51Z" fill="#3FA066"/><circle cx="24" cy="40" r="5" fill="#E0443A"/><circle cx="34" cy="42" r="4" fill="#F5C04A"/></svg>`},
   bauble:{w:56,h:56,name:'bauble',svg:`<svg viewBox="-50 -50 100 100"><defs><clipPath id="bc"><circle r="47"/></clipPath></defs><circle r="47" fill="#E0443A"/><g clip-path="url(#bc)" fill="#F5C04A"><rect x="-50" y="-14" width="100" height="8"/><rect x="-50" y="6" width="100" height="8"/></g><circle r="47" fill="none" stroke="#B8322B" stroke-width="3"/><ellipse cx="-17" cy="-24" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-35 -17 -24)"/></svg>`},
   gift:{w:62,h:62,name:'gift',svg:`<svg viewBox="-50 -50 100 100"><rect x="-46" y="-46" width="92" height="92" rx="8" fill="#2E7D4F"/><rect x="-7" y="-46" width="14" height="92" fill="#F5C04A"/><rect x="-46" y="-7" width="92" height="14" fill="#F5C04A"/><ellipse cx="-12" cy="0" rx="13" ry="8" fill="none" stroke="#E0443A" stroke-width="6"/><ellipse cx="12" cy="0" rx="13" ry="8" fill="none" stroke="#E0443A" stroke-width="6"/><circle r="6" fill="#B8322B"/></svg>`},
+  cushion:{w:58,h:58,name:'cushion',svg:`<svg viewBox="-50 -50 100 100"><path d="M-44-44 Q0-34 44-44 Q34 0 44 44 Q0 34-44 44 Q-34 0-44-44Z" fill="#E0443A"/><path d="M-30-30 Q0-23 30-30 Q23 0 30 30 Q0 23-30 30 Q-23 0-30-30Z" fill="none" stroke="#F5C04A" stroke-width="4" stroke-dasharray="7 6"/><path d="M0-14 l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FFF4E2"/></svg>`},
   poinsettia:{w:64,h:64,name:'poinsettia',svg:`<svg viewBox="-50 -50 100 100">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-27" rx="12" ry="22" fill="${a%90?'#B8322B':'#E0443A'}" transform="rotate(${a})"/>`).join('')}<circle r="9" fill="#2E7D4F"/>${[0,72,144,216,288].map(a=>`<circle cx="${(5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="2.6" fill="#F5C04A"/>`).join('')}</svg>`}
 };
 const TREE=`<svg viewBox="0 0 100 150" width="100%" height="100%"><rect x="43" y="128" width="14" height="18" fill="#7A4A2A"/><path d="M50 8 L88 72 L70 72 L96 128 L4 128 L30 72 L12 72Z" fill="#2E7D4F"/><path d="M50 8 L88 72 L70 72 L96 128 L50 128Z" fill="#256B43"/><path d="M28 60 Q50 74 74 62 M18 104 Q52 122 86 104" stroke="#F5C04A" stroke-width="3" fill="none"/><circle cx="38" cy="86" r="5" fill="#E0443A"/><circle cx="64" cy="94" r="5" fill="#F5C04A"/><circle cx="48" cy="48" r="4" fill="#E0443A"/><circle cx="30" cy="116" r="5" fill="#8FD9B6"/><circle cx="72" cy="118" r="5" fill="#E0443A"/><path d="M50 0 l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#F5C04A"/></svg>`;
@@ -201,7 +214,7 @@ const KINDS={
   frame:{item:'photo',task:'Put the photo dead centre in the frame'},
   mirror:{item:'bauble',task:'Hang the bauble in the centre of the mirror'},
   rug:{item:'gift',task:'Place the gift in the middle of the rug'},
-  chimney:{item:'poinsettia',task:'Pin the poinsettia in the middle of the chimney'}
+  sofa:{item:'cushion',task:'Put the cushion in the middle of the sofa'}
 };
 const FLOOR=.74;   // wall/floor split (fraction of field height)
 function lightsSVG(){ const cols=['#E0443A','#F5C04A','#8FD9B6','#6FB7FF','#FF8FC8']; let s='<path d="M0 6 Q25 20 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8" stroke="#0B1A13" stroke-width="2" fill="none"/>';
@@ -246,13 +259,20 @@ function layout(r,W,H){   // -> target box in px
   const fy=Math.round(FLOOR*H), it=ITEMS[KINDS[r.kind].item], mw=it.w+56, mh=it.h+50;
   let w,h,x,y;
   if(r.kind==='door'){ w=Math.max(mw,W*(.28+r.a*.1)); h=Math.max(mh+30,H*(.44+r.b*.12)); y=fy-h; }
-  else if(r.kind==='chimney'){ w=Math.max(mw,W*(.34+r.a*.14)); h=Math.max(mh+20,H*(.38+r.b*.14)); y=fy-h; }
+  else if(r.kind==='sofa'){ w=Math.max(mw+60,W*(.5+r.a*.2)); h=Math.max(mh+10,H*(.24+r.b*.08)); y=fy-h+6; }
   else if(r.kind==='rug'){ w=Math.max(mw+30,W*(.52+r.a*.3)); h=Math.max(it.h+34,H*(.12+r.b*.06)); h=Math.min(h,H-fy-10); y=fy+(H-fy-h)*(.3+r.b*.5); }
-  else if(r.kind==='mirror'){ w=h=Math.max(mw,Math.min(W*(.32+r.a*.14),fy*.62)); y=H*.08+(fy-h-H*.14)*r.b; }
-  else { w=Math.max(mw,W*(.36+r.a*.22)); h=Math.max(mh,H*(.22+r.b*.12)); y=H*.08+(fy-h-H*.14)*r.c; }
-  w=Math.round(Math.min(w,W-24)); h=Math.round(h); x=Math.round(12+(W-24-w)*r.d); y=Math.round(Math.max(20,y));
+  else if(r.kind==='mirror'){ w=h=Math.max(mw,Math.min(W*(.32+r.a*.14),fy*.58)); y=H*.14+(fy-h-H*.2)*r.b; }
+  else { w=Math.max(mw,W*(.36+r.a*.22)); h=Math.max(mh,H*(.22+r.b*.12)); y=H*.14+(fy-h-H*.22)*r.c; }
+  const pad=r.kind==='window'?26:r.kind==='door'?14:12; w=Math.round(Math.min(w,W-pad*2)); h=Math.round(h); x=Math.round(pad+(W-pad*2-w)*r.d); y=Math.round(Math.max(20,y));
   return {x,y,w,h};
 }
+function extras(k,T){ const {x,y,w,h}=T;
+  if(k==='window'){ const cw=Math.round(Math.min(26,w*.12)); return `<div class="curtain" style="left:${x-cw-4}px;top:${y-14}px;width:${cw}px;height:${h+40}px"></div><div class="curtain" style="left:${x+w+4}px;top:${y-14}px;width:${cw}px;height:${h+40}px"></div><div class="sill" style="left:${x-10}px;top:${y+h+2}px;width:${w+20}px"></div>`; }
+  if(k==='frame'||k==='mirror'){ const nx=x+w/2, ny=y-Math.min(30,y-8); return `<svg class="str" style="left:0;top:0;width:1px;height:1px"><path d="M${x+w*.22} ${y+ (k==='mirror'?h*.12:4)} L${nx} ${ny} L${x+w*.78} ${y+(k==='mirror'?h*.12:4)}" stroke="#7A6A5A" stroke-width="2" fill="none"/></svg><div class="nail" style="left:${nx-3.5}px;top:${ny-3.5}px"></div>`; }
+  if(k==='door') return `<div class="casing" style="left:${x-7}px;top:${y-7}px;width:${w+14}px;height:${h+7}px"></div>`;
+  if(k==='rug') return `<div class="fringe" style="left:${x-6}px;top:${y+h*.3}px;height:${h*.4}px"></div><div class="fringe" style="left:${x+w-4}px;top:${y+h*.3}px;height:${h*.4}px"></div>`;
+  if(k==='sofa') return `<div class="leg" style="left:${x+12}px;top:${y+h}px"></div><div class="leg" style="left:${x+w-20}px;top:${y+h}px"></div>`;
+  return ''; }
 function newGame(){
   const done=playedToday(); if(done) return showDone(done);
   state={i:0,total:0,pp:0,offs:[],saved:false,name:'',rounds:makeRounds()};
@@ -269,7 +289,7 @@ function next(){
   F.classList.remove('reveal');
   const T=layout(r,W,H), cx=T.x+T.w/2, cy=T.y+T.h/2;
   const treeLeft = cx>W/2, th=Math.round(H*.34), tw=Math.round(th*.66);
-  $('room').innerHTML=roomBase()+`<div class="prop" style="${treeLeft?'left':'right'}:8px;top:${Math.round(FLOOR*H-th+12)}px;width:${tw}px;height:${th}px">${TREE}</div><div class="tgt ${r.kind}" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px"></div>`;
+  $('room').innerHTML=roomBase()+`<div class="prop" style="${treeLeft?'left':'right'}:8px;top:${Math.round(FLOOR*H-th+12)}px;width:${tw}px;height:${th}px">${TREE}</div>${extras(r.kind,T)}<div class="tgt ${r.kind} pulse" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px">${r.kind==='sofa'?'<i></i>':''}</div>`;
   // start the item clearly off centre
   let px,py,k=0; do{ px=it.w/2+((r.sx+k*.37)%1)*(W-it.w); py=it.h/2+((r.sy+k*.61)%1)*(H-it.h); k++; } while(Math.hypot(px-cx,py-cy)<90 && k<30);
   G={W,H,cx,cy,px,py,iw:it.w,ih:it.h,T};
