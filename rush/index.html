@@ -468,9 +468,9 @@ if(!myPid){ myPid=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(
 function dayBest(){ try{ const d=JSON.parse(localStorage.getItem('rush.day')||'{}'); return d.d===today()?d.m:-1; }catch(e){ return -1; } }
 async function fetchBoard(){
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
-  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres,pid,created_at&day=eq.${today()}&order=created_at.asc&limit=1000`,{headers:SB_H,signal:ctl.signal});
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres,pid,created_at&day=eq.${today()}&pid=not.is.null&order=created_at.asc&limit=1000`,{headers:SB_H,signal:ctl.signal});
     if(!r.ok) throw 0; const by=new Map();
-    for(const x of await r.json()){ const k=x.pid||('n:'+x.name), p=by.get(k)||{metres:0,first:x.created_at};   // rows come oldest first: latest name wins, best distance wins
+    for(const x of await r.json()){ if(!x.pid) continue; const k=x.pid, p=by.get(k)||{metres:0,first:x.created_at};   // rows come oldest first: latest name wins, best distance wins
       p.name=x.name; p.pid=x.pid; if(x.metres>p.metres){ p.metres=x.metres; p.first=x.created_at; } by.set(k,p); }
     return [...by.values()].sort((a,b)=>b.metres-a.metres || (a.first<b.first?-1:1)).slice(0,10); } finally{ clearTimeout(tm) }
 }
