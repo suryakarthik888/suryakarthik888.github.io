@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;800&family=Space+Mono:wght@700&display=swap">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#2CC4C8;font-family:Inter,system-ui,sans-serif;color:#FFFCF4;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#62AE5C;font-family:Inter,system-ui,sans-serif;color:#FFFCF4;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   .hud{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
   .hearts{font-size:24px;letter-spacing:2px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
@@ -25,6 +25,20 @@
   h1 span{color:#FFD40A}
   p{margin:14px 0 0;font-size:16px;line-height:1.45;color:#E6F4F7;font-weight:600}
   .how{display:flex;gap:10px;margin-top:16px}
+  .board{margin-top:12px;border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 12px 8px;background:rgba(19,35,58,.82)}
+  .board h3{font:700 11px/1 "Space Mono",monospace;color:#A9B6C8;margin:0 0 6px;letter-spacing:.06em;display:flex;justify-content:space-between}
+  .board ol{list-style:none;margin:0;padding:0}
+  .board li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid rgba(255,255,255,.1);font-weight:700;font-size:15px}
+  .board li:first-child{border-top:0}
+  .board li.me{background:rgba(255,212,10,.18);border-radius:10px}
+  .board li.msg{display:block;color:#A9B6C8;font-weight:500;font-size:14px;text-align:center}
+  .board .sc{color:#FFD40A;font-variant-numeric:tabular-nums}
+  .you{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:#C9D2DE;font-size:13px;font-weight:600}
+  .you b{color:#fff}
+  .you button,.join button{appearance:none;background:none;border:1.5px solid rgba(255,255,255,.3);color:#fff;font:700 13px Inter;padding:7px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .join{display:flex;gap:8px;margin-top:10px}
+  .join input{flex:1;min-width:0;background:#0E1B2E;border:1.5px solid rgba(255,255,255,.3);color:#fff;font:600 15px Inter;padding:9px 10px;border-radius:10px}
+  #over{overflow-y:auto;justify-content:flex-end}
   .how div{flex:1;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px}
   .btn{appearance:none;border:3px solid #13233A;background:#FFD40A;color:#13233A;font:800 19px/1 Inter;padding:18px;border-radius:16px;box-shadow:5px 5px 0 #13233A;width:100%;margin-top:20px;cursor:pointer}
   .btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #13233A}
@@ -51,7 +65,7 @@
 <section class="overlay on" id="start">
   <div class="tag">SPRITE STACKED 🛺</div>
   <h1>Auto<br><span>Rush</span></h1>
-  <p>Dodge the traffic. Go as far as you can.<br>It gets faster the longer you last.</p>
+  <p>Dodge the traffic. Go as far as you can.<br>Daily top 10. New board every midnight 🏆</p>
   <div class="how"><div>👆 Tap left / right side to switch lanes</div><div>❤️❤️❤️ 3 lives, then it's over</div></div>
   <button class="btn" id="go">Start driving</button>
   <div class="foot">made by <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a></div>
@@ -62,6 +76,12 @@
   <div class="big"><span id="final">0</span><small> m</small></div>
   <div class="best" id="best"></div>
   <p id="quip"></p>
+  <div class="board" id="board" style="display:none">
+    <h3><span>TODAY'S TOP 10</span><span>best ride counts</span></h3>
+    <ol id="lbList"></ol>
+    <div class="you" id="you"><span id="youTxt"></span><button type="button" id="chg">✏️ change name</button></div>
+    <form class="join" id="join" style="display:none"><input id="nm" maxlength="16" placeholder="Your name or X handle" autocomplete="nickname"><button id="sv">Save</button></form>
+  </div>
   <div class="row"><button class="btn" id="share">Share on X</button><button class="btn ghost" id="again">Ride again</button></div>
 </section>
 
@@ -128,10 +148,10 @@ const TRUCK={LX:40,LY:16,len:40, f(x,y,z){
   return null; }};
 
 function buildSlices(M){
-  const out=[];
-  for(let z=0;z<NZ;z++){
+  const out=[], nz=M.NZ||NZ;
+  for(let z=0;z<nz;z++){
     const cv=document.createElement('canvas'); cv.width=M.LX+2; cv.height=M.LY+2; const g=cv.getContext('2d'); const im=g.createImageData(cv.width,cv.height);
-    const sh=.74+.26*z/(NZ-1); let any=false;
+    const sh=.74+.26*z/(nz-1); let any=false;
     const has=(x,y)=>x>=0&&x<M.LX&&y>=0&&y<M.LY&&!!M.f(x,y,z);
     for(let x=0;x<M.LX;x++) for(let y=0;y<M.LY;y++){
       const c=M.f(x,y,z); if(!c) continue; any=true;
@@ -147,13 +167,66 @@ const Q=.5;  // camera tilt (vertical squash)
 function renderStack(sl, ang, s){
   const w0=sl.find(Boolean).width, h0=sl.find(Boolean).height;
   const diag=Math.hypot(w0,h0)*s, step=s*1.35, n=Math.max(1,Math.round(step));
-  const W=Math.ceil(diag+6), H=Math.ceil(diag*Q + NZ*step + 8);
+  const W=Math.ceil(diag+6), H=Math.ceil(diag*Q + sl.length*step + 8);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.imageSmoothingEnabled=false;
   const baseY=H - diag*Q/2 - 4;
   sl.forEach((im,z)=>{ if(!im) return;
     for(let k=0;k<n;k++){ g.save(); g.translate(W/2, Math.round(baseY - z*step - k)); g.scale(1,Q); g.rotate(ang); g.drawImage(im,-w0*s/2,-h0*s/2,w0*s,h0*s); g.restore(); } });
   return {c:cv, ax:W/2, ay:baseY};
 }
+
+
+/* ================= roadside: garden city, no names ================= */
+const hsh=(x,y,z)=>(((x*73856093)^(y*19349663)^(z*83492791))>>>0)%1000/1000;
+const BROWN=[112,76,48];
+function treeModel(c1,c2,c3){ return {LX:20,LY:20,NZ:26,len:20, f(x,y,z){
+  if(Math.abs(x-10)<=1&&Math.abs(y-10)<=1&&z<13) return BROWN;
+  const d=((x-10)**2+(y-10)**2)/72+((z-17)/7)**2; if(d>1) return null; const h=hsh(x,y,z); if(d>.75&&h<.18) return null;
+  return h<.25?c3: (z<15||h>.8)?c2:c1; }}; }
+const RAIN=treeModel([62,150,72],[44,118,58],[100,184,90]);
+const PINK=treeModel([244,140,186],[222,100,158],[252,190,214]);
+const STALL={LX:16,LY:16,NZ:16,len:16, f(x,y,z){            // filter-coffee darshini; road side = high y
+  const CR=[244,226,180], GN=[40,140,90], RF=[196,88,52];
+  if(z===0&&y<=13) return [150,150,150];
+  if(z>=1&&z<=9&&y<=13){ if(y<=1||x<=1||x>=14) return z<=2?GN:CR; if(y>=12&&z<=4) return [190,196,206]; if(y>=12) return null; if(y===2&&z>=4&&z<=7&&x>=4&&x<=11) return [90,60,40]; return null; }
+  if(z===10&&y<=14) return RF;
+  if(z>=8&&z<=9&&y>=12&&y<=15) return (x%4<2)?[226,60,60]:[248,248,244];
+  if(z>=11&&z<=14&&y>=5&&y<=6&&x>=3&&x<=12){ if(z>=12&&z<=13&&x>=7&&x<=8) return [70,44,30]; return [255,206,40]; }
+  return null; }};
+const TOWER={LX:24,LY:18,NZ:38,len:24, f(x,y,z){             // glass tech park
+  if(x<1||x>22||y<1||y>16) return null;
+  if(z===36){ return (x>=4&&x<=7&&y>=4&&y<=7)||(x>=14&&x<=18&&y>=9&&y<=12)?[170,176,184]:null; }
+  if(z>35) return null; if(z===35) return [200,206,214];
+  if(z%6===0) return [232,238,242]; if(x%3===0||y%3===0) return [64,86,120];
+  return z>18?[126,196,238]:[96,168,226]; }};
+const DOME={LX:34,LY:20,NZ:30,len:34, f(x,y,z){             // grand white stone building with a dome
+  const ST=[240,230,208], ST2=[222,210,184], GD=[220,178,60];
+  if(z<=1) return (x>=0&&x<=33&&y>=0&&y<=19)?[180,176,168]:null;
+  if(z>=2&&z<=11&&x>=2&&x<=31&&y>=2&&y<=17){ if(y>=15&&z>=3&&z<=10) return (x%3===0)?ST:null; if(y<=14) return ((x+z)%4===0&&z>4&&z<10&&y===14)?[120,110,96]:ST2; return ST; }
+  if(z===12&&x>=2&&x<=31&&y>=2&&y<=17) return ST;
+  if(z===13&&(x===2||x===31||y===2||y===17)&&x>=2&&x<=31&&y>=2&&y<=17) return ST;
+  const dd=(cx,cy)=>Math.hypot(x-cx,y-cy);
+  if(z>=13&&z<=17&&dd(17,9.5)<=5) return (z===15&&dd(17,9.5)>4.2&&(x+y)%2)?[120,110,96]:ST;
+  if(z>=18&&z<=24){ const r=5.6*Math.sqrt(1-((z-17.5)/7.2)**2); if(dd(17,9.5)<=r) return ST2; }
+  if(z>=25&&z<=27&&Math.abs(x-17)<=0&&Math.abs(y-9.5)<=.5) return GD;
+  for(const cx of [6,28]){ if(z>=13&&z<=16){ const r=z<=14?2.6:2.6*Math.sqrt(1-((z-14)/3)**2); if(dd(cx,9.5)<=r) return z<=14?ST:ST2; } if(z===17&&dd(cx,9.5)<.8) return GD; }
+  return null; }};
+const METRO={LX:32,LY:14,NZ:34,len:32, f(x,y,z){            // elevated purple-line viaduct, tiles end to end
+  const CO=[206,204,198], CO2=[176,174,170], PU=[128,62,172];
+  if(x>=14&&x<=17&&y>=5&&y<=8&&z<=26) return (x===14||y===5)?CO2:CO;
+  if(z>=27&&z<=28&&x>=10&&x<=21&&y>=2&&y<=11) return CO2;
+  if(z>=29&&z<=32&&y>=3&&y<=10){ if(z===30&&(y===3||y===10)) return PU; if(z===32&&(y===4||y===9)) return [110,110,116]; if(z===32) return null; return CO; }
+  return null; }};
+const COCO={LX:14,LY:9,NZ:10,len:14, f(x,y,z){              // tender coconut cart
+  if((x===3||x===10)&&(y===0||y===8)&&z<=2) return BLK;
+  if(z>=3&&z<=4&&x>=1&&x<=12&&y>=1&&y<=7) return z===3?[120,80,44]:[150,100,56];
+  const d=((x-6.5)/5.5)**2+((y-4)/3.4)**2+((z-4.5)/4)**2; if(z>=5&&d<=1){ const h=hsh(x,y,z); return h<.15?[236,220,150]:h<.6?[78,158,64]:[56,126,48]; }
+  if(x===12&&y===4&&z>=5&&z<=7) return [200,200,206];
+  return null; }};
+const mirror=M=>({...M, f:(x,y,z)=>M.f(x,M.LY-1-y,z)});
+const SCN={rain:RAIN, pink:PINK, stallL:STALL, stallR:mirror(STALL), tower:TOWER, dome:DOME, metro:METRO, coco:COCO}, SCL={}, SCS={};
+for(const k in SCN) SCL[k]=buildSlices(SCN[k]);
+let scn=[], scnNext={};
 
 /* ================= setup ================= */
 const cv=document.getElementById('c'), g=cv.getContext('2d');
@@ -163,12 +236,20 @@ for(const k in MODELS) SL[k]=buildSlices(MODELS[k]);
 const TILTS=[-14,-10,-6,-3,0,3,6,10,14];
 function layout(){
   DPR=Math.min(2, window.devicePixelRatio||1); W=Math.round(innerWidth*DPR); H=Math.round(innerHeight*DPR); cv.width=W; cv.height=H; g.imageSmoothingEnabled=false;
-  LANE=Math.min(W*.24, 150*DPR); S=Math.max(2, Math.round(LANE*.62/16)); LANE=Math.round(S*25);
+  LANE=Math.min(W*.205, 150*DPR); S=Math.max(2, Math.round(LANE*.62/16)); LANE=Math.round(S*25);
   ROADW=LANE*3 + S*8; RX0=Math.round((W-ROADW)/2); PY=Math.round(H*.74);
   for(const k in MODELS){ SPR[k]={}; for(const t of TILTS) SPR[k][t]=renderStack(SL[k], -Math.PI/2 + t*Math.PI/180, S); }
-  buildRoadTile();
+  for(const k in SCN) SCS[k]=renderStack(SCL[k], -Math.PI/2, S);
+  buildRoadTile(); buildSideTile(); scn=[]; scnNext={};
 }
-let TILE=null, TILEH=0;
+let TILE=null, TILEH=0, SIDE=null;
+function buildSideTile(){
+  const sw=Math.max(S, RX0-S*2); SIDE=document.createElement('canvas'); SIDE.width=sw; SIDE.height=TILEH; const t=SIDE.getContext('2d');
+  t.fillStyle='#62AE5C'; t.fillRect(0,0,sw,TILEH);
+  for(let i=0;i<sw*TILEH/(S*S)/7;i++){ const r=Math.random(); t.fillStyle=r<.45?'#58A252':r<.9?'#6CB866':r<.96?'#F4D24A':'#F08CB8'; t.fillRect(Math.floor(Math.random()*sw/S)*S, Math.floor(Math.random()*TILEH/S)*S, S, S); }
+  const fw=S*6; t.fillStyle='#C9C3B6'; t.fillRect(sw-fw,0,fw,TILEH); t.fillStyle='#B3AC9E';
+  for(let y=0;y<TILEH;y+=S*8) t.fillRect(sw-fw,y,fw,S/2|1); t.fillRect(sw-fw,0,S/2|1,TILEH);
+}
 function buildRoadTile(){
   TILEH=S*48; TILE=document.createElement('canvas'); TILE.width=ROADW; TILE.height=TILEH; const t=TILE.getContext('2d');
   t.fillStyle='#4E5262'; t.fillRect(0,0,ROADW,TILEH);
@@ -231,7 +312,7 @@ function spawn(){
   const m=P/10, pc = m<1000 ? 0 : Math.min(.9, .5 + (m-1000)/5000);
   cars.push({type, lane:l, lx:l, y:ahead, v:TV, len, chg: Math.random()<pc ? {at:110+Math.random()*130, ph:0} : null, near:false});
 }
-let combo=0, comboT=0;
+let combo=0, comboT=0, weaveT=0;
 function closeCall(){ combo = comboT>0 ? combo+1 : 1; comboT=1.6; const e=$('cc'); e.textContent = combo>1 ? 'CLOSE CALL x'+combo : 'CLOSE CALL!'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
 function crash(c){ combo=0;
   lives--; drawHearts(); shake=.35; inv=2.0; speed=Math.max(BASE, speed*.7);
@@ -246,6 +327,18 @@ function crash(c){ combo=0;
 const PCOL={auto:['#2E9E48','#FFC928','#1E1E26'], amb:['#F2F0E8','#C4CAD4','#1E1E26'], omni:['#F0F0EA','#96D8F0','#1E1E26'], truck:['#FF8C1E','#2E60BE','#966034']};
 function burst(x,y,type){ for(let i=0;i<22;i++){ const a=Math.random()*6.28, v=(60+Math.random()*220)*DPR; parts.push({x,y:y-S*10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*DPR,t:0,life:.6+Math.random()*.5,c:PCOL[type][i%3],s:S*(1+Math.random()*1.5)}); } }
 
+const SPOOL=['rain','rain','pink','rain','stall','coco','pink','rain','tower','dome','stall','rain','metro'];
+function sideCols(){ const sv=(RX0-S*8)/S; return Math.max(1, Math.min(3, Math.floor(sv/24))); }
+function fillScenery(){
+  const top=P + (PY/(S*Q)) + 120, cols=sideCols();
+  for(const side of [-1,1]) for(let col=0;col<cols;col++){ const key=side+':'+col; if(scnNext[key]===undefined) scnNext[key]=P-140+Math.random()*30;
+    while(scnNext[key] < top){ let k=SPOOL[Math.random()*SPOOL.length|0]; if(col>0&&(k==='metro'||k==='stall'||k==='coco')) k=Math.random()<.5?'tower':'rain';
+      if(k==='stall') k=side<0?'stallL':'stallR';
+      if(k==='metro'){ const n=4+(Math.random()*4|0); for(let i=0;i<n;i++){ scn.push({k, side, col, y:scnNext[key]+16}); scnNext[key]+=32; } scnNext[key]+=10; continue; }
+      const M=SCN[k]; scn.push({k, side, col, y:scnNext[key]+M.len/2}); scnNext[key]+=M.len + 12 + Math.random()*34; } }
+  scn=scn.filter(o=>o.y > P-200);
+}
+function scnX(o){ const M=SCN[o.k], fw=S*6, off=S*2+fw + (M.LY/2)*S + o.col*S*26; return o.side<0 ? RX0-off : RX0+ROADW+off; }
 function update(dt){
   if(st==='play'||st==='attract'){
     const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085);
@@ -257,7 +350,7 @@ function update(dt){
   // lanes
   const tx=lane; const k=Math.min(1,dt*14); const nx=xLane+(tx-xLane)*k; xVel=(nx-xLane)/Math.max(dt,1e-3); xLane=nx;
   // traffic
-  TT+=dt; for(const c of cars){ c.y += c.v*dt;
+  fillScenery(); TT+=dt; for(const c of cars){ c.y += c.v*dt;
     const ch=c.chg; if(!ch) continue; const ahead=c.y-P;
     const bt=Math.max(.6, .95 - (P/10-1000)/6000), trig=Math.min(275, (speed-TV)*(bt+.35) + 40 + ch.at*.4);
     if(ch.ph===0 && ahead<trig && ahead>60){ const d=[-1,1].sort(()=>Math.random()-.5).find(d=>laneFree(c,c.lane+d)||canSwap(c,c.lane+d));
@@ -274,10 +367,10 @@ function update(dt){
   if(st==='play' && inv<=0){
     for(const c of cars){
       if(Math.abs(xLane-c.lx)<.62 && Math.abs(c.y-P) < (c.len+30)/2*.78){ crash(c); break; }
-      if(!c.near && c.y < P-(c.len+30)/2*.6 && Math.abs(xLane-c.lx)<1.25 && Math.abs(xLane-c.lx)>.6){ c.near=true; closeCall(); }
+      if(!c.near && weaveT>0 && c.y < P-(c.len+30)/2*.6 && Math.abs(xLane-c.lx)<1.25 && Math.abs(xLane-c.lx)>.6){ c.near=true; closeCall(); }
     }
   }
-  comboT=Math.max(0,comboT-dt); inv=Math.max(0,inv-dt); shake=Math.max(0,shake-dt);
+  weaveT=Math.max(0,weaveT-dt); comboT=Math.max(0,comboT-dt); inv=Math.max(0,inv-dt); shake=Math.max(0,shake-dt);
   for(const p of parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*DPR*dt; }
   parts=parts.filter(p=>p.t<p.life);
   if(st==='play'){ $('dist').textContent=Math.floor(P/10).toLocaleString(); }
@@ -290,12 +383,10 @@ function draw(t){
   // sea
   g.fillStyle='#2CC4C8'; g.fillRect(-50,-50,W+100,H+100);
   const scroll=P*S*Q;
-  for(const w of WAVES){
-    const y=((w.y*H + scroll*w.p) % (H+40)) - 20, x=w.x*W, l=w.l*S;
-    g.fillStyle = w.p>1.1 ? '#96ECE6' : '#4AD6D6'; g.fillRect(Math.round(x), Math.round(y), Math.round(l), Math.max(2,S*.5|0));
-  }
+  const so = scroll % TILEH;
+  for(let y=-TILEH+so; y<H; y+=TILEH){ g.drawImage(SIDE, 0, Math.round(y)); g.save(); g.translate(W,0); g.scale(-1,1); g.drawImage(SIDE, 0, Math.round(y)); g.restore(); }
   // foam + side wall + road
-  g.fillStyle='#C8F4F0'; g.fillRect(RX0-S*2, -10, ROADW+S*4, H+20);
+  g.fillStyle='#8A8578'; g.fillRect(RX0-S*2, -10, ROADW+S*4, H+20);
   g.fillStyle='#36304A'; g.fillRect(RX0-S, -10, ROADW+S*2, H+20);
   const off = scroll % TILEH;
   for(let y=-TILEH+off; y<H; y+=TILEH) g.drawImage(TILE, RX0, Math.round(y));
@@ -304,10 +395,12 @@ function draw(t){
   const tilt = Math.max(-14, Math.min(14, -xVel*7));
   const tk = TILTS.reduce((a,b)=>Math.abs(b-tilt)<Math.abs(a-tilt)?b:a);
   const showMe = !(st==='over') && !(inv>0 && st==='play' && Math.floor(t*12)%2===0) && st!=='dying';
+  for(const o of scn) items.push({scn:o, x:scnX(o), y:PY-(o.y-P)*S*Q});
   if(showMe || st==='dying') items.push({k:'auto', x:laneX(xLane), y:PY - Math.sin(t*14)*S*.4, t:tk, me:true, hide:!showMe});
   items.sort((a,b)=>a.y-b.y);
   for(const it of items){
     if(it.y<-200*DPR || it.y>H+200*DPR || it.hide) continue;
+    if(it.scn){ const sp=SCS[it.scn.k]; if(it.y-sp.ay > H+10 || it.y + (sp.c.height-sp.ay) < -10) continue; g.drawImage(sp.c, Math.round(it.x-sp.ax), Math.round(it.y-sp.ay)); continue; }
     const sp=SPR[it.k][it.t]||SPR[it.k][0];
     g.fillStyle='rgba(20,40,60,.25)'; g.beginPath(); g.ellipse(it.x+S*2, it.y+S*3, LANE*.36, LANE*.36*Q*1.25, 0, 0, 7); g.fill();
     g.drawImage(sp.c, Math.round(it.x - sp.ax), Math.round(it.y - sp.ay));
@@ -323,19 +416,54 @@ function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!docume
 reset(); st='attract'; requestAnimationFrame(loop);
 
 /* ================= input ================= */
-function move(d){ if(st!=='play') return; lane=Math.max(0,Math.min(2,lane+d)); }
+function move(d){ if(st!=='play') return; const nl=Math.max(0,Math.min(2,lane+d)); if(nl!==lane) weaveT=.9; lane=nl; }
 cv.addEventListener('pointerdown', e=>{ if(st!=='play') return; move(e.clientX < innerWidth/2 ? -1 : 1); });
 addEventListener('keydown', e=>{ if(e.key==='ArrowLeft'||e.key==='a') move(-1); if(e.key==='ArrowRight'||e.key==='d') move(1); });
 let tsX=null; cv.addEventListener('touchstart',e=>{ tsX=e.touches[0].clientX; },{passive:true});
 
 /* ================= flow ================= */
-const QUIPS=[[0,'Even Bangalore traffic was kinder 😅'],[300,'Decent ride, but the trucks won today.'],[700,'Solid driving, auto anna would be proud 🛺'],[1200,'Pro driver. Uber should hire you.'],[2000,'Legend of the road 👑']];
 function today(){ return new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10); }
+const QUIPS=[[0,'Even Bangalore traffic was kinder 😅'],[300,'Decent ride, but the trucks won today.'],[700,'Solid driving, auto anna would be proud 🛺'],[1200,'Pro driver. Uber should hire you.'],[2000,'Legend of the road 👑']];
+/* ---------- daily leaderboard ---------- */
+const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1', SB_H={apikey:SB_KEY,'Content-Type':'application/json'};
+const ADJ=['Turbo','Honking','Zigzag','Filter','Pothole','Speedy','Desi','Lucky','Masala','Signal','Sneaky','Midnight'];
+const ANI=['Koala','Tiger','Otter','Gecko','Panda','Yak','Lynx','Falcon','Llama','Badger','Bunny','Sloth'];
+const funName=()=>`${ADJ[Math.random()*ADJ.length|0]} ${ANI[Math.random()*ANI.length|0]}`.slice(0,16);
+let myName=''; try{ myName=localStorage.getItem('rush.name')||'' }catch(e){} if(!myName){ myName=funName(); try{localStorage.setItem('rush.name',myName)}catch(e){} }
+function dayBest(){ try{ const d=JSON.parse(localStorage.getItem('rush.day')||'{}'); return d.d===today()?d.m:-1; }catch(e){ return -1; } }
+async function fetchBoard(){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres&day=eq.${today()}&order=metres.desc,created_at.asc&limit=60`,{headers:SB_H,signal:ctl.signal});
+    if(!r.ok) throw 0; const seen=new Set(); return (await r.json()).filter(x=>!seen.has(x.name)&&seen.add(x.name)).slice(0,10); } finally{ clearTimeout(tm) }
+}
+function renderBoard(rows, me){
+  const ol=$('lbList'); ol.textContent='';
+  if(!rows.length){ const li=document.createElement('li'); li.className='msg'; li.textContent='No rides yet today. Be the first!'; ol.append(li); return; }
+  let mine=false;
+  rows.forEach((r,i)=>{ const li=document.createElement('li'); if(r.name===myName){ li.className='me'; mine=true; }
+    const a=document.createElement('span'); a.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    const n=document.createElement('span'); n.textContent=r.name;
+    const sc=document.createElement('span'); sc.className='sc'; sc.textContent=r.metres.toLocaleString()+' m';
+    li.append(a,n,sc); ol.append(li); });
+  if(!mine && me>=0){ const li=document.createElement('li'); li.className='msg'; li.textContent=`Your best today: ${me.toLocaleString()} m. Not in top 10 yet.`; ol.append(li); }
+}
+async function loadBoard(){ $('lbList').innerHTML='<li class="msg">Loading…</li>'; $('board').style.display='block';
+  try{ renderBoard(await fetchBoard(), dayBest()); }catch(e){ $('board').style.display='none'; } }
+function youLine(t){ $('youTxt').innerHTML=(t||'Playing as ')+'<b></b>'; $('youTxt').querySelector('b').textContent=myName; }
+async function saveRide(m){
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores`,{method:'POST',keepalive:true,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({name:myName,metres:m,day:today()})}); if(!r.ok) throw 0; }catch(e){}
+}
+$('chg').onclick=()=>{ $('nm').value=ADJ.some(a=>myName.startsWith(a+' '))?'':myName; $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus(); };
+$('join').addEventListener('submit',async e=>{ e.preventDefault(); const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!n){ $('nm').focus(); return; }
+  myName=n; try{localStorage.setItem('rush.name',n)}catch(err){} $('join').style.display='none'; $('you').style.display='flex';
+  const b=dayBest(); if(b>0){ await saveRide(b); } youLine('Saved as '); loadBoard(); });
 function gameOver(){
   const m=Math.floor(P/10); $('final').textContent=m.toLocaleString();
   let best=0; try{ best=+localStorage.getItem('rush.best')||0; if(m>best){ localStorage.setItem('rush.best', m); } }catch(e){}
   $('best').textContent = m>best ? '🏆 New best!' : `Your best: ${best.toLocaleString()} m`;
   $('quip').textContent = QUIPS.filter(q=>m>=q[0]).pop()[1];
+  const db=dayBest(); $('join').style.display='none'; $('you').style.display='flex'; youLine('Saved as ');
+  if(m>db){ try{localStorage.setItem('rush.day',JSON.stringify({d:today(),m}))}catch(e){} saveRide(m).then(loadBoard); } else loadBoard();
   aEng.pause(); $('hud').style.display='none'; $('over').classList.add('on');
 }
 function start(){
