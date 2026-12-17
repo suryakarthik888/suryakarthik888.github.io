@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deck the Room</title>
-<meta name="description" content="Decorate the house, dead centre. 10 rounds, new every day. How good is your designer eye?">
-<meta property="og:title" content="Deck the Room 🎄">
-<meta property="og:description" content="Decorate the house, dead centre. How good is your designer eye?">
+<title>Deck the Sleigh</title>
+<meta name="description" content="Decorate Santa's sleigh, dead centre. 10 rounds, new every day. How good is your designer eye?">
+<meta property="og:title" content="Deck the Sleigh 🎄">
+<meta property="og:description" content="Decorate Santa's sleigh, dead centre. How good is your designer eye?">
 <meta property="og:image" content="https://suryakarthik888.github.io/centre/og.png">
 <meta property="og:url" content="https://suryakarthik888.github.io/centre/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Deck the Room 🎄">
-<meta name="twitter:description" content="Decorate the house, dead centre. How good is your designer eye?">
+<meta name="twitter:title" content="Deck the Sleigh 🎄">
+<meta name="twitter:description" content="Decorate Santa's sleigh, dead centre. How good is your designer eye?">
 <meta name="twitter:image" content="https://suryakarthik888.github.io/centre/og.png">
 <meta name="theme-color" content="#10251C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,9 +45,8 @@ h1 em{font-style:normal;color:var(--gold)}
 .foot a{color:var(--cream)}
 /* start demo room */
 .demo{margin-top:22px;height:250px;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.demo .dd{position:absolute;left:50%;bottom:24%;width:96px;height:140px;margin-left:-48px}
-.demo .dw{position:absolute;width:62px;height:62px;left:50%;top:50%;animation:hang 4s cubic-bezier(.5,0,.2,1) infinite}
-@keyframes hang{0%,12%{transform:translate(70px,-95px) rotate(-14deg)}55%,100%{transform:translate(-31px,-41px) rotate(0)}}
+.demo .dw{position:absolute;width:38px;height:38px;left:50%;top:50%;animation:hang 4s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes hang{0%,12%{transform:translate(80px,-90px) rotate(-14deg)}55%,100%{transform:translate(-22.7px,29.9px) rotate(0)}}
 .demo .dl{position:absolute;right:12px;top:12px;background:var(--cream);color:var(--ink);font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;animation:pop 4s infinite}
 @keyframes pop{0%,58%{opacity:0;transform:scale(.8)}66%,92%{opacity:1;transform:none}100%{opacity:0}}
 /* game */
@@ -71,6 +70,12 @@ h1 em{font-style:normal;color:var(--gold)}
 .floor{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(90deg,#B9844F 0 58px,#AD7A47 58px 60px),#B9844F}
 .floor::after{content:"";position:absolute;inset:0;background:linear-gradient(#0002,#0000 40%)}
 .prop,.tgt{position:absolute}
+.sky{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 18%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 10%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 85% 40%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 10% 45%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 60% 50%,#fff 50%,transparent 51%),linear-gradient(#14264A,#2F4E86 80%)}
+.moon{position:absolute;right:9%;top:7%;width:34px;height:34px;border-radius:50%;box-shadow:-9px 5px 0 0 #FFF3C4}
+.pines{position:absolute;left:0;right:0;height:32px}
+.snow{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#F4F8FF,#DCE7F5);border-radius:50% 50% 0 0/16px 16px 0 0}
+.tgt{pointer-events:none}
+.dsl{left:50%;bottom:8%;width:220px;height:128px;margin-left:-110px}
 .prop{pointer-events:none}
 /* targets */
 .door{background:#8A5634;border-radius:14px 14px 0 0;box-shadow:inset 0 0 0 6px #74462A}
@@ -112,6 +117,12 @@ h1 em{font-style:normal;color:var(--gold)}
 .hint{text-align:center;font-size:13px;color:var(--muted);margin-top:10px;min-height:18px;font-weight:700}
 /* result */
 .card{background:var(--cream);color:var(--ink);border-radius:24px;padding:20px;margin-top:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.launch{position:relative;height:150px;margin:-20px -20px 14px;border-radius:24px 24px 0 0;overflow:hidden;background:radial-gradient(1.5px 1.5px at 20% 25%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 60% 15%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 35%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 40% 55%,#fff 50%,transparent 51%),linear-gradient(#14264A,#2F4E86)}
+.launch .moon{right:auto;left:46%;top:10%}
+.launch .snow{top:78%}
+.team{position:absolute;left:8%;bottom:12%;width:84%;animation:fly 6s ease-in-out 1s infinite}
+@keyframes fly{0%,18%{transform:none}50%{transform:translate(70%,-160%) rotate(-12deg)}50.01%{transform:translate(-110%,-40%) rotate(-6deg)}80%,100%{transform:none}}
+.ready{font-family:Fredoka,Poppins,system-ui,sans-serif;font-weight:700;font-size:18px;color:#1F7A55;margin-bottom:6px}
 .big{font-family:Fredoka,Poppins,system-ui,sans-serif;font-weight:700;font-size:64px;line-height:1}
 .big small{font-size:22px;color:#8a7a6a;margin-left:4px}
 .rank{font-family:Fredoka,Poppins,system-ui,sans-serif;font-weight:700;font-size:26px;color:var(--red2);margin-top:6px}
@@ -143,8 +154,8 @@ h1 em{font-style:normal;color:var(--gold)}
   <!-- START -->
   <section class="screen on" id="s-start">
     <div class="tag">🎄 DAILY · FOR DESIGNERS</div>
-    <h1>Deck the<br><em>Room</em></h1>
-    <p class="sub">Help decorate the house for Christmas.<br>Put every decoration <b>dead centre.</b><br>No guides. No snapping. Just your eye.</p>
+    <h1>Deck the<br><em>Sleigh</em></h1>
+    <p class="sub">Santa's sleigh needs decorating.<br>Put every decoration <b>dead centre.</b><br>No guides. No snapping. Just your eye.</p>
     <div class="demo" id="demo"></div>
     <div class="grow"></div>
     <button class="btn" id="start">Start decorating</button>
@@ -173,8 +184,10 @@ h1 em{font-style:normal;color:var(--gold)}
 
   <!-- RESULT -->
   <section class="screen" id="s-end">
-    <div style="display:flex;justify-content:space-between;align-items:center"><div class="tag">🎁 ROOM DECORATED</div><button class="mute" id="mute2" aria-label="Sound">🔊</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="tag">🛷 READY FOR TAKE OFF</div><button class="mute" id="mute2" aria-label="Sound">🔊</button></div>
     <div class="card">
+      <div class="launch" id="launch"></div>
+      <p class="ready">Santa's ready to take off! 🎅</p>
       <div class="big"><span id="final">0</span><small>/1000</small></div>
       <div class="rank" id="rank"></div>
       <p class="line" id="line"></p>
@@ -190,7 +203,7 @@ h1 em{font-style:normal;color:var(--gold)}
     <div class="grow"></div>
     <div class="row">
       <button class="btn" id="share">Share on X</button>
-      <button class="btn alt" id="again" disabled>New rooms tomorrow 🌙</button>
+      <button class="btn alt" id="again" disabled>New rounds tomorrow 🌙</button>
     </div>
   </section>
 </div>
@@ -205,25 +218,35 @@ const ITEMS={
   bauble:{w:56,h:56,name:'bauble',svg:`<svg viewBox="-50 -50 100 100"><defs><clipPath id="bc"><circle r="47"/></clipPath></defs><circle r="47" fill="#E0443A"/><g clip-path="url(#bc)" fill="#F5C04A"><rect x="-50" y="-14" width="100" height="8"/><rect x="-50" y="6" width="100" height="8"/></g><circle r="47" fill="none" stroke="#B8322B" stroke-width="3"/><ellipse cx="-17" cy="-24" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-35 -17 -24)"/></svg>`},
   gift:{w:62,h:62,name:'gift',svg:`<svg viewBox="-50 -50 100 100"><rect x="-46" y="-46" width="92" height="92" rx="8" fill="#2E7D4F"/><rect x="-7" y="-46" width="14" height="92" fill="#F5C04A"/><rect x="-46" y="-7" width="92" height="14" fill="#F5C04A"/><ellipse cx="-12" cy="0" rx="13" ry="8" fill="none" stroke="#E0443A" stroke-width="6"/><ellipse cx="12" cy="0" rx="13" ry="8" fill="none" stroke="#E0443A" stroke-width="6"/><circle r="6" fill="#B8322B"/></svg>`},
   cushion:{w:58,h:58,name:'cushion',svg:`<svg viewBox="-50 -50 100 100"><path d="M-44-44 Q0-34 44-44 Q34 0 44 44 Q0 34-44 44 Q-34 0-44-44Z" fill="#E0443A"/><path d="M-30-30 Q0-23 30-30 Q23 0 30 30 Q0 23-30 30 Q-23 0-30-30Z" fill="none" stroke="#F5C04A" stroke-width="4" stroke-dasharray="7 6"/><path d="M0-14 l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FFF4E2"/></svg>`},
+  bell:{w:50,h:54,name:'bell',svg:`<svg viewBox="0 0 50 54"><path d="M25 3 Q8 5 8 26 Q8 38 2 44 H48 Q42 38 42 26 Q42 5 25 3Z" fill="#F5C04A" stroke="#C9952A" stroke-width="2.5"/><circle cx="25" cy="48" r="6" fill="#C9952A"/><path d="M14 18 Q16 10 22 9" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/></svg>`},
+  nose:{w:40,h:40,name:'red nose',svg:`<svg viewBox="-50 -50 100 100"><circle r="46" fill="#E0443A"/><circle r="46" fill="none" stroke="#B8322B" stroke-width="5"/><ellipse cx="-15" cy="-17" rx="13" ry="8" fill="#fff" opacity=".6" transform="rotate(-30 -15 -17)"/></svg>`},
   poinsettia:{w:64,h:64,name:'poinsettia',svg:`<svg viewBox="-50 -50 100 100">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-27" rx="12" ry="22" fill="${a%90?'#B8322B':'#E0443A'}" transform="rotate(${a})"/>`).join('')}<circle r="9" fill="#2E7D4F"/>${[0,72,144,216,288].map(a=>`<circle cx="${(5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="2.6" fill="#F5C04A"/>`).join('')}</svg>`}
 };
-const TREE=`<svg viewBox="0 0 100 150" width="100%" height="100%"><rect x="43" y="128" width="14" height="18" fill="#7A4A2A"/><path d="M50 8 L88 72 L70 72 L96 128 L4 128 L30 72 L12 72Z" fill="#2E7D4F"/><path d="M50 8 L88 72 L70 72 L96 128 L50 128Z" fill="#256B43"/><path d="M28 60 Q50 74 74 62 M18 104 Q52 122 86 104" stroke="#F5C04A" stroke-width="3" fill="none"/><circle cx="38" cy="86" r="5" fill="#E0443A"/><circle cx="64" cy="94" r="5" fill="#F5C04A"/><circle cx="48" cy="48" r="4" fill="#E0443A"/><circle cx="30" cy="116" r="5" fill="#8FD9B6"/><circle cx="72" cy="118" r="5" fill="#E0443A"/><path d="M50 0 l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#F5C04A"/></svg>`;
-const KINDS={
-  door:{item:'wreath',task:'Hang the wreath in the middle of the door'},
-  window:{item:'snowflake',task:'Stick the snowflake in the centre of the window'},
-  frame:{item:'photo',task:'Put the photo dead centre in the frame'},
-  mirror:{item:'bauble',task:'Hang the bauble in the centre of the mirror'},
-  rug:{item:'gift',task:'Place the gift in the middle of the rug'},
-  sofa:{item:'cushion',task:'Put the cushion in the middle of the sofa'}
+const B='#9A6239', BL='#C08A5B', AN='#6B4226', GOLD='#F5C04A', RED='#C8322B';
+// each art: viewBox size, svg body, target box (same units), how it sits
+const ART={
+  sleigh:{w:300,h:175,ground:true,t:[72,70,146,56],svg:`<path d="M40 152 H250 Q288 152 288 120 Q288 100 268 102" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M80 138 V152 M210 138 V152" stroke="${GOLD}" stroke-width="6"/><rect x="150" y="28" width="34" height="30" rx="4" fill="#2E7D4F"/><rect x="164" y="28" width="6" height="30" fill="${GOLD}"/><rect x="190" y="36" width="40" height="24" rx="4" fill="#6FB7FF"/><rect x="206" y="36" width="6" height="24" fill="#fff"/><path d="M30 62 V24 Q30 6 50 9 Q72 13 70 52 Z" fill="#A82820"/><rect x="30" y="52" width="232" height="90" rx="20" fill="${RED}"/><path d="M262 70 Q282 64 278 46 Q274 36 264 42" stroke="${GOLD}" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="72" y="70" width="146" height="56" rx="8" fill="#FFF4E2" stroke="${GOLD}" stroke-width="5"/>`},
+  reindeer:{w:300,h:215,ground:true,t:[100,80,104,62],svg:`<g fill="${AN}"><rect x="96" y="150" width="13" height="58" rx="5"/><rect x="122" y="152" width="13" height="56" rx="5"/><rect x="180" y="152" width="13" height="56" rx="5"/><rect x="204" y="150" width="13" height="58" rx="5"/></g><ellipse cx="62" cy="118" rx="11" ry="8" fill="#F4E3C8"/><ellipse cx="152" cy="132" rx="92" ry="42" fill="${B}"/><ellipse cx="152" cy="152" rx="60" ry="17" fill="${BL}"/><path d="M218 118 L240 58 L264 66 L248 130 Z" fill="${B}"/><path d="M246 44 L238 14 M240 24 L226 16 M242 30 L254 10 M262 46 L268 16 M266 26 L280 18 M266 32 L256 14" stroke="${AN}" stroke-width="5" stroke-linecap="round"/><ellipse cx="236" cy="48" rx="10" ry="5" fill="${B}" transform="rotate(-30 236 48)"/><ellipse cx="262" cy="58" rx="27" ry="17" fill="${B}"/><circle cx="258" cy="52" r="3.5" fill="#2B1D14"/><circle cx="286" cy="62" r="8" fill="#E0443A"/><rect x="100" y="80" width="104" height="62" rx="8" fill="#2E7D4F" stroke="${GOLD}" stroke-width="5"/>`},
+  rudolph:{w:220,h:235,ground:false,t:[32,64,156,156],svg:`<path d="M70 70 L50 20 M58 40 L34 30 M54 30 L62 8 M150 70 L170 20 M162 40 L186 30 M166 30 L158 8" stroke="${AN}" stroke-width="7" stroke-linecap="round"/><ellipse cx="28" cy="118" rx="24" ry="12" fill="${B}" transform="rotate(-25 28 118)"/><ellipse cx="192" cy="118" rx="24" ry="12" fill="${B}" transform="rotate(25 192 118)"/><circle cx="110" cy="142" r="78" fill="${B}"/><circle cx="82" cy="120" r="7" fill="#2B1D14"/><circle cx="138" cy="120" r="7" fill="#2B1D14"/><circle cx="84" cy="117" r="2.2" fill="#fff"/><circle cx="140" cy="117" r="2.2" fill="#fff"/><path d="M90 186 Q110 198 130 186" stroke="#2B1D14" stroke-width="4" fill="none" stroke-linecap="round"/>`},
+  sack:{w:220,h:245,ground:true,t:[64,118,92,82],svg:`<path d="M40 92 Q14 240 110 240 Q206 240 180 92 Q150 74 110 78 Q70 74 40 92Z" fill="#B5532F"/><path d="M78 88 Q66 44 56 26 Q110 48 164 26 Q154 44 142 88Z" fill="#C8693F"/><rect x="74" y="80" width="72" height="13" rx="6" fill="${GOLD}"/><rect x="64" y="118" width="92" height="82" rx="6" fill="#2E7D4F" stroke="${GOLD}" stroke-width="4" stroke-dasharray="8 6"/>`},
+  sign:{w:220,h:265,ground:true,t:[20,64,180,112],svg:`<rect x="100" y="150" width="20" height="115" fill="#6B4226"/><rect x="44" y="8" width="132" height="34" rx="5" fill="#fff"/><rect x="44" y="8" width="132" height="34" rx="5" fill="none" stroke="${RED}" stroke-width="4"/><text x="110" y="31" text-anchor="middle" font-family="Fredoka,Poppins,sans-serif" font-weight="700" font-size="15" fill="#2B1D14" paint-order="stroke" stroke="#fff" stroke-width="4">NORTH POLE</text><rect x="20" y="64" width="180" height="112" rx="8" fill="#A8703F" stroke="#7A4A2A" stroke-width="5"/>${[[30,74],[190,74],[30,166],[190,166]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#5B3A22"/>`).join('')}`}
 };
-const FLOOR=.74;   // wall/floor split (fraction of field height)
+const KINDS={
+  sleigh:{item:'wreath',task:'Hang the wreath in the middle of the sleigh panel'},
+  reindeer:{item:'bell',task:'Put the bell in the middle of the saddle'},
+  rudolph:{item:'nose',task:"Give Rudolph his nose, dead centre of his face"},
+  sack:{item:'snowflake',task:'Sew the snowflake in the middle of the patch'},
+  sign:{item:'poinsettia',task:'Hang the poinsettia in the middle of the sign'}
+};
+const FLOOR=.76;   // sky/snow split (fraction of field height)
 function lightsSVG(){ const cols=['#E0443A','#F5C04A','#8FD9B6','#6FB7FF','#FF8FC8']; let s='<path d="M0 6 Q25 20 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8" stroke="#0B1A13" stroke-width="2" fill="none"/>';
   for(let i=0;i<20;i++){ const x=10+i*20, y=8+Math.abs(Math.sin((x/50)*Math.PI))*7+4; s+=`<ellipse class="bulb" cx="${x}" cy="${y.toFixed(1)}" rx="4" ry="6" fill="${cols[i%5]}" style="animation-delay:${(i%5)*.3}s"/>`; } return s; }
 $('lights').innerHTML=lightsSVG()+'<style>.bulb{animation:tw 1.5s ease-in-out infinite alternate}@keyframes tw{to{opacity:.35}}</style>';
-function roomBase(H){ return `<div class="wall" style="height:${FLOOR*100}%"></div><div class="skirt" style="top:calc(${FLOOR*100}% - 10px)"></div><div class="floor" style="top:${FLOOR*100}%"></div>`; }
-// demo on start screen
-$('demo').innerHTML=`<div class="room">${roomBase()}</div><div class="prop" style="right:6%;bottom:18%;width:70px;height:105px">${TREE}</div><div class="tgt door dd"></div><div class="item dw">${ITEMS.wreath.svg}</div><span class="dl">0.0px off 👑</span>`;
-$('demo').querySelector('.dd').style.bottom=(100-FLOOR*100)+'%';
+const PINES=`<svg viewBox="0 0 400 40" preserveAspectRatio="none" width="100%" height="100%"><path d="M0 40 L14 12 L28 40 M30 40 L40 20 L50 40 M330 40 L346 8 L362 40 M360 40 L372 22 L384 40 M384 40 L394 16 L404 40" fill="#2B4A6E"/></svg>`;
+function sceneBase(){ return `<div class="sky"></div><div class="moon"></div><div class="pines" style="top:calc(${FLOOR*100}% - 30px)">${PINES}</div><div class="snow" style="top:${FLOOR*100}%"></div>`; }
+function artSVG(k,extra=''){ const A=ART[k]; return `<svg viewBox="0 0 ${A.w} ${A.h}" width="100%" height="100%" overflow="visible">${A.svg}${extra}</svg>`; }
+// demo on start screen: wreath slides onto the sleigh
+$('demo').innerHTML=`<div class="room">${sceneBase()}</div><div class="prop dsl">${artSVG('sleigh')}</div><div class="item dw">${ITEMS.wreath.svg}</div><span class="dl">0.0px off 👑</span>`;
 
 /* ---------- game ---------- */
 const RANKS=[
@@ -232,7 +255,7 @@ const RANKS=[
   [700,'Tinsel Tactician ✨','Sharp eye. A couple of sneaky ones slipped.'],
   [500,'Bauble Nudger','Not bad. Maybe turn on smart guides.'],
   [300,'Eyeballing Elf','You trust your gut. Your gut is a little left.'],
-  [0,'Chaos Decorator 🙃','Not centred, but the room has a vibe.']
+  [0,'Chaos Decorator 🙃','Not centred, but the sleigh has a vibe.']
 ];
 const ROUNDS=10;
 const timeFor=i=> i<4?7000 : i<7?6000 : 5000;
@@ -247,32 +270,25 @@ function beep(f,d=.08,type='sine',g=.06){ if(!soundOn) return; try{ ac=ac||new (
 function jingle(){ [784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*80)); }
 function setMute(){ ['mute','mute2'].forEach(id=>{ $(id).textContent=soundOn?'🔊':'🔇'; }); }
 
-// rounds are fractions of the field, so everyone gets the same rooms on any phone
+// rounds are fractions of the field, so everyone gets the same rounds on any phone
 function makeRounds(){
   const rnd=seeded('dtr-'+today()), names=Object.keys(KINDS), out=[];
   const shuf=()=>{ const a=names.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  let order=shuf(); let more=shuf(); if(more[0]===order[5]) more.push(more.shift()); order=order.concat(more).slice(0,ROUNDS);
+  let order=shuf(); let more=shuf(); if(more[0]===order[order.length-1]) more.push(more.shift()); order=order.concat(more).slice(0,ROUNDS);
   for(const kind of order) out.push({kind, a:rnd(), b:rnd(), c:rnd(), d:rnd(), sx:rnd(), sy:rnd()});
   return out;
 }
-function layout(r,W,H){   // -> target box in px
-  const fy=Math.round(FLOOR*H), it=ITEMS[KINDS[r.kind].item], mw=it.w+56, mh=it.h+50;
-  let w,h,x,y;
-  if(r.kind==='door'){ w=Math.max(mw,W*(.28+r.a*.1)); h=Math.max(mh+30,H*(.44+r.b*.12)); y=fy-h; }
-  else if(r.kind==='sofa'){ w=Math.max(mw+60,W*(.5+r.a*.2)); h=Math.max(mh+10,H*(.24+r.b*.08)); y=fy-h+6; }
-  else if(r.kind==='rug'){ w=Math.max(mw+30,W*(.52+r.a*.3)); h=Math.max(it.h+34,H*(.12+r.b*.06)); h=Math.min(h,H-fy-10); y=fy+(H-fy-h)*(.3+r.b*.5); }
-  else if(r.kind==='mirror'){ w=h=Math.max(mw,Math.min(W*(.32+r.a*.14),fy*.58)); y=H*.14+(fy-h-H*.2)*r.b; }
-  else { w=Math.max(mw,W*(.36+r.a*.22)); h=Math.max(mh,H*(.22+r.b*.12)); y=H*.14+(fy-h-H*.22)*r.c; }
-  const pad=r.kind==='window'?26:r.kind==='door'?14:12; w=Math.round(Math.min(w,W-pad*2)); h=Math.round(h); x=Math.round(pad+(W-pad*2-w)*r.d); y=Math.round(Math.max(20,y));
-  return {x,y,w,h};
+function layout(r,W,H){   // -> {art box, target box} in px
+  const A=ART[r.kind], it=ITEMS[KINDS[r.kind].item], gy=FLOOR*H, [tx,ty,tw,th]=A.t;
+  const need=Math.max((it.w+44)/tw,(it.h+40)/th);
+  let s;
+  if(A.ground){ s=Math.min(W*(.62+r.a*.3)/A.w,(gy+10-16)/A.h); }
+  else s=Math.min(W*(.66+r.a*.24)/A.w,(H-40)/A.h);
+  s=Math.max(s,need); s=Math.min(s,(W-8)/A.w);
+  const aw=A.w*s, ah=A.h*s, ax=4+(W-8-aw)*r.d;
+  const ay= A.ground ? gy+10-ah+(H-gy-14)*r.b*.6 : 20+(H-40-ah)*r.b;
+  return {ax,ay,aw,ah,s,x:ax+tx*s,y:ay+ty*s,w:tw*s,h:th*s};
 }
-function extras(k,T){ const {x,y,w,h}=T;
-  if(k==='window'){ const cw=Math.round(Math.min(26,w*.12)); return `<div class="curtain" style="left:${x-cw-4}px;top:${y-14}px;width:${cw}px;height:${h+40}px"></div><div class="curtain" style="left:${x+w+4}px;top:${y-14}px;width:${cw}px;height:${h+40}px"></div><div class="sill" style="left:${x-10}px;top:${y+h+2}px;width:${w+20}px"></div>`; }
-  if(k==='frame'||k==='mirror'){ const nx=x+w/2, ny=y-Math.min(30,y-8); return `<svg class="str" style="left:0;top:0;width:1px;height:1px"><path d="M${x+w*.22} ${y+ (k==='mirror'?h*.12:4)} L${nx} ${ny} L${x+w*.78} ${y+(k==='mirror'?h*.12:4)}" stroke="#7A6A5A" stroke-width="2" fill="none"/></svg><div class="nail" style="left:${nx-3.5}px;top:${ny-3.5}px"></div>`; }
-  if(k==='door') return `<div class="casing" style="left:${x-7}px;top:${y-7}px;width:${w+14}px;height:${h+7}px"></div>`;
-  if(k==='rug') return `<div class="fringe" style="left:${x-6}px;top:${y+h*.3}px;height:${h*.4}px"></div><div class="fringe" style="left:${x+w-4}px;top:${y+h*.3}px;height:${h*.4}px"></div>`;
-  if(k==='sofa') return `<div class="leg" style="left:${x+12}px;top:${y+h}px"></div><div class="leg" style="left:${x+w-20}px;top:${y+h}px"></div>`;
-  return ''; }
 function newGame(){
   const done=playedToday(); if(done) return showDone(done);
   state={i:0,total:0,pp:0,offs:[],saved:false,name:'',rounds:makeRounds()};
@@ -288,13 +304,12 @@ function next(){
   $('task').innerHTML=`<span class="ic">${it.svg}</span><span>${K.task}</span>`;
   F.classList.remove('reveal');
   const T=layout(r,W,H), cx=T.x+T.w/2, cy=T.y+T.h/2;
-  const treeLeft = cx>W/2, th=Math.round(H*.34), tw=Math.round(th*.66);
-  $('room').innerHTML=roomBase()+`<div class="prop" style="${treeLeft?'left':'right'}:8px;top:${Math.round(FLOOR*H-th+12)}px;width:${tw}px;height:${th}px">${TREE}</div>${extras(r.kind,T)}<div class="tgt ${r.kind} pulse" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px">${r.kind==='sofa'?'<i></i>':''}</div>`;
+  $('room').innerHTML=sceneBase()+`<div class="prop" style="left:${T.ax}px;top:${T.ay}px;width:${T.aw}px;height:${T.ah}px">${artSVG(r.kind)}</div><div class="tgt pulse" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px;border-radius:${r.kind==='rudolph'?'50%':'8px'}"></div>`;
   // start the item clearly off centre
   let px,py,k=0; do{ px=it.w/2+((r.sx+k*.37)%1)*(W-it.w); py=it.h/2+((r.sy+k*.61)%1)*(H-it.h); k++; } while(Math.hypot(px-cx,py-cy)<90 && k<30);
   G={W,H,cx,cy,px,py,iw:it.w,ih:it.h,T};
   const el=$('item'); el.style.width=it.w+'px'; el.style.height=it.h+'px'; el.innerHTML=it.svg; place();
-  $('ghost').style.cssText=`left:${cx-it.w/2}px;top:${cy-it.h/2}px;width:${it.w}px;height:${it.h}px;border-radius:${K.item==='photo'||K.item==='gift'?'8px':'50%'}`;
+  $('ghost').style.cssText=`left:${cx-it.w/2}px;top:${cy-it.h/2}px;width:${it.w}px;height:${it.h}px;border-radius:${K.item==='bell'?'8px':'50%'}`;
   $('crossH').style.cssText=`left:${T.x}px;width:${T.w}px;top:${cy-1}px;height:2px`;
   $('crossV').style.cssText=`top:${T.y}px;height:${T.h}px;left:${cx-1}px;width:2px`;
   $('lock').disabled=false; $('lock').textContent='Place it ✓'; $('hint').textContent='drag anywhere to move it';
@@ -324,13 +339,15 @@ function lockIt(){
   const ro=$('readout'); ro.textContent=`${d.toFixed(1)}px off · ${grade(d)}`; ro.classList.toggle('good',d<1.5);
   $('field').classList.add('reveal');
   if(d<1.5) jingle(); else if(d<6) beep(520,.08); else { beep(160,.18,'sawtooth',.05); try{navigator.vibrate&&navigator.vibrate(50)}catch(e){} }
-  $('lock').disabled=true; $('lock').textContent=`+${pts} pts`; $('hint').textContent=state.i<ROUNDS-1?'next room coming…':'tallying up…';
+  $('lock').disabled=true; $('lock').textContent=`+${pts} pts`; $('hint').textContent=state.i<ROUNDS-1?'next one coming…':'Santa is getting ready…';
   autoNext=setTimeout(()=>{ state.i++; state.i<ROUNDS?next():end(); },1100);
 }
 $('lock').onclick=()=>{ if(!locked) lockIt(); };
 function rankFor(s){ return RANKS.find(r=>s>=r[0]); }
 function minis(offs){ $('minis').innerHTML=offs.map(d=>`<span class="${d<1.5?'pp':''}">${d.toFixed(1)}</span>`).join(''); }
-function fillResult(total,offs){ const [,rank,line]=rankFor(total), avg=offs.reduce((a,b)=>a+b,0)/ROUNDS; state.rank=rank; state.avg=avg;
+function launchScene(){ const it=(k,cx,cy,sz)=>{ const I=ITEMS[k]; const w=sz*I.w/Math.max(I.w,I.h), h=sz*I.h/Math.max(I.w,I.h); return `<svg x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" viewBox="${I.svg.match(/viewBox="([^"]+)"/)[1]}">${I.svg.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`; };
+  return `<div class="snow"></div><div class="moon"></div><svg class="team" viewBox="0 0 640 220"><path d="M286 146 L562 128" stroke="#F5C04A" stroke-width="4" fill="none"/><g transform="translate(330,6)">${ART.reindeer.svg}${it('bell',152,111,46)}</g><g transform="translate(0,44)"><g transform="translate(0,6)"><rect x="52" y="8" width="62" height="50" rx="18" fill="#E0443A"/><rect x="52" y="36" width="62" height="8" fill="#2B1D14"/><rect x="78" y="35" width="10" height="10" fill="#F5C04A"/><circle cx="84" cy="-4" r="15" fill="#F6C7A6"/><path d="M68 -2 Q70 26 84 26 Q98 26 100 -2 Q92 6 84 6 Q76 6 68 -2Z" fill="#fff"/><path d="M68 -10 Q80 -44 104 -26 L100 -12Z" fill="#E0443A"/><rect x="66" y="-14" width="36" height="8" rx="4" fill="#fff"/><circle cx="106" cy="-26" r="6" fill="#fff"/><circle cx="79" cy="-5" r="2" fill="#2B1D14"/><circle cx="89" cy="-5" r="2" fill="#2B1D14"/></g>${ART.sleigh.svg}${it('wreath',145,98,46)}</g></svg>`; }
+function fillResult(total,offs){ $('launch').innerHTML=launchScene(); const [,rank,line]=rankFor(total), avg=offs.reduce((a,b)=>a+b,0)/ROUNDS; state.rank=rank; state.avg=avg;
   $('final').textContent=total; $('rank').textContent=rank; $('line').textContent=line; $('pts').textContent=`avg ${avg.toFixed(1)}px off`; minis(offs); }
 function end(){
   fillResult(state.total,state.offs);
@@ -393,11 +410,11 @@ $('start').onclick=()=>{ beep(660,.06,'triangle'); newGame(); };
 const toggleMute=e=>{ e.stopPropagation(); soundOn=!soundOn; try{localStorage.setItem('dtr.sound',soundOn?'1':'0')}catch(err){} setMute(); };
 $('mute').onclick=toggleMute; $('mute2').onclick=toggleMute;
 $('share').onclick=()=>{ if(!state.saved&&state.name) saveScore(state.name);
-  const txt=`I decorated the room with ${state.total}/1000 on Deck the Room 🎄\navg ${state.avg.toFixed(1)}px off. Can you beat me?`;
+  const txt=`I decorated Santa's sleigh with ${state.total}/1000 on Deck the Sleigh 🛷\navg ${state.avg.toFixed(1)}px off. Can you beat me?`;
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/centre/'),'_blank','noopener'); };
 setMute();
 function untilTomorrow(){ const ms=86400e3-((Date.now()+5.5*3600e3)%86400e3); const h=Math.floor(ms/3600e3), m=Math.floor(ms%3600e3/60e3); return `${h}h ${String(m).padStart(2,'0')}m`; }
-function tick(){ $('again').textContent=`New rooms in ${untilTomorrow()} 🌙`; }
+function tick(){ $('again').textContent=`New rounds in ${untilTomorrow()} 🌙`; }
 tick(); setInterval(tick,30000);
 if(location.search.includes('reset')){ try{ localStorage.removeItem(DAYKEY) }catch(e){} }
 if(playedToday()){ $('start').textContent="See today's result"; }
