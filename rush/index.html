@@ -68,7 +68,7 @@
 <section class="overlay on" id="start">
   <div class="tag">SPRITE STACKED 🛺</div>
   <h1>Auto<br><span>Rush</span></h1>
-  <p>Dodge the traffic. Go as far as you can.<br>Daily top 10. New board every midnight 🏆</p>
+  <p>Dodge the traffic. Go as far as you can.<br>Top 10 leaderboard 🏆 Can you get on it?</p>
   <div class="how"><div>👆 Tap left / right side to switch lanes</div><div>❤️❤️❤️ 3 lives, then it's over</div></div>
   <button class="btn" id="go">Start driving</button>
   <div class="foot">made by <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a></div>
@@ -80,7 +80,7 @@
   <div class="best" id="best"></div>
   <p id="quip"></p>
   <div class="board" id="board" style="display:none">
-    <h3><span>TODAY'S TOP 10</span><span>best ride counts</span></h3>
+    <h3><span>TOP 10 · ALL TIME</span><span>best ride counts</span></h3>
     <ol id="lbList"></ol>
     <div class="you" id="you"><span id="youTxt"></span><button type="button" id="chg">✏️ change name</button></div>
     <form class="join" id="join" style="display:none"><input id="nm" maxlength="16" placeholder="Your name or X handle" autocomplete="nickname"><button id="sv">Save</button></form>
@@ -513,28 +513,30 @@ const ANI=['Koala','Tiger','Otter','Gecko','Panda','Yak','Lynx','Falcon','Llama'
 const funName=()=>`${ADJ[Math.random()*ADJ.length|0]} ${ANI[Math.random()*ANI.length|0]}`.slice(0,16);
 let myName='', myPid=''; try{ myName=localStorage.getItem('rush.name')||''; myPid=localStorage.getItem('rush.pid')||''; }catch(e){}
 if(!myPid){ myPid=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); try{localStorage.setItem('rush.pid',myPid)}catch(e){} } if(!myName){ myName=funName(); try{localStorage.setItem('rush.name',myName)}catch(e){} }
+function allBest(){ try{ return Math.max(dayBest(), +localStorage.getItem('rush.best')||0); }catch(e){ return dayBest(); } }
 function dayBest(){ try{ const d=JSON.parse(localStorage.getItem('rush.day')||'{}'); return d.d===today()?d.m:-1; }catch(e){ return -1; } }
-async function fetchBoard(){
+async function fetchBoard(){   // all-time: best distance per player, with their latest name
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
-  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres,pid,created_at&day=eq.${today()}&pid=not.is.null&order=created_at.asc&limit=1000`,{headers:SB_H,signal:ctl.signal});
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres,pid,created_at&pid=not.is.null&order=metres.desc,created_at.asc&limit=500`,{headers:SB_H,signal:ctl.signal});
     if(!r.ok) throw 0; const by=new Map();
-    for(const x of await r.json()){ if(!x.pid) continue; const k=x.pid, p=by.get(k)||{metres:0,first:x.created_at};   // rows come oldest first: latest name wins, best distance wins
-      p.name=x.name; p.pid=x.pid; if(x.metres>p.metres){ p.metres=x.metres; p.first=x.created_at; } by.set(k,p); }
+    for(const x of await r.json()){ const p=by.get(x.pid);
+      if(!p) by.set(x.pid,{pid:x.pid,metres:x.metres,first:x.created_at,name:x.name,nameAt:x.created_at});
+      else if(x.created_at>p.nameAt){ p.name=x.name; p.nameAt=x.created_at; } }
     return [...by.values()].sort((a,b)=>b.metres-a.metres || (a.first<b.first?-1:1)).slice(0,10); } finally{ clearTimeout(tm) }
 }
 function renderBoard(rows, me){
   const ol=$('lbList'); ol.textContent='';
-  if(!rows.length){ const li=document.createElement('li'); li.className='msg'; li.textContent='No rides yet today. Be the first!'; ol.append(li); return; }
+  if(!rows.length){ const li=document.createElement('li'); li.className='msg'; li.textContent='No rides yet. Be the first!'; ol.append(li); return; }
   let mine=false;
   rows.forEach((r,i)=>{ const li=document.createElement('li'); if(r.pid===myPid){ li.className='me'; mine=true; }
     const a=document.createElement('span'); a.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
     const n=document.createElement('span'); n.textContent=r.name;
     const sc=document.createElement('span'); sc.className='sc'; sc.textContent=r.metres.toLocaleString()+' m';
     li.append(a,n,sc); ol.append(li); });
-  if(!mine && me>=0){ const li=document.createElement('li'); li.className='msg'; li.textContent=`Your best today: ${me.toLocaleString()} m. Not in top 10 yet.`; ol.append(li); }
+  if(!mine && me>=0){ const li=document.createElement('li'); li.className='msg'; li.textContent=`Your best: ${me.toLocaleString()} m. Not in top 10 yet.`; ol.append(li); }
 }
 async function loadBoard(){ $('lbList').innerHTML='<li class="msg">Loading…</li>'; $('board').style.display='block';
-  try{ renderBoard(await fetchBoard(), dayBest()); }catch(e){ $('board').style.display='none'; } }
+  try{ renderBoard(await fetchBoard(), allBest()); }catch(e){ $('board').style.display='none'; } }
 function youLine(t){ $('youTxt').innerHTML=(t||'Playing as ')+'<b></b>'; $('youTxt').querySelector('b').textContent=myName; }
 async function saveRide(m){
   // one row per player per day: the submit_ride function updates it (best distance, latest name)
@@ -547,7 +549,7 @@ async function saveRide(m){
 $('chg').onclick=()=>{ $('nm').value=ADJ.some(a=>myName.startsWith(a+' '))?'':myName; $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus(); };
 $('join').addEventListener('submit',async e=>{ e.preventDefault(); const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!n){ $('nm').focus(); return; }
   myName=n; try{localStorage.setItem('rush.name',n)}catch(err){} $('join').style.display='none'; $('you').style.display='flex';
-  const b=dayBest(); if(b>0){ await saveRide(b); } youLine('Saved as '); loadBoard(); });
+  const b=allBest(); if(b>0){ await saveRide(b); } youLine('Saved as '); loadBoard(); });
 // players whose best today was saved by an older version (no player id) get it re-saved once
 try{ if(localStorage.getItem('rush.synced')!==today() && dayBest()>0){ saveRide(dayBest()); } localStorage.setItem('rush.synced',today()); }catch(e){}
 function gameOver(){
