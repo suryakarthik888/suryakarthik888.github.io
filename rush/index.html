@@ -537,7 +537,12 @@ async function loadBoard(){ $('lbList').innerHTML='<li class="msg">Loading…</l
   try{ renderBoard(await fetchBoard(), dayBest()); }catch(e){ $('board').style.display='none'; } }
 function youLine(t){ $('youTxt').innerHTML=(t||'Playing as ')+'<b></b>'; $('youTxt').querySelector('b').textContent=myName; }
 async function saveRide(m){
-  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores`,{method:'POST',keepalive:true,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({name:myName,metres:m,day:today(),pid:myPid})}); if(!r.ok) throw 0; }catch(e){}
+  // one row per player per day: the submit_ride function updates it (best distance, latest name)
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rpc/submit_ride`,{method:'POST',keepalive:true,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({p_pid:myPid,p_name:myName,p_metres:m})});
+    if(r.ok) return;
+    if(r.status!==404) throw 0; }catch(e){ return; }
+  // fallback until the function exists
+  try{ await fetch(`${SB_URL}/rest/v1/rush_scores`,{method:'POST',keepalive:true,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({name:myName,metres:m,day:today(),pid:myPid})}); }catch(e){}
 }
 $('chg').onclick=()=>{ $('nm').value=ADJ.some(a=>myName.startsWith(a+' '))?'':myName; $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus(); };
 $('join').addEventListener('submit',async e=>{ e.preventDefault(); const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!n){ $('nm').focus(); return; }
