@@ -223,8 +223,29 @@ const COCO={LX:14,LY:9,NZ:10,len:14, f(x,y,z){              // tender coconut ca
   const d=((x-6.5)/5.5)**2+((y-4)/3.4)**2+((z-4.5)/4)**2; if(z>=5&&d<=1){ const h=hsh(x,y,z); return h<.15?[236,220,150]:h<.6?[78,158,64]:[56,126,48]; }
   if(x===12&&y===4&&z>=5&&z<=7) return [200,200,206];
   return null; }};
+const GLASS={LX:30,LY:18,NZ:19,len:30, f(x,y,z){            // garden glass house
+  const FR=[244,244,238], GL=[170,222,238], ST=[176,170,160];
+  if(z===0) return ST;
+  if(z<=8){ if(x===0||x===29||y===0||y===17) return (x%3===0||y%3===0||z===8)?FR:GL; return null; }
+  const w=8.5*Math.sqrt(Math.max(0,1-((z-8)/10)**2)), d=Math.abs(y-8.5);
+  if(d<=w && d>w-1.4 && x>=0 && x<=29) return (x%4===0)?FR:GL;
+  if((x===0||x===29) && d<=w) return (y%3===0)?FR:GL;
+  return null; }};
+const PALACE={LX:30,LY:20,NZ:24,len:30, f(x,y,z){           // old stone palace with turrets
+  const ST=[200,184,154], ST2=[176,160,130], RF=[92,112,98], WN=[70,52,40];
+  const tur=[[4,4],[25,4],[4,15],[25,15]];
+  for(const [cx,cy] of tur){ const d=Math.hypot(x-cx,y-cy);
+    if(z<=16&&d<=2.6) return (z===16&&(x+y)%2)?null:(z%5===0?ST2:ST);
+    if(z>=17&&z<=21&&d<=2.6*(1-(z-17)/5)) return RF; }
+  if(x>=3&&x<=26&&y>=3&&y<=16){
+    if(z<=11){ if(y===16&&z>=4&&z<=9&&x%4===1) return WN; return z===1||z===6?ST2:ST; }
+    if(z===12&&(x===3||x===26||y===3||y===16)&&x%2===0) return ST; }
+  if(x>=13&&x<=16&&y>=8&&y<=11&&z>=12&&z<=19) return z===19?RF:(z===15&&y===11&&x%2?WN:ST);
+  return null; }};
+const SIGNS={stallL:['KAAPI KATTE','BENNE DOSA','DARSHINI'], stallR:['KAAPI KATTE','BENNE DOSA','DARSHINI'], tower:['TECH PARK'], glass:['FLOWER SHOW'], coco:['ELANEER']};
+const SIGNZ={stallL:16, stallR:16, tower:38, glass:19, coco:10};
 const mirror=M=>({...M, f:(x,y,z)=>M.f(x,M.LY-1-y,z)});
-const SCN={rain:RAIN, pink:PINK, stallL:STALL, stallR:mirror(STALL), tower:TOWER, dome:DOME, metro:METRO, coco:COCO}, SCL={}, SCS={};
+const SCN={rain:RAIN, pink:PINK, stallL:STALL, stallR:mirror(STALL), tower:TOWER, dome:DOME, metro:METRO, coco:COCO, glass:GLASS, palace:PALACE}, SCL={}, SCS={};
 for(const k in SCN) SCL[k]=buildSlices(SCN[k]);
 let scn=[], scnNext={};
 
@@ -273,7 +294,7 @@ function setMute(){ $('mute').textContent=soundOn?'🔊':'🔇'; aEng.muted=!sou
 setMute();
 const BASE=95, MAXV=270;
 function laneX(l){ return RX0 + S*4 + LANE*(l+.5); }
-function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; drawHearts(); }
+function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; scn=[]; scnNext={}; drawHearts(); }
 function drawHearts(){ $('hearts').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives); }
 
 /* a guaranteed escape route: traffic all moves at one speed (so it can never bunch into a wall),
@@ -326,7 +347,7 @@ function crash(c){ combo=0;
   lives--; drawHearts(); shake=.35; inv=2.0; speed=Math.max(BASE, speed*.7);
   if(c){ cars=cars.filter(x=>x!==c); burst(RX0+S*4+LANE*(c.lx+.5), PY-(c.y-P)*S*Q, c.type); }
   burst(laneX(xLane), PY, 'auto');
-  try{ aCrash.currentTime=0; aCrash.play(); }catch(e){}
+  try{ aCrash.currentTime=0; aCrash.play().catch(()=>{}); }catch(e){}
   try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){}
   const p=$('pop'); p.textContent = lives>0 ? '−1 ❤️' : 'OUCH!'; p.classList.add('on'); setTimeout(()=>p.classList.remove('on'), 650);
   cars=cars.filter(x=>Math.abs(x.y-P)>90 || x.y<P-40);     // clear the way to respawn
@@ -335,7 +356,7 @@ function crash(c){ combo=0;
 const PCOL={auto:['#2E9E48','#FFC928','#1E1E26'], amb:['#F2F0E8','#C4CAD4','#1E1E26'], omni:['#F0F0EA','#96D8F0','#1E1E26'], truck:['#FF8C1E','#2E60BE','#966034']};
 function burst(x,y,type){ for(let i=0;i<22;i++){ const a=Math.random()*6.28, v=(60+Math.random()*220)*DPR; parts.push({x,y:y-S*10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*DPR,t:0,life:.6+Math.random()*.5,c:PCOL[type][i%3],s:S*(1+Math.random()*1.5)}); } }
 
-const SPOOL=['rain','rain','pink','rain','stall','coco','pink','rain','tower','dome','stall','rain','metro'];
+const SPOOL=['rain','pink','rain','stall','coco','pink','tower','dome','stall','rain','metro','glass','palace','stall'];
 function sideCols(){ const sv=(RX0-S*8)/S; return Math.max(1, Math.min(3, Math.floor(sv/24))); }
 function fillScenery(){
   const top=P + (PY/(S*Q)) + 120, cols=sideCols();
@@ -343,7 +364,7 @@ function fillScenery(){
     while(scnNext[key] < top){ let k=SPOOL[Math.random()*SPOOL.length|0]; if(col>0&&(k==='metro'||k==='stall'||k==='coco')) k=Math.random()<.5?'tower':'rain';
       if(k==='stall') k=side<0?'stallL':'stallR';
       if(k==='metro'){ const n=4+(Math.random()*4|0); for(let i=0;i<n;i++){ scn.push({k, side, col, y:scnNext[key]+16}); scnNext[key]+=32; } scnNext[key]+=10; continue; }
-      const M=SCN[k]; scn.push({k, side, col, y:scnNext[key]+M.len/2}); scnNext[key]+=M.len + 12 + Math.random()*34; } }
+      const M=SCN[k], sg=SIGNS[k]; scn.push({k, side, col, y:scnNext[key]+M.len/2, sign: sg?sg[Math.random()*sg.length|0]:null}); scnNext[key]+=M.len + 12 + Math.random()*34; } }
   scn=scn.filter(o=>o.y > P-200);
 }
 function scnX(o){ const M=SCN[o.k], fw=S*6, off=S*2+fw + (M.LY/2)*S + o.col*S*26; return o.side<0 ? RX0-off : RX0+ROADW+off; }
@@ -408,7 +429,12 @@ function draw(t){
   items.sort((a,b)=>a.y-b.y);
   for(const it of items){
     if(it.y<-200*DPR || it.y>H+200*DPR || it.hide) continue;
-    if(it.scn){ const sp=SCS[it.scn.k]; if(it.y-sp.ay > H+10 || it.y + (sp.c.height-sp.ay) < -10) continue; g.drawImage(sp.c, Math.round(it.x-sp.ax), Math.round(it.y-sp.ay)); continue; }
+    if(it.scn){ const sp=SCS[it.scn.k]; if(it.y-sp.ay > H+10 || it.y + (sp.c.height-sp.ay) < -10) continue; g.drawImage(sp.c, Math.round(it.x-sp.ax), Math.round(it.y-sp.ay));
+      if(it.scn.sign){ const fs=Math.max(9*DPR, Math.round(S*2.3)), ty=Math.round(it.y - SIGNZ[it.scn.k]*S*1.35 - fs*1.1);
+        g.font=`700 ${fs}px "Space Mono", monospace`; const tw=g.measureText(it.scn.sign).width, pw=fs*.5, hw=tw/2+pw, lo=it.scn.side<0?hw+4:RX0+ROADW+S*2+hw, hi=it.scn.side<0?RX0-S*2-hw:W-hw-4, cx=Math.round(Math.max(lo,Math.min(hi,it.x))), bx=Math.round(cx-hw), bw=Math.round(tw+pw*2), bh=Math.round(fs*1.5);
+        g.fillStyle='#13233A'; g.fillRect(bx+S/2, ty+S/2, bw, bh); g.fillStyle='#FFD40A'; g.fillRect(bx, ty, bw, bh);
+        g.fillStyle='#13233A'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(it.scn.sign, cx, ty+bh/2+1); g.textAlign='left'; g.textBaseline='alphabetic'; }
+      continue; }
     const sp=SPR[it.k][it.t]||SPR[it.k][0];
     g.fillStyle='rgba(20,40,60,.25)'; g.beginPath(); g.ellipse(it.x+S*2, it.y+S*3, LANE*.36, LANE*.36*Q*1.25, 0, 0, 7); g.fill();
     g.drawImage(sp.c, Math.round(it.x - sp.ax), Math.round(it.y - sp.ay));
@@ -437,18 +463,22 @@ const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_
 const ADJ=['Turbo','Honking','Zigzag','Filter','Pothole','Speedy','Desi','Lucky','Masala','Signal','Sneaky','Midnight'];
 const ANI=['Koala','Tiger','Otter','Gecko','Panda','Yak','Lynx','Falcon','Llama','Badger','Bunny','Sloth'];
 const funName=()=>`${ADJ[Math.random()*ADJ.length|0]} ${ANI[Math.random()*ANI.length|0]}`.slice(0,16);
-let myName=''; try{ myName=localStorage.getItem('rush.name')||'' }catch(e){} if(!myName){ myName=funName(); try{localStorage.setItem('rush.name',myName)}catch(e){} }
+let myName='', myPid=''; try{ myName=localStorage.getItem('rush.name')||''; myPid=localStorage.getItem('rush.pid')||''; }catch(e){}
+if(!myPid){ myPid=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); try{localStorage.setItem('rush.pid',myPid)}catch(e){} } if(!myName){ myName=funName(); try{localStorage.setItem('rush.name',myName)}catch(e){} }
 function dayBest(){ try{ const d=JSON.parse(localStorage.getItem('rush.day')||'{}'); return d.d===today()?d.m:-1; }catch(e){ return -1; } }
 async function fetchBoard(){
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
-  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres&day=eq.${today()}&order=metres.desc,created_at.asc&limit=60`,{headers:SB_H,signal:ctl.signal});
-    if(!r.ok) throw 0; const seen=new Set(); return (await r.json()).filter(x=>!seen.has(x.name)&&seen.add(x.name)).slice(0,10); } finally{ clearTimeout(tm) }
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores?select=name,metres,pid,created_at&day=eq.${today()}&order=created_at.asc&limit=1000`,{headers:SB_H,signal:ctl.signal});
+    if(!r.ok) throw 0; const by=new Map();
+    for(const x of await r.json()){ const k=x.pid||('n:'+x.name), p=by.get(k)||{metres:0,first:x.created_at};   // rows come oldest first: latest name wins, best distance wins
+      p.name=x.name; p.pid=x.pid; if(x.metres>p.metres){ p.metres=x.metres; p.first=x.created_at; } by.set(k,p); }
+    return [...by.values()].sort((a,b)=>b.metres-a.metres || (a.first<b.first?-1:1)).slice(0,10); } finally{ clearTimeout(tm) }
 }
 function renderBoard(rows, me){
   const ol=$('lbList'); ol.textContent='';
   if(!rows.length){ const li=document.createElement('li'); li.className='msg'; li.textContent='No rides yet today. Be the first!'; ol.append(li); return; }
   let mine=false;
-  rows.forEach((r,i)=>{ const li=document.createElement('li'); if(r.name===myName){ li.className='me'; mine=true; }
+  rows.forEach((r,i)=>{ const li=document.createElement('li'); if(r.pid===myPid){ li.className='me'; mine=true; }
     const a=document.createElement('span'); a.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
     const n=document.createElement('span'); n.textContent=r.name;
     const sc=document.createElement('span'); sc.className='sc'; sc.textContent=r.metres.toLocaleString()+' m';
@@ -459,7 +489,7 @@ async function loadBoard(){ $('lbList').innerHTML='<li class="msg">Loading…</l
   try{ renderBoard(await fetchBoard(), dayBest()); }catch(e){ $('board').style.display='none'; } }
 function youLine(t){ $('youTxt').innerHTML=(t||'Playing as ')+'<b></b>'; $('youTxt').querySelector('b').textContent=myName; }
 async function saveRide(m){
-  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores`,{method:'POST',keepalive:true,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({name:myName,metres:m,day:today()})}); if(!r.ok) throw 0; }catch(e){}
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rush_scores`,{method:'POST',keepalive:true,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify({name:myName,metres:m,day:today(),pid:myPid})}); if(!r.ok) throw 0; }catch(e){}
 }
 $('chg').onclick=()=>{ $('nm').value=ADJ.some(a=>myName.startsWith(a+' '))?'':myName; $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus(); };
 $('join').addEventListener('submit',async e=>{ e.preventDefault(); const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!n){ $('nm').focus(); return; }
@@ -477,13 +507,13 @@ function gameOver(){
 function start(){
   $('start').classList.remove('on'); $('over').classList.remove('on'); $('hud').style.display='flex';
   reset(); st='play'; $('dist').textContent='0';
-  try{ aEng.currentTime=0; aEng.play(); aHonk.currentTime=0; aHonk.play(); }catch(e){}
+  try{ aEng.currentTime=0; aEng.play().catch(()=>{}); aHonk.currentTime=0; aHonk.play().catch(()=>{}); }catch(e){}
 }
 $('go').onclick=start; $('again').onclick=start;
-$('mute').onclick=e=>{ e.stopPropagation(); soundOn=!soundOn; try{localStorage.setItem('rush.sound',soundOn?'1':'0')}catch(err){} setMute(); if(soundOn&&st==='play') aEng.play(); };
+$('mute').onclick=e=>{ e.stopPropagation(); soundOn=!soundOn; try{localStorage.setItem('rush.sound',soundOn?'1':'0')}catch(err){} setMute(); if(soundOn&&st==='play') aEng.play().catch(()=>{}); };
 $('share').onclick=()=>{ const m=$('final').textContent; const txt=`I drove ${m} m in Auto Rush 🛺 before the traffic got me. Can you go further?`;
   window.open('https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent('https://suryakarthik888.github.io/rush/'),'_blank','noopener'); };
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) aEng.pause(); else if(st==='play'&&soundOn) aEng.play(); last=performance.now(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) aEng.pause(); else if(st==='play'&&soundOn) aEng.play().catch(()=>{}); last=performance.now(); });
 </script>
 </body>
 </html>
