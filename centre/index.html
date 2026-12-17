@@ -366,13 +366,14 @@ function showDone(d){
   show('s-end'); loadBoard(myName?{name:myName,score:d.total}:null);
 }
 /* ---------- leaderboard ---------- */
-const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1', TABLE='hex_scores';
+const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1', TABLES=['sleigh_scores','hex_scores']; let TABLE=TABLES[0];   // falls back to the old name until the rename is done
 const SB_H={apikey:SB_KEY,'Content-Type':'application/json'};
 let myName=''; try{ myName=localStorage.getItem('dtr.name')||localStorage.getItem('gtc.name')||'' }catch(e){}
 async function fetchBoard(){
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
-  try{ const r=await fetch(`${SB_URL}/rest/v1/${TABLE}?select=name,score,correct&day=eq.${today()}&order=score.desc,created_at.asc&limit=10`,{headers:SB_H,signal:ctl.signal});
-    if(!r.ok) throw 0; return await r.json(); } finally{ clearTimeout(tm) }
+  try{ for(const t of TABLES){ const r=await fetch(`${SB_URL}/rest/v1/${t}?select=name,score,correct&day=eq.${today()}&order=score.desc,created_at.asc&limit=10`,{headers:SB_H,signal:ctl.signal});
+      if(r.ok){ TABLE=t; return await r.json(); } }
+    throw 0; } finally{ clearTimeout(tm) }
 }
 function renderBoard(rows,me){
   const ol=$('lbList'); ol.textContent='';
