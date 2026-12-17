@@ -53,6 +53,8 @@
   .pop.on{opacity:1;transform:translate(-50%,-90%)}
   .cc{position:fixed;left:50%;top:22%;transform:translate(-50%,0);font:900 20px "Archivo Black";color:#FFD21E;text-shadow:0 3px 0 #13233A;opacity:0;pointer-events:none;z-index:2;white-space:nowrap}
   .cc.on{animation:cc .9s ease-out}
+  .ban{position:fixed;left:50%;top:30%;transform:translate(-50%,0);font:900 30px "Archivo Black";color:#fff;text-shadow:0 4px 0 #13233A;opacity:0;pointer-events:none;z-index:2;white-space:nowrap}
+  .ban.on{animation:cc 1.8s ease-out}
   @keyframes cc{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 </style>
 </head>
@@ -61,6 +63,7 @@
 <div class="hud" id="hud" style="display:none"><div class="hearts" id="hearts">❤️❤️❤️</div><div style="display:flex;align-items:center"><div class="dist"><span id="dist">0</span><small> m</small></div><button class="mute" id="mute">🔊</button></div></div>
 <div class="pop" id="pop">−1 ❤️</div>
 <div class="cc" id="cc"></div>
+<div class="ban" id="ban"></div>
 
 <section class="overlay on" id="start">
   <div class="tag">SPRITE STACKED 🛺</div>
@@ -147,16 +150,23 @@ const TRUCK={LX:40,LY:16,len:40, f(x,y,z){
     if(x>=2&&x<=27&&y>=2&&y<=13){ if(z===18&&!(y>=4&&y<=11)) return null; if(z>=17&&!(y>=3&&y<=12)) return null; return TARP; } }
   return null; }};
 
-function buildSlices(M){
+const EMIT={'126,196,238':.5,'96,168,226':.5,'70,52,40':1,'120,110,96':1,'90,60,40':1,'255,240,150':1,'230,60,60':1,'128,62,172':1,'170,222,238':.35,'255,206,40':0};
+const EMITC={'126,196,238':[255,206,120],'96,168,226':[255,214,130],'70,52,40':[255,196,100],'120,110,96':[255,200,120],'90,60,40':[255,186,90],'255,240,150':[255,252,214],'230,60,60':[255,60,60],'128,62,172':[196,120,255],'170,222,238':[190,255,210]};
+const EMITV=new Set(Object.values(EMITC));
+function nightCol(c,x,y,z){ const key=c.join(','), p=EMIT[key];
+  if(p && hsh(x*3+1,y*5+2,z)<p) return EMITC[key];
+  return [c[0]*.26+8, c[1]*.3+10, c[2]*.5+26]; }
+function buildSlices(M, night){
   const out=[], nz=M.NZ||NZ;
   for(let z=0;z<nz;z++){
     const cv=document.createElement('canvas'); cv.width=M.LX+2; cv.height=M.LY+2; const g=cv.getContext('2d'); const im=g.createImageData(cv.width,cv.height);
     const sh=.74+.26*z/(nz-1); let any=false;
     const has=(x,y)=>x>=0&&x<M.LX&&y>=0&&y<M.LY&&!!M.f(x,y,z);
     for(let x=0;x<M.LX;x++) for(let y=0;y<M.LY;y++){
-      const c=M.f(x,y,z); if(!c) continue; any=true;
+      let c=M.f(x,y,z); if(!c) continue; any=true; let glow=false;
+      if(night){ c=nightCol(c,x,y,z); glow=EMITV.has(c); }
       const top=!M.f(x,y,z+1), edge=!(has(x+1,y)&&has(x-1,y)&&has(x,y+1)&&has(x,y-1));
-      const k=sh*(edge?.8:1)*(top?1.1:1), i=((y+1)*cv.width+(x+1))*4;
+      const k=glow?1:sh*(edge?.8:1)*(top?1.1:1), i=((y+1)*cv.width+(x+1))*4;
       im.data[i]=Math.min(255,c[0]*k); im.data[i+1]=Math.min(255,c[1]*k); im.data[i+2]=Math.min(255,c[2]*k); im.data[i+3]=255;
     }
     g.putImageData(im,0,0); out.push(any?cv:null);
@@ -261,8 +271,14 @@ function layout(){
   ROADW=LANE*3 + S*8; RX0=Math.round((W-ROADW)/2); PY=Math.round(H*.74);
   for(const k in MODELS){ SPR[k]={}; for(const t of TILTS) SPR[k][t]=renderStack(SL[k], -Math.PI/2 + t*Math.PI/180, S); }
   for(const k in SCN) SCS[k]=renderStack(SCL[k], -Math.PI/2, S);
-  buildRoadTile(); buildSideTile(); scn=[]; scnNext={};
+  buildRoadTile(); buildSideTile(); scn=[]; scnNext={}; NIGHT=null;
 }
+let NIGHT=null;
+function darken(src){ const c=document.createElement('canvas'); c.width=src.width; c.height=src.height; const t=c.getContext('2d'); t.drawImage(src,0,0); t.globalCompositeOperation='multiply'; t.fillStyle='#3A4370'; t.fillRect(0,0,c.width,c.height); return c; }
+function buildNight(){ if(NIGHT) return NIGHT; const N={SPR:{},SCS:{}};
+  for(const k in MODELS){ const sl=buildSlices(MODELS[k],true); N.SPR[k]={}; for(const t of TILTS) N.SPR[k][t]=renderStack(sl, -Math.PI/2 + t*Math.PI/180, S); }
+  for(const k in SCN) N.SCS[k]=renderStack(buildSlices(SCN[k],true), -Math.PI/2, S);
+  N.TILE=darken(TILE); N.SIDE=darken(SIDE); return NIGHT=N; }
 let TILE=null, TILEH=0, SIDE=null;
 function buildSideTile(){
   const sw=Math.max(S, RX0-S*2); SIDE=document.createElement('canvas'); SIDE.width=sw; SIDE.height=TILEH; const t=SIDE.getContext('2d');
@@ -294,7 +310,7 @@ function setMute(){ $('mute').textContent=soundOn?'🔊':'🔇'; aEng.muted=!sou
 setMute();
 const BASE=95, MAXV=270;
 function laneX(l){ return RX0 + S*4 + LANE*(l+.5); }
-function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; scn=[]; scnNext={}; drawHearts(); }
+function reset(){ P=0; speed=BASE; lane=1; xLane=1; xVel=0; lives=3; inv=1.2; cars=[]; parts=[]; nextSpawn=80; deadT=0; TT=0; safe=[]; scn=[]; scnNext={}; boostStep=0; nightShown=false; drawHearts(); }
 function drawHearts(){ $('hearts').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives); }
 
 /* a guaranteed escape route: traffic all moves at one speed (so it can never bunch into a wall),
@@ -341,7 +357,8 @@ function spawn(){
   const m=P/10, pc = m<1000 ? 0 : Math.min(.9, .5 + (m-1000)/5000);
   cars.push({type, lane:l, lx:l, y:ahead, v:TV, len, chg: Math.random()<pc ? {at:110+Math.random()*130, ph:0} : null, near:false});
 }
-let combo=0, comboT=0, weaveT=0;
+let combo=0, comboT=0, weaveT=0, boostStep=0, nightShown=false;
+function banner(txt){ const e=$('ban'); e.textContent=txt; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function closeCall(){ combo = comboT>0 ? combo+1 : 1; comboT=1.6; const e=$('cc'); e.textContent = combo>1 ? 'CLOSE CALL x'+combo : 'CLOSE CALL!'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
 function crash(c){ combo=0;
   lives--; drawHearts(); shake=.35; inv=2.0; speed=Math.max(BASE, speed*.7);
@@ -370,7 +387,10 @@ function fillScenery(){
 function scnX(o){ const M=SCN[o.k], fw=S*6, off=S*2+fw + (M.LY/2)*S + o.col*S*26; return o.side<0 ? RX0-off : RX0+ROADW+off; }
 function update(dt){
   if(st==='play'||st==='attract'){
-    const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085);
+    const m=P/10, step = st==='play' && m>=3000 ? Math.min(8, Math.floor((m-3000)/500)+1) : 0;
+    if(step>boostStep){ boostStep=step; banner('SPEED UP ⚡'); }
+    if(st==='play' && m>=5000 && !nightShown){ nightShown=true; banner('NIGHT RIDE 🌙'); }
+    const target = st==='attract' ? BASE : Math.min(MAXV, BASE + P*.085) * (1 + .08*step);
     speed += (target-speed)*Math.min(1,dt*1.5);
   }
   if(st==='dying'){ speed*=Math.pow(.2,dt); deadT-=dt; if(deadT<=0){ st='over'; gameOver(); } }
@@ -403,22 +423,44 @@ function update(dt){
   for(const p of parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*DPR*dt; }
   parts=parts.filter(p=>p.t<p.life);
   if(st==='play'){ $('dist').textContent=Math.floor(P/10).toLocaleString(); }
-  if(soundOn && !aEng.paused) aEng.playbackRate=Math.min(1.45, .9 + (speed-BASE)/(MAXV-BASE)*.55);
+  if(soundOn && !aEng.paused) aEng.playbackRate=Math.min(1.6, .9 + (speed-BASE)/(MAXV-BASE)*.55);
 }
 
+const nightAmt=()=>Math.max(0,Math.min(1,(P/10-5000)/220));
 function draw(t){
   const sx = shake>0 ? (Math.random()-.5)*shake*40*DPR : 0, sy = shake>0 ? (Math.random()-.5)*shake*40*DPR : 0;
   g.setTransform(1,0,0,1,sx,sy);
-  // sea
-  g.fillStyle='#2CC4C8'; g.fillRect(-50,-50,W+100,H+100);
+  const n=nightAmt();
+  if(n<1) drawScene(t, null);
+  if(n>0){ const N=buildNight(); g.globalAlpha=n; drawScene(t, N); drawLights(t, n); g.globalAlpha=1; }
+  for(const p of parts){ g.globalAlpha=1-p.t/p.life; g.fillStyle=p.c; g.fillRect(Math.round(p.x),Math.round(p.y),Math.round(p.s),Math.round(p.s)); }
+  g.globalAlpha=1;
+}
+function drawLights(t, n){
+  g.globalCompositeOperation='lighter';
+  const scroll=P*S*Q, gap=70*S*Q;
+  for(let y=(scroll%gap)-gap; y<H+gap; y+=gap) for(const lx of [RX0-S*5, RX0+ROADW+S*5]){       // street lamps
+    const r=S*20, gr=g.createRadialGradient(lx,y,0,lx,y,r); gr.addColorStop(0,'rgba(255,190,90,.45)'); gr.addColorStop(1,'rgba(255,190,90,0)');
+    g.fillStyle=gr; g.fillRect(lx-r,y-r,r*2,r*2); g.fillStyle='rgba(255,230,170,.9)'; g.fillRect(lx-S,y-S,S*2,S*2); }
+  const veh=cars.map(c=>({x:RX0+S*4+LANE*(c.lx+.5), y:PY-(c.y-P)*S*Q, len:c.len}));
+  if(st==='play'||st==='attract') veh.push({x:laneX(xLane), y:PY, len:30, me:true});
+  for(const v of veh){ const half=v.len*S*Q*.5, fy=v.y-half-S*8, L=(v.me?170:110)*S*Q*.9, w0=LANE*.22, w1=LANE*.55;   // headlights point up the road
+    const gr=g.createLinearGradient(0,fy,0,fy-L); gr.addColorStop(0,`rgba(255,240,190,${v.me?.4:.18})`); gr.addColorStop(1,'rgba(255,240,190,0)');
+    g.fillStyle=gr; g.beginPath(); g.moveTo(v.x-w0,fy); g.lineTo(v.x+w0,fy); g.lineTo(v.x+w1,fy-L); g.lineTo(v.x-w1,fy-L); g.closePath(); g.fill();
+    if(!v.me){ const ty=v.y+half-S*4, tr=S*4.5, tg=g.createRadialGradient(v.x,ty,0,v.x,ty,tr); tg.addColorStop(0,'rgba(255,50,50,.4)'); tg.addColorStop(1,'rgba(255,50,50,0)'); g.fillStyle=tg; g.fillRect(v.x-tr,ty-tr,tr*2,tr*2); } }
+  g.globalCompositeOperation='source-over';
+}
+function drawScene(t, N){
+  const SPRx=N?N.SPR:SPR, SCSx=N?N.SCS:SCS, TILEx=N?N.TILE:TILE, SIDEx=N?N.SIDE:SIDE;
+  g.fillStyle=N?'#1A2240':'#62AE5C'; g.fillRect(-50,-50,W+100,H+100);
   const scroll=P*S*Q;
   const so = scroll % TILEH;
-  for(let y=-TILEH+so; y<H; y+=TILEH){ g.drawImage(SIDE, 0, Math.round(y)); g.save(); g.translate(W,0); g.scale(-1,1); g.drawImage(SIDE, 0, Math.round(y)); g.restore(); }
+  for(let y=-TILEH+so; y<H; y+=TILEH){ g.drawImage(SIDEx, 0, Math.round(y)); g.save(); g.translate(W,0); g.scale(-1,1); g.drawImage(SIDEx, 0, Math.round(y)); g.restore(); }
   // foam + side wall + road
-  g.fillStyle='#8A8578'; g.fillRect(RX0-S*2, -10, ROADW+S*4, H+20);
-  g.fillStyle='#36304A'; g.fillRect(RX0-S, -10, ROADW+S*2, H+20);
+  g.fillStyle=N?'#2E3048':'#8A8578'; g.fillRect(RX0-S*2, -10, ROADW+S*4, H+20);
+  g.fillStyle=N?'#15142A':'#36304A'; g.fillRect(RX0-S, -10, ROADW+S*2, H+20);
   const off = scroll % TILEH;
-  for(let y=-TILEH+off; y<H; y+=TILEH) g.drawImage(TILE, RX0, Math.round(y));
+  for(let y=-TILEH+off; y<H; y+=TILEH) g.drawImage(TILEx, RX0, Math.round(y));
   // shadows + cars sorted by screen y (far first)
   const items = cars.map(c=>{ const ch=c.chg; let t=0; if(ch&&ch.ph===2){ t=Math.sign(ch.to-c.lx)*6; } return {k:c.type, x:RX0 + S*4 + LANE*(c.lx+.5), y:PY-(c.y-P)*S*Q, t, c}; });
   const tilt = Math.max(-14, Math.min(14, -xVel*7));
@@ -429,25 +471,24 @@ function draw(t){
   items.sort((a,b)=>a.y-b.y);
   for(const it of items){
     if(it.y<-200*DPR || it.y>H+200*DPR || it.hide) continue;
-    if(it.scn){ const sp=SCS[it.scn.k]; if(it.y-sp.ay > H+10 || it.y + (sp.c.height-sp.ay) < -10) continue; g.drawImage(sp.c, Math.round(it.x-sp.ax), Math.round(it.y-sp.ay));
+    if(it.scn){ const sp=SCSx[it.scn.k]; if(it.y-sp.ay > H+10 || it.y + (sp.c.height-sp.ay) < -10) continue; g.drawImage(sp.c, Math.round(it.x-sp.ax), Math.round(it.y-sp.ay));
       if(it.scn.sign){ const fs=Math.max(9*DPR, Math.round(S*2.3)), ty=Math.round(it.y - SIGNZ[it.scn.k]*S*1.35 - fs*1.1);
         g.font=`700 ${fs}px "Space Mono", monospace`; const tw=g.measureText(it.scn.sign).width, pw=fs*.5, hw=tw/2+pw, lo=it.scn.side<0?hw+4:RX0+ROADW+S*2+hw, hi=it.scn.side<0?RX0-S*2-hw:W-hw-4, cx=Math.round(Math.max(lo,Math.min(hi,it.x))), bx=Math.round(cx-hw), bw=Math.round(tw+pw*2), bh=Math.round(fs*1.5);
         g.fillStyle='#13233A'; g.fillRect(bx+S/2, ty+S/2, bw, bh); g.fillStyle='#FFD40A'; g.fillRect(bx, ty, bw, bh);
         g.fillStyle='#13233A'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(it.scn.sign, cx, ty+bh/2+1); g.textAlign='left'; g.textBaseline='alphabetic'; }
       continue; }
-    const sp=SPR[it.k][it.t]||SPR[it.k][0];
+    const sp=SPRx[it.k][it.t]||SPRx[it.k][0];
     g.fillStyle='rgba(20,40,60,.25)'; g.beginPath(); g.ellipse(it.x+S*2, it.y+S*3, LANE*.36, LANE*.36*Q*1.25, 0, 0, 7); g.fill();
     g.drawImage(sp.c, Math.round(it.x - sp.ax), Math.round(it.y - sp.ay));
     const ch=it.c&&it.c.chg; if(ch && ch.ph>=1 && Math.floor(t*6)%2===0){ const dir=Math.sign(ch.to-it.c.lx)||Math.sign(ch.to-it.c.lane); const bx=it.x + dir*LANE*.3, half=it.c.len*S*.5*Q;
       g.fillStyle='#FFA41C'; g.shadowColor='#FFB84A'; g.shadowBlur=10*DPR; for(const yy of [it.y-half-S*6, it.y+half-S*6]) g.fillRect(Math.round(bx-S*1.5), Math.round(yy), Math.round(S*3), Math.round(S*3)); g.shadowBlur=0; }
   }
-  for(const p of parts){ g.globalAlpha=1-p.t/p.life; g.fillStyle=p.c; g.fillRect(Math.round(p.x),Math.round(p.y),Math.round(p.s),Math.round(p.s)); }
-  g.globalAlpha=1;
 }
 
 let last=performance.now();
 function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!document.hidden){ update(dt); draw(now/1000); } requestAnimationFrame(loop); }
 reset(); st='attract'; requestAnimationFrame(loop);
+setTimeout(()=>{ try{ buildNight(); }catch(e){} }, 1200);   // prepare night sprites early so there's no hiccup at 5 km
 
 /* ================= input ================= */
 function move(d){ if(st!=='play') return; const nl=Math.max(0,Math.min(2,lane+d)); if(nl!==lane) weaveT=.9; lane=nl; }
@@ -457,7 +498,7 @@ let tsX=null; cv.addEventListener('touchstart',e=>{ tsX=e.touches[0].clientX; },
 
 /* ================= flow ================= */
 function today(){ return new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10); }
-const QUIPS=[[0,'Even Bangalore traffic was kinder 😅'],[300,'Decent ride, but the trucks won today.'],[700,'Solid driving, auto anna would be proud 🛺'],[1200,'Pro driver. Uber should hire you.'],[2000,'Legend of the road 👑']];
+const QUIPS=[[0,'Even Bangalore traffic was kinder 😅'],[300,'Decent ride, but the trucks won today.'],[700,'Solid driving, auto anna would be proud 🛺'],[1200,'Pro driver. Uber should hire you.'],[2000,'Legend of the road 👑'],[3500,'Auto anna level: unlocked ⚡'],[5000,'Night rider. Bangalore never sleeps 🌙']];
 /* ---------- daily leaderboard ---------- */
 const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1', SB_H={apikey:SB_KEY,'Content-Type':'application/json'};
 const ADJ=['Turbo','Honking','Zigzag','Filter','Pothole','Speedy','Desi','Lucky','Masala','Signal','Sneaky','Midnight'];
