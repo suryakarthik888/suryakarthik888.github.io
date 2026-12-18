@@ -52,10 +52,40 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
 .stats div{background:#F1E4C6;border-radius:12px;padding:8px;font-weight:800;font-size:12px}
 .stats b{display:block;font-size:18px}
+.bc{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);background:#FFF6E2;color:#1F2A14;border-radius:99px;padding:5px 12px 5px 8px;font-weight:900;font-size:15px;display:flex;gap:5px;align-items:center;box-shadow:0 3px 0 rgba(0,0,0,.25);pointer-events:none;z-index:5}
+.bc.pop{animation:bcp .25s}
+@keyframes bcp{50%{transform:translateX(-50%) scale(1.18)}}
+#squad{top:calc(env(safe-area-inset-top) + 44px)}
+#chips{top:calc(env(safe-area-inset-top) + 102px)}
+.flyb{position:absolute;font-size:22px;z-index:50;pointer-events:none;transition:left .7s cubic-bezier(.5,0,.3,1),top .7s cubic-bezier(.5,0,.3,1),transform .7s;}
+.rows{display:grid;gap:6px;margin:12px 0 14px;text-align:left}
+.rows div{display:flex;justify-content:space-between;background:#F1E4C6;border-radius:10px;padding:8px 10px;font-weight:800;font-size:13px}
+.rows b{font-size:15px}
+.rows .tot{background:#1F3A1E;color:#F5C04A}
+.shop{position:absolute;inset:0;display:none;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#2F5A2A,#13240F 70%);padding:calc(env(safe-area-inset-top) + 50px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.shop.on{display:flex}
+.shop h2{text-align:center;font-size:13px;letter-spacing:2px;color:#9CC98A;font-weight:900}
+.shop h1{text-align:center;font-size:30px;font-weight:900;margin:2px 0 6px}
+.gang{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}
+.gang canvas{width:68px;height:68px;image-rendering:pixelated}
+.ups{display:grid;gap:9px}
+.up{display:flex;gap:10px;align-items:center;background:#FFF6E2;color:#1F2A14;border-radius:16px;padding:10px 10px 10px 12px}
+.up .ic{font-size:26px;width:42px;height:42px;display:grid;place-items:center;background:#F1E4C6;border-radius:12px;flex:none}
+.up .tx{flex:1;min-width:0}
+.up .tx b{display:block;font-size:15px}
+.up .tx span{font-size:12px;font-weight:800;color:#6B5C48}
+.up button{border:0;border-radius:12px;font-weight:900;font-size:14px;padding:10px 10px;min-width:78px;background:#F5C04A;color:#1F2A14;box-shadow:0 3px 0 #B98626;cursor:pointer}
+.up button:disabled{background:#E3D8C2;color:#9A8C76;box-shadow:none}
+.up button.own{background:#1F7A55;color:#fff;box-shadow:none}
+.shop .grow{flex:1}
+.lvls{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
+.lvls i{width:26px;height:6px;border-radius:9px;background:rgba(255,255,255,.18)}
+.lvls i.on{background:#F5C04A}
 </style></head>
 <body><div id="wrap"><div id="game">
 <canvas id="cv"></canvas>
 <div id="hud">
+  <div class="bc" id="bc">🍌 <span id="bcN">0</span></div>
   <div id="squad"></div>
   <div id="chips"></div>
   <canvas id="mini" width="64" height="64"></canvas>
@@ -68,7 +98,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 <div class="ov on" id="start"><div class="card">
   <span class="tag">🐒 SQUAD GAME</span>
   <h1>Monkey<br>Raid</h1>
-  <p>Lead the gang. Scare the guards. Steal every banana.</p>
+  <p>Lead the gang. Steal every banana. Spend them on upgrades. 3 levels, giants included 🦍</p>
   <div class="how">
     <div><i>🕹️</i>Drag on the left to move</div>
     <div><i>🥥</i>Throw coconuts to bonk guards</div>
@@ -77,6 +107,21 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   </div>
   <button class="go" id="goBtn">START RAID</button>
 </div></div>
+<div class="ov" id="lvdone"><div class="card">
+  <span class="tag" id="ldTag">LEVEL 1 COMPLETE</span>
+  <h1 id="ldTitle">Mission complete!</h1>
+  <div class="rows" id="ldRows"></div>
+  <button class="go" id="ldBtn">COLLECT 🍌</button>
+</div></div>
+<div class="shop" id="shop">
+  <h2 id="shSub">MONKEY HQ</h2>
+  <h1 id="shTitle">Get ready</h1>
+  <div class="lvls" id="shLv"></div>
+  <div class="gang" id="gang"></div>
+  <div class="ups" id="ups"></div>
+  <div class="grow"></div>
+  <button class="go" id="playBtn">PLAY LEVEL 2</button>
+</div>
 <div class="ov" id="over"><div class="card">
   <span class="tag" id="ovTag">RAID COMPLETE</span>
   <h1 id="ovTitle">All bananas stolen!</h1>
@@ -138,6 +183,10 @@ const SHIRTS=[[[230,90,70],[240,236,226]],[[70,130,200],[60,60,70]],[[240,190,60
 const S={};
 function buildSprites(){
   S.monk=dirSprites(layers(MONK),1.35);
+  const MONK_H={LX:9,LY:7,NZ:11,f(x,y,z){ if(z>=8&&z<=10&&x>=3&&x<=8&&y>=0&&y<=6){ const d=Math.hypot((x-5.5)/2.9,(y-3)/3.3,(z-7.6)/2.6); if(d<=1) return hsh(x,y,z)<.5?[128,128,134]:[156,154,160]; } if(z===7&&x>=3&&x<=8&&(y===0||y===6)&&x<=6) return [140,138,146]; return z<10?MONK.f(x,y,z):null; }};
+  S.monkH=dirSprites(layers(MONK_H),1.35);
+  S.giant=SHIRTS.map(([a,b])=>dirSprites(layers(HUMAN(a,b)),2.3));
+  S.boss=dirSprites(layers(HUMAN([120,40,40],[40,30,30])),2.9);
   S.vill=SHIRTS.map(([a,b])=>dirSprites(layers(HUMAN(a,b)),1.3));
   S.trees=[0,1,2,3].map(i=>sprite(layers(tree(i*7+1,false)),i*1.3,1)).concat([0,1].map(i=>sprite(layers(tree(i*11+5,true)),i*2,1)));
   S.hut=[0,1,2,3].map(i=>sprite(layers(HUT),i*Math.PI/2+.4,1.1));
@@ -146,15 +195,25 @@ function buildSprites(){
   S.bush=[0,1].map(i=>sprite(layers(BUSH),i*2,1)); S.rock=[0,1].map(i=>sprite(layers(ROCK),i*2,1));
   S.ban=sprite(layers(BAN),.5,1.2);
   S.coco=sprite(layers({LX:4,LY:4,NZ:4,f(x,y,z){ return Math.hypot(x-1.5,y-1.5,z-1.5)<2.1?(hsh(x,y,z)<.5?[110,72,40]:[130,86,48]):null; }}),0,1);
+  S.stone=sprite(layers({LX:6,LY:6,NZ:5,f(x,y,z){ return Math.hypot(x-2.5,y-2.5,(z-2)*1.2)<2.9?(hsh(x,y,z)<.5?[130,130,138]:[162,160,168]):null; }}),0,1.1);
+  S.fpeel=sprite(layers({LX:8,LY:8,NZ:2,f(x,y,z){ for(let k=0;k<3;k++){ const a=k*2.094, px=3.5+Math.cos(a)*2.4, py=3.5+Math.sin(a)*2.4; if(Math.hypot(x-px,y-py)<1.6&&z===0) return [255,140,40]; } if(Math.hypot(x-3.5,y-3.5)<1.3) return [240,90,40]; return null; }}),0,1.2);
   S.peel=sprite(layers({LX:8,LY:8,NZ:2,f(x,y,z){ for(let k=0;k<3;k++){ const a=k*2.094, px=3.5+Math.cos(a)*2.4, py=3.5+Math.sin(a)*2.4; if(Math.hypot(x-px,y-py)<1.6&&z===0) return [250,214,60]; } if(Math.hypot(x-3.5,y-3.5)<1.3) return [236,196,50]; return null; }}),0,1.2);
 }
 // ---------- world ----------
 const WW=360, WH=1500;
-const pathX=y=>180+62*Math.sin(y/230)+26*Math.sin(y/87+1);
-const RIVER_Y=x=>880+18*Math.sin(x/40);
-const VIL=[{x:pathX(1150),y:1150,r:46,huts:2,carts:0,guards:4,title:'Scare off the guards',type:'scare'},
-           {x:pathX(650),y:650,r:52,huts:3,carts:2,guards:7,title:'Steal the bananas',type:'steal'},
-           {x:pathX(250),y:240,r:64,huts:4,carts:3,guards:11,title:'Raid the big village',type:'steal'}];
+let LP=0, LEVEL=1;
+const pathX=y=>180+62*Math.sin(y/230+LP)+26*Math.sin(y/87+1+LP*2);
+const RIVER_Y=x=>880+18*Math.sin(x/40+LP);
+const PRICES={helmet:20,stone:25,fire:30};
+let SAVE={b:0,lvl:1,up:{helmet:0,stone:0,fire:0}}; try{ const v=JSON.parse(localStorage.getItem('raid.save')||'null'); if(v&&v.up) SAVE=v; }catch(e){}
+const persist=()=>{ try{ localStorage.setItem('raid.save',JSON.stringify(SAVE)); }catch(e){} };
+const LEVELS={
+ 1:[{y:1150,r:46,huts:2,carts:0,guards:4,giants:0,title:'Scare off the guards',type:'scare'},{y:650,r:52,huts:3,carts:2,guards:7,giants:0,title:'Steal the bananas',type:'steal'},{y:240,r:64,huts:4,carts:3,guards:11,giants:0,title:'Raid the big village',type:'steal'}],
+ 2:[{y:1150,r:50,huts:3,carts:0,guards:4,giants:1,title:'Chase off the giant',type:'scare'},{y:650,r:58,huts:3,carts:3,guards:7,giants:1,title:'Steal the bananas',type:'steal'},{y:240,r:68,huts:4,carts:3,guards:9,giants:2,title:'Raid the giant village',type:'steal'}],
+ 3:[{y:1150,r:52,huts:3,carts:1,guards:4,giants:2,title:'Sneak past the giants',type:'steal'},{y:650,r:60,huts:4,carts:3,guards:6,giants:3,title:'Steal the bananas',type:'steal'},{y:240,r:72,huts:5,carts:4,guards:7,giants:3,boss:1,title:'Beat the boss giant',type:'steal'}]};
+let VIL=[];
+function setLevel(l){ LEVEL=l; LP=(l-1)*1.7; VIL=LEVELS[l].map(v=>({...v,x:pathX(v.y)})); }
+setLevel(1);
 let ground, miniImg, OBJ=[], TREES=[], grid;
 function buildWorld(){
   ground=document.createElement('canvas'); ground.width=WW; ground.height=WH; const t=ground.getContext('2d');
@@ -190,12 +249,15 @@ function moveCircle(e,dx,dy,rad){ let nx=e.x+dx, ny=e.y+dy; if(blocked(nx,e.y,ra
   if(!blocked(nx,ny,rad)){ e.x=nx; e.y=ny; } }
 // ---------- game state ----------
 const NAMES=['Bunty','Chintu','Pappu','Golu'];
+let earned=0, stolen=0, giantsOut=0, prevB=0;
 let st='menu', M=[], V=[], proj=[], fx=[], lead=0, mission=0, peels=3, T=0, bonks=0, bananas=0, cam={x:180,y:1400}, joy={on:false,x:0,y:0,dx:0,dy:0,id:null}, fireCD=0, paused=false, missionT=0, best=0;
 try{ best=+localStorage.getItem('raid.best')||0 }catch(e){}
 function reset(){ buildWorld();
-  M=NAMES.map((n,i)=>({name:n,x:180+(i%2)*10-5,y:1440+(i>>1)*10,dir:-Math.PI/2,hp:3,alive:true,cd:i*.3,hurt:0,mv:0,carry:false}));
-  V=[]; VIL.forEach((v,vi)=>{ for(let i=0;i<v.guards;i++){ const a=hsh(vi,i,1)*6.28, r=8+hsh(vi,i,2)*(v.r-18); V.push({x:v.x+Math.cos(a)*r,y:v.y+Math.sin(a)*r,hx:v.x,hy:v.y,hr:v.r-6,v:vi,dir:hsh(vi,i,3)*6.28,hp:4,stun:0,cd:0,state:'patrol',tx:0,ty:0,tt:0,shirt:(vi*3+i)%6,gone:false,alert:false,mv:0}); } });
-  proj=[]; fx=[]; lead=0; mission=0; peels=3; T=0; bonks=0; bananas=0; cam={x:180,y:1400}; fireCD=0; missionT=0; drawSquad(); updChips(); }
+  const MHP=SAVE.up.helmet?9:5; M=NAMES.map((n,i)=>({name:n,x:180+(i%2)*10-5,y:1440+(i>>1)*10,dir:-Math.PI/2,hp:MHP,maxhp:MHP,alive:true,cd:i*.3,hurt:0,mv:0,carry:false}));
+  V=[]; VIL.forEach((v,vi)=>{ for(let i=0;i<v.guards;i++){ const a=hsh(vi,i,1)*6.28, r=8+hsh(vi,i,2)*(v.r-18); V.push({x:v.x+Math.cos(a)*r,y:v.y+Math.sin(a)*r,hx:v.x,hy:v.y,hr:v.r-6,v:vi,dir:hsh(vi,i,3)*6.28,hp:4,stun:0,cd:0,state:'patrol',tx:0,ty:0,tt:0,shirt:(vi*3+i)%6,gone:false,alert:false,mv:0}); }
+    for(let i=0;i<(v.giants||0);i++){ const boss=v.boss&&i===0; const a=hsh(vi,i+50,1)*6.28, r=6+hsh(vi,i+50,2)*(v.r-22); V.push({x:v.x+Math.cos(a)*r,y:v.y+Math.sin(a)*r,hx:v.x,hy:v.y,hr:v.r-10,v:vi,dir:hsh(vi,i,9)*6.28,hp:boss?22:12,maxhp:boss?22:12,giant:1,boss,stun:0,cd:0,state:'patrol',tx:0,ty:0,tt:0,shirt:(vi+i*2)%6,gone:false,alert:false,mv:0}); } });
+  earned=0; stolen=0; giantsOut=0;
+  proj=[]; fx=[]; lead=0; mission=0; peels=3; T=0; bonks=0; bananas=0; cam={x:180,y:1400}; fireCD=0; missionT=0; drawSquad(); updChips(); setBC(SAVE.b); }
 // ---------- sound ----------
 let ac=null, soundOn=true; try{ soundOn=localStorage.getItem('raid.sound')!=='0' }catch(e){}
 function sfx(f,d=.08,type='square',gn=.05,slide=0){ if(!soundOn) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(),v=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,ac.currentTime); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),ac.currentTime+d); v.gain.setValueAtTime(gn,ac.currentTime); v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime+d); }catch(e){} }
@@ -203,9 +265,10 @@ $('mute').onclick=()=>{ soundOn=!soundOn; $('mute').textContent=soundOn?'🔊':'
 $('pause').onclick=()=>{ if(st!=='play') return; paused=!paused; $('pause').textContent=paused?'▶':'❚❚'; };
 // ---------- HUD ----------
 function toast(txt,cls=''){ const e=document.createElement('div'); e.className='t '+cls; e.textContent=txt; $('toast').append(e); setTimeout(()=>e.remove(),2200); }
-function drawSquad(){ $('squad').innerHTML=M.map((m,i)=>`<div class="pf ${i===lead?'on':''} ${m.alive?'':'dead'}" data-i="${i}"><div class="face">🐒</div>${m.name}<div class="hp">${m.alive?'❤️'.repeat(m.hp):'✖'}</div></div>`).join('');
+function drawSquad(){ $('squad').innerHTML=M.map((m,i)=>`<div class="pf ${i===lead?'on':''} ${m.alive?'':'dead'}" data-i="${i}"><div class="face">🐒</div>${m.name}<div class="hp">${m.alive?'❤️'+m.hp:'✖'}</div></div>`).join('');
   [...$('squad').children].forEach(el=>el.onpointerdown=e=>{ e.stopPropagation(); const i=+el.dataset.i; if(M[i].alive){ lead=i; drawSquad(); sfx(660,.05,'triangle'); } }); }
 function guardsLeft(vi){ return V.filter(v=>v.v===vi&&!v.gone).length; }
+function setBC(n){ $('bcN').textContent=n; }
 function updChips(){ const ms=VIL[mission]; if(!ms){ $('chips').innerHTML=''; return; }
   const g2=guardsLeft(mission), c=ms.cartObjs?ms.cartObjs.filter(c=>!c.full).length:0;
   $('chips').innerHTML=`<div class="chip"><i class="y"></i>Mission ${mission+1}: ${ms.title}</div>`+(ms.type==='scare'?`<div class="chip"><i></i>Guards ${g2}</div>`:`<div class="chip"><i class="y"></i>Bananas ${c}/${ms.carts}</div><div class="chip"><i></i>Guards ${g2}</div>`);
@@ -223,7 +286,7 @@ $('peel').addEventListener('pointerdown',e=>{ e.stopPropagation(); if(st==='play
 function nearestGuard(m,range){ let best=null,bd=range; for(const v of V){ if(v.gone) continue; const d=Math.hypot(v.x-m.x,v.y-m.y); if(d<bd){ bd=d; best=v; } } return best; }
 function throwCoco(m,player){ if(!m.alive) return; if(player&&fireCD>0) return; if(!player&&m.cd>0) return;
   const tgt=nearestGuard(m,player?95:60); if(!player&&!tgt) return; let ang=m.dir; if(tgt){ ang=Math.atan2(tgt.y-m.y,tgt.x-m.x); m.dir=ang; }
-  proj.push({k:'coco',x:m.x+Math.cos(ang)*5,y:m.y+Math.sin(ang)*5,vx:Math.cos(ang)*160,vy:Math.sin(ang)*160,z:9,t:0,life:.7}); sfx(520,.07,'triangle',.04,-200);
+  proj.push({k:'coco',x:m.x+Math.cos(ang)*5,y:m.y+Math.sin(ang)*5,vx:Math.cos(ang)*160,vy:Math.sin(ang)*160,z:9,t:0,life:.7,dmg:SAVE.up.stone?2:1}); sfx(520,.07,'triangle',.04,-200);
   if(player) fireCD=.3; else m.cd=2.2+Math.random()*.8; }
 function throwPeel(){ const m=M[lead]; if(!m.alive||peels<=0) return; peels--; updChips();
   const tgt=nearestGuard(m,120); const tx=tgt?tgt.x:m.x+Math.cos(m.dir)*50, ty=tgt?tgt.y:m.y+Math.sin(m.dir)*50;
@@ -242,15 +305,15 @@ function update(dt){
     const dx=tx-m.x, dy=ty-m.y, d=Math.hypot(dx,dy); if(d>3){ const sp=Math.min(70,d*4)*dt; m.dir=Math.atan2(dy,dx); moveCircle(m,dx/d*sp,dy/d*sp,3); m.mv=1; } else m.mv=0;
     m.cd=Math.max(0,m.cd-dt); throwCoco(m,false); }
   for(const m of M){ m.hurt=Math.max(0,m.hurt-dt);
-    if(m.alive) for(const v of VIL) for(const c of (v.cartObjs||[])) if(c.full&&Math.hypot(c.x-m.x,c.y-m.y)<11){ c.full=false; m.carry=true; bananas++; fx.push({k:'txt',x:c.x,y:c.y,t:0,s:'+🍌'}); sfx(880,.08,'triangle',.06); sfx(1175,.1,'triangle',.05); updChips(); } }
+    if(m.alive) for(const v of VIL) for(const c of (v.cartObjs||[])) if(c.full&&Math.hypot(c.x-m.x,c.y-m.y)<11){ c.full=false; m.carry=true; bananas++; stolen++; earned+=5; fx.push({k:'txt',x:c.x,y:c.y,t:0,s:'+5🍌'}); sfx(880,.08,'triangle',.06); sfx(1175,.1,'triangle',.05); updChips(); } }
   // guards
   for(const v of V){ if(v.gone) continue; v.stun=Math.max(0,v.stun-dt); v.cd=Math.max(0,v.cd-dt); v.mv=0;
-    if(v.state==='flee'){ if(v.stun>0) continue; const dx=v.tx-v.x, dy=v.ty-v.y, d=Math.hypot(dx,dy); if(d<12){ v.gone=true; fx.push({k:'poof',x:v.x,y:v.y,t:0}); updChips(); checkMission(); continue; } v.dir=Math.atan2(dy,dx); v.x+=dx/d*55*dt; v.y+=dy/d*55*dt; v.mv=2; continue; }
+    if(v.state==='flee'){ if(v.stun>0) continue; const dx=v.tx-v.x, dy=v.ty-v.y, d=Math.hypot(dx,dy); if(d<12){ v.gone=true; fx.push({k:'poof',x:v.x,y:v.y,t:0}); if(v.giant){ const r=v.boss?10:3; earned+=r; giantsOut++; fx.push({k:'txt',x:v.x,y:v.y-6,t:0,s:'+'+r+'🍌'}); } updChips(); checkMission(); continue; } v.dir=Math.atan2(dy,dx); v.x+=dx/d*55*dt; v.y+=dy/d*55*dt; v.mv=2; continue; }
     if(v.stun>0||v.slip>0){ v.slip=Math.max(0,(v.slip||0)-dt); continue; }
     let tgt=null, td=1e9; for(const m of M){ if(!m.alive) continue; const d=Math.hypot(m.x-v.x,m.y-v.y); if(d<td){ td=d; tgt=m; } }
     if(tgt&&(td<85||(v.alert&&td<160))){ v.alert=true; v.dir=Math.atan2(tgt.y-v.y,tgt.x-v.x);
-      if(td>8){ moveCircle(v,Math.cos(v.dir)*40*dt,Math.sin(v.dir)*40*dt,3); v.mv=1; }
-      else if(v.cd<=0){ v.cd=.85; v.swing=.25; tgt.hp--; tgt.hurt=.5; fx.push({k:'hit',x:tgt.x,y:tgt.y,t:0}); sfx(120,.15,'sawtooth',.06,-40); const kb=Math.atan2(tgt.y-v.y,tgt.x-v.x); moveCircle(tgt,Math.cos(kb)*6,Math.sin(kb)*6,3);
+      const reach=v.giant?13:8; if(td>reach){ const sp=v.giant?28:40; moveCircle(v,Math.cos(v.dir)*sp*dt,Math.sin(v.dir)*sp*dt,v.giant?5:3); v.mv=1; }
+      else if(v.cd<=0){ v.cd=v.giant?1.2:.85; v.swing=.25; tgt.hp-=v.giant?2:1; tgt.hp=Math.max(0,tgt.hp); tgt.hurt=.5; fx.push({k:'hit',x:tgt.x,y:tgt.y,t:0}); sfx(120,.15,'sawtooth',.06,-40); const kb=Math.atan2(tgt.y-v.y,tgt.x-v.x); moveCircle(tgt,Math.cos(kb)*6,Math.sin(kb)*6,3);
         if(tgt.hp<=0){ tgt.alive=false; fx.push({k:'poof',x:tgt.x,y:tgt.y,t:0}); toast(tgt.name+' is down','bad'); sfx(200,.4,'sine',.06,-150); if(M[lead]===tgt){ const n=M.findIndex(m=>m.alive); if(n>=0) lead=n; } if(!M.some(m=>m.alive)) return lose(); }
         drawSquad(); } }
     else { v.tt-=dt; if(v.tt<=0){ const a=Math.random()*6.28, r=Math.random()*v.hr; v.tx=v.hx+Math.cos(a)*r; v.ty=v.hy+Math.sin(a)*r; v.tt=2+Math.random()*2; }
@@ -258,9 +321,9 @@ function update(dt){
     v.swing=Math.max(0,(v.swing||0)-dt); }
   // projectiles
   for(const p of proj){ p.t+=dt;
-    if(p.k==='coco'){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.z=9-p.t*6; for(const v of V){ if(v.gone||v.state==='flee') continue; if(Math.hypot(v.x-p.x,v.y-p.y)<6){ hitGuard(v,1); p.t=p.life; break; } } if(blocked(p.x,p.y,1)) p.t=p.life; }
+    if(p.k==='coco'){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.z=9-p.t*6; for(const v of V){ if(v.gone||v.state==='flee') continue; if(Math.hypot(v.x-p.x,v.y-p.y)<(v.giant?10:6)){ hitGuard(v,p.dmg||1); p.t=p.life; break; } } if(blocked(p.x,p.y,1)) p.t=p.life; }
     else { const u=Math.min(1,p.t/p.life); p.x=p.sx+(p.tx-p.sx)*u; p.y=p.sy+(p.ty-p.sy)*u; p.z=Math.sin(u*Math.PI)*24; if(u>=1&&!p.done){ p.done=true; fx.push({k:'peel',x:p.tx,y:p.ty,t:0}); sfx(140,.3,'sine',.07,200);
-        for(const v of V){ if(v.gone||v.state==='flee') continue; if(Math.hypot(v.x-p.tx,v.y-p.ty)<30){ v.slip=3.5; v.alert=true; hitGuard(v,1); fx.push({k:'txt',x:v.x,y:v.y-4,t:0,s:'SLIP!'}); } } } } }
+        if(SAVE.up.fire) fx.push({k:'fire',x:p.tx,y:p.ty,t:0}); for(const v of V){ if(v.gone||v.state==='flee') continue; if(Math.hypot(v.x-p.tx,v.y-p.ty)<30){ if(SAVE.up.fire){ v.alert=true; if(v.giant){ v.slip=2; hitGuard(v,4); } else { hitGuard(v,99); } fx.push({k:'txt',x:v.x,y:v.y-4,t:0,s:'🔥'}); continue; } v.slip=3.5; v.alert=true; hitGuard(v,1); fx.push({k:'txt',x:v.x,y:v.y-4,t:0,s:'SLIP!'}); } } } } }
   proj=proj.filter(p=>p.t<p.life);
   for(const f of fx) f.t+=dt; fx=fx.filter(f=>f.t<(f.k==='peel'?4:1.1));
   // camera follows the leader, looking a little ahead
@@ -283,12 +346,12 @@ function render(t){
   const vis=(x,y)=>{ const [sx,sy]=W2S(x,y); return sx>-30&&sx<LW+30&&sy>-10&&sy<LH+50; };
   for(const o of OBJ){ if(!vis(o.x,o.y)) continue; const [sx,sy]=W2S(o.x,o.y); items.push({sx,sy,s:o.cart?(o.full?S.cart:S.cartE):o.s,sh:o.tree?7:o.r>8?12:o.cart?8:3}); }
   // peel puddles on the ground
-  for(const f of fx) if(f.k==='peel'){ const [sx,sy]=W2S(f.x,f.y); const s=S.peel; g.globalAlpha=Math.min(1,(4-f.t)); g.drawImage(s.c,sx-s.ax,sy-s.ay); g.globalAlpha=1; }
+  for(const f of fx) if(f.k==='peel'){ const [sx,sy]=W2S(f.x,f.y); const s=SAVE.up.fire?S.fpeel:S.peel; g.globalAlpha=Math.min(1,(4-f.t)); g.drawImage(s.c,sx-s.ax,sy-s.ay); g.globalAlpha=1; }
   for(const [i,m] of M.entries()){ if(!m.alive||!vis(m.x,m.y)) continue; const [sx,sy]=W2S(m.x,m.y); const hop=m.mv?Math.abs(Math.sin(t*16+i))*2:0;
-    items.push({sx,sy,s:S.monk[dirIdx(m.dir)],lift:hop,sh:4,blink:m.hurt>0&&Math.floor(t*14)%2,lead:i===lead,carry:m.carry}); }
+    items.push({sx,sy,s:(SAVE.up.helmet?S.monkH:S.monk)[dirIdx(m.dir)],lift:hop,sh:4,blink:m.hurt>0&&Math.floor(t*14)%2,lead:i===lead,carry:m.carry}); }
   for(const v of V){ if(v.gone||!vis(v.x,v.y)) continue; const [sx,sy]=W2S(v.x,v.y); let a=v.dir+(v.swing>0?Math.sin(v.swing*40)*.8:0); const hop=v.mv?Math.abs(Math.sin(t*(v.mv===2?18:10)+v.hx))*1.4:0;
-    items.push({sx,sy,s:S.vill[v.shirt][dirIdx(a)],lift:(v.slip>0?-1:hop),sh:4,stun:v.stun>0||v.slip>0,alert:v.alert&&v.state!=='flee',slip:v.slip>0}); }
-  for(const p of proj){ const [sx,sy]=W2S(p.x,p.y); items.push({sx,sy,s:p.k==='coco'?S.coco:S.ban,lift:p.z,sh:2}); }
+    items.push({sx,sy,s:(v.boss?S.boss:v.giant?S.giant[v.shirt]:S.vill[v.shirt])[dirIdx(a)],lift:(v.slip>0?-1:hop),sh:v.giant?(v.boss?9:7):4,giant:v.giant,hpf:v.giant&&v.state!=='flee'?v.hp/v.maxhp:null,stun:v.stun>0||v.slip>0,alert:v.alert&&v.state!=='flee',slip:v.slip>0}); }
+  for(const p of proj){ const [sx,sy]=W2S(p.x,p.y); items.push({sx,sy,s:p.k==='coco'?(p.dmg>1?S.stone:S.coco):(SAVE.up.fire?S.fpeel:S.ban),lift:p.z,sh:2}); }
   items.sort((a,b)=>a.sy-b.sy);
   g.fillStyle='rgba(16,40,12,.3)'; for(const it of items){ g.beginPath(); g.ellipse(it.sx,it.sy,it.sh,it.sh*.55,0,0,7); g.fill(); }
   for(const it of items){ if(it.blink) continue; const s=it.s; 
@@ -296,13 +359,15 @@ function render(t){
     if(it.slip){ g.save(); g.translate(it.sx,it.sy-2); g.rotate(1.3); g.drawImage(s.c,-s.ax,-s.ay+3); g.restore(); }
     else g.drawImage(s.c,Math.round(it.sx-s.ax),Math.round(it.sy-s.ay-(it.lift||0)));
     if(it.carry){ const b=S.ban; g.drawImage(b.c,Math.round(it.sx-b.ax),Math.round(it.sy-b.ay-14-(it.lift||0))); }
-    if(it.stun){ for(let k=0;k<3;k++){ const a=t*6+k*2.1; g.fillStyle=k%2?'#FFF6C8':'#F5C04A'; g.fillRect(Math.round(it.sx+Math.cos(a)*5),Math.round(it.sy-22+Math.sin(a)*2),2,2); } }
+    const hh=it.giant?(s.ay-4):22; if(it.hpf!=null){ g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(Math.round(it.sx-9),Math.round(it.sy-hh-6),18,3); g.fillStyle='#FF5A4A'; g.fillRect(Math.round(it.sx-9),Math.round(it.sy-hh-6),Math.round(18*it.hpf),3); }
+    if(it.stun){ for(let k=0;k<3;k++){ const a=t*6+k*2.1; g.fillStyle=k%2?'#FFF6C8':'#F5C04A'; g.fillRect(Math.round(it.sx+Math.cos(a)*5),Math.round(it.sy-hh+Math.sin(a)*2),2,2); } }
     else if(it.alert){ g.fillStyle='#FF5A4A'; g.fillRect(Math.round(it.sx),Math.round(it.sy-25),1,4); g.fillRect(Math.round(it.sx),Math.round(it.sy-20),1,1); } }
   // fx
   for(const f of fx){ const [sx,sy]=W2S(f.x,f.y);
     if(f.k==='bonk'){ const u=f.t/1.1; g.fillStyle=`rgba(255,246,200,${1-u})`; g.font='bold 8px Nunito,sans-serif'; g.textAlign='center'; g.fillText('BONK',sx,sy-26-u*10); }
     else if(f.k==='txt'){ const u=f.t/1.1; g.fillStyle=`rgba(255,230,120,${1-u})`; g.font='bold 8px Nunito,sans-serif'; g.textAlign='center'; g.fillText(f.s,sx,sy-24-u*12); }
     else if(f.k==='hit'){ const u=f.t/1.1; g.fillStyle=`rgba(255,90,74,${1-u})`; g.fillRect(sx-2,sy-16-u*6,5,1); g.fillRect(sx,sy-18-u*6,1,5); }
+    else if(f.k==='fire'){ const u=f.t/1.1; for(let k=0;k<14;k++){ const a=k*.45+f.t*3, r=4+((k*7)%22)*(.5+u*.6); g.fillStyle=k%3?`rgba(255,${120+((k*40)%110)},40,${1-u})`:`rgba(255,230,120,${1-u})`; g.fillRect(Math.round(sx+Math.cos(a)*r),Math.round(sy+Math.sin(a)*r*.55-u*10-(k%4)*2),2,3); } }
     else if(f.k==='poof'){ const u=f.t/1.1; for(let k=0;k<8;k++){ const a=k*.785; g.fillStyle=`rgba(230,220,200,${.8*(1-u)})`; g.fillRect(Math.round(sx+Math.cos(a)*(3+u*10)),Math.round(sy-6+Math.sin(a)*(2+u*5)-u*4),2,2); } } }
   // objective arrow when the village is off screen
   const ms=VIL[mission]; if(ms&&st==='play'){ const [ox,oy]=W2S(ms.x,ms.y); if(ox<6||ox>LW-6||oy<70||oy>LH-70){ const cx=LW/2, cy=LH/2, a=Math.atan2(oy-cy,ox-cx); const r=Math.min(LW/2-12,(LH/2-80)); const ax=cx+Math.cos(a)*r, ay=cy+Math.sin(a)*r;
@@ -318,14 +383,47 @@ function drawMini(){ const m=$('mini').getContext('2d'); const L=M[lead]||{x:180
   const ms=VIL[mission]; if(ms){ m.strokeStyle='#F5C04A'; m.beginPath(); m.arc((ms.x-L.x)/3+32,(ms.y-L.y)/3+32,5,0,7); m.stroke(); } }
 // ---------- flow ----------
 let built=false;
-function start(){ if(!built){ buildSprites(); built=true; } reset(); st='play'; paused=false; $('start').classList.remove('on'); $('over').classList.remove('on'); toast('Mission 1: '+VIL[0].title,'big'); try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} }
+function ensure(){ if(!built){ buildSprites(); built=true; } try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} }
+function startLevel(l){ ensure(); setLevel(l); reset(); st='play'; paused=false; ['start','over','lvdone'].forEach(id=>$(id).classList.remove('on')); $('shop').classList.remove('on'); $('bc').style.display='flex';
+  toast('Level '+l+' · Mission 1: '+VIL[0].title,'big'); }
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function win(){ if(st!=='play') return; st='over'; if(T>5&&(!best||T<best)){ best=T; try{localStorage.setItem('raid.best',best)}catch(e){} }
-  $('ovTag').textContent='RAID COMPLETE 🍌'; $('ovTitle').textContent='All bananas stolen!'; $('ovLine').textContent=M.filter(m=>m.alive).length===4?'Whole gang made it back. Legends 🐒':'The bananas are worth it.';
-  fill(); $('over').classList.add('on'); }
-function lose(){ st='over'; $('ovTag').textContent='RAID FAILED'; $('ovTitle').textContent='The village won 😭'; $('ovLine').textContent='Use peels on crowds, bonk them one by one.'; fill(); setTimeout(()=>$('over').classList.add('on'),800); }
-function fill(){ $('ovTime').textContent=fmt(T); $('ovBan').textContent=bananas; $('ovBonk').textContent=bonks; $('ovBest').textContent=best?fmt(best):'-'; }
-$('goBtn').onclick=start; $('againBtn').onclick=start;
+function survivors(){ return M.filter(m=>m.alive).length; }
+function win(){ if(st!=='play') return; st='over';
+  const bonus=survivors()*2; earned+=bonus;
+  $('ldTag').textContent='LEVEL '+LEVEL+' COMPLETE'; $('ldTitle').textContent=LEVEL===3?'You beat the boss! 👑':'Mission complete!';
+  const rows=[['Banana carts stolen',stolen+' × 5'],['Giants chased away',giantsOut?String(giantsOut):'0'],['Gang survived',survivors()+' × 2']];
+  $('ldRows').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+`<div class="tot"><span>Bananas earned</span><b>🍌 ${earned}</b></div>`;
+  $('ldBtn').textContent='COLLECT 🍌'; $('ldBtn').onclick=()=>collect(true); $('lvdone').classList.add('on'); }
+function lose(){ if(st!=='play') return; st='over';
+  $('ldTag').textContent='LEVEL '+LEVEL+' FAILED'; $('ldTitle').textContent='The village won 😭';
+  $('ldRows').innerHTML=`<div><span>Banana carts stolen</span><b>${stolen} × 5</b></div><div class="tot"><span>You keep</span><b>🍌 ${earned}</b></div>`;
+  $('ldBtn').textContent=earned?'COLLECT 🍌':'GO TO HQ'; $('ldBtn').onclick=()=>collect(false); setTimeout(()=>$('lvdone').classList.add('on'),800); }
+// bananas fly into the counter, and it ticks up
+function collect(won){ const from=SAVE.b, to=SAVE.b+earned; SAVE.b=to; if(won&&LEVEL===SAVE.lvl&&SAVE.lvl<3) SAVE.lvl++; if(won&&LEVEL===3) SAVE.done=1; persist();
+  $('ldBtn').disabled=true; const game=$('game').getBoundingClientRect(), btn=$('ldBtn').getBoundingClientRect(), bc=$('bc').getBoundingClientRect();
+  const n=Math.min(12,Math.max(earned?4:0,Math.ceil(earned/3)));
+  for(let i=0;i<n;i++){ const e=document.createElement('div'); e.className='flyb'; e.textContent='🍌'; e.style.left=(btn.left-game.left+btn.width/2-11+(Math.random()-.5)*80)+'px'; e.style.top=(btn.top-game.top-10+(Math.random()-.5)*30)+'px'; $('game').append(e);
+    setTimeout(()=>{ e.style.left=(bc.left-game.left+6)+'px'; e.style.top=(bc.top-game.top+2)+'px'; e.style.transform='scale(.6)'; },60+i*70);
+    setTimeout(()=>{ e.remove(); sfx(900+i*40,.05,'triangle',.04); $('bc').classList.remove('pop'); void $('bc').offsetWidth; $('bc').classList.add('pop'); },760+i*70); }
+  const t0=performance.now(), dur=760+n*70; (function tick(now){ const u=Math.min(1,(now-t0)/dur), e=u<.15?0:(u-.15)/.85; setBC(Math.round(from+(to-from)*e)); if(u<1) requestAnimationFrame(tick); else setTimeout(()=>{ $('ldBtn').disabled=false; $('lvdone').classList.remove('on'); openShop(won); },350); })(t0); }
+// HQ / shop
+const UPS=[{k:'helmet',ic:'🪖',name:'Stone helmet',desc:'Monkeys take 9 hits instead of 5'},{k:'stone',ic:'🪨',name:'Stone coconuts',desc:'Double damage, guards run in 2 hits'},{k:'fire',ic:'🔥',name:'Fire peels',desc:'Guards run off instantly, giants burn'}];
+function gangPreview(){ $('gang').innerHTML=''; for(let i=0;i<4;i++){ const c=document.createElement('canvas'); c.width=24; c.height=24; const t=c.getContext('2d'); t.imageSmoothingEnabled=false; const sp=(SAVE.up.helmet?S.monkH:S.monk)[(i*3+4)%DIRS]; t.drawImage(sp.c,12-sp.ax,21-sp.ay); $('gang').append(c); } }
+function openShop(won){ ensure(); st='shop'; $('bc').style.display='flex'; setBC(SAVE.b);
+  const next=SAVE.done&&SAVE.lvl===3?3:SAVE.lvl;
+  $('shSub').textContent='MONKEY HQ'; $('shTitle').textContent=SAVE.done?'All villages raided 👑':won===false?'Try again?':'Upgrade the gang';
+  $('shLv').innerHTML=[1,2,3].map(l=>`<i class="${l<=SAVE.lvl?'on':''}"></i>`).join('');
+  gangPreview(); drawUps();
+  $('playBtn').textContent=(SAVE.done?'REPLAY LEVEL ':'PLAY LEVEL ')+next+(next>=2?' 🦍':' ▶'); $('playBtn').onclick=()=>startLevel(next);
+  $('shop').classList.add('on'); }
+function drawUps(){ $('ups').innerHTML=UPS.map(u=>{ const own=SAVE.up[u.k], pr=PRICES[u.k]; return `<div class="up"><div class="ic">${u.ic}</div><div class="tx"><b>${u.name}</b><span>${u.desc}</span></div><button data-k="${u.k}" class="${own?'own':''}" ${own||SAVE.b<pr?'disabled':''}>${own?'Owned ✓':'🍌 '+pr}</button></div>`; }).join('');
+  [...$('ups').querySelectorAll('button')].forEach(b=>b.onclick=()=>buy(b.dataset.k)); }
+function buy(k){ const pr=PRICES[k]; if(SAVE.up[k]||SAVE.b<pr) return; const from=SAVE.b; SAVE.b-=pr; SAVE.up[k]=1; persist(); sfx(660,.08,'triangle',.06); sfx(990,.12,'triangle',.05);
+  const t0=performance.now(); (function tick(now){ const u=Math.min(1,(now-t0)/400); setBC(Math.round(from-pr*u)); if(u<1) requestAnimationFrame(tick); })(t0); drawUps(); gangPreview(); }
+$('goBtn').onclick=()=>{ if(SAVE.lvl>1||SAVE.b>0) openShop(); else startLevel(1); };
+$('againBtn').onclick=()=>openShop();
+if(SAVE.lvl>1||SAVE.b>0){ $('goBtn').textContent='CONTINUE ▶'; }
+$('bc').style.display='none';
 let last=performance.now(); window.__manual=false;
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!window.__manual){ update(dt); if(built) render(now/1000); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
