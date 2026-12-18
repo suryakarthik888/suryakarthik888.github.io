@@ -214,6 +214,7 @@ let LP=0, LEVEL=1;
 const pathX=y=>180+62*Math.sin(y/230+LP)+26*Math.sin(y/87+1+LP*2);
 const RIVER_Y=x=>880+18*Math.sin(x/40+LP);
 const PRICES={helmet:20,stone:25,fire:30};
+if(/[?&]fresh\b/.test(location.search)){ try{ localStorage.removeItem('raid.save'); localStorage.removeItem('raid.pid'); history.replaceState(null,'',location.pathname); }catch(e){} }
 let SAVE={b:0,lvl:1,up:{helmet:0,stone:0,fire:0}}; try{ const v=JSON.parse(localStorage.getItem('raid.save')||'null'); if(v&&v.up) SAVE=v; }catch(e){}
 const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1';
 let PID=''; try{ PID=localStorage.getItem('raid.pid')||''; if(!PID){ PID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem('raid.pid',PID); } }catch(e){}
