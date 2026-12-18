@@ -411,11 +411,13 @@ function win(){ if(st!=='play') return; st='over'; track('level_complete',LEVEL)
   $('ldTag').textContent='LEVEL '+LEVEL+' COMPLETE'; $('ldTitle').textContent=LEVEL===3?'You beat the boss! 👑':'Mission complete!';
   const rows=[['Banana carts stolen',stolen+' × 5'],['Giants chased away',giantsOut?String(giantsOut):'0'],['Gang survived',survivors()+' × 2']];
   $('ldRows').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+`<div class="tot"><span>Bananas earned</span><b>🍌 ${earned}</b></div>`;
-  if(LEVEL===3) $('ldRows').innerHTML+=`<div style="display:block;background:#1F3A1E;color:#fff;text-align:center;line-height:1.4;padding:12px"><b style="color:#F5C04A;font-size:15px">Want more levels? 🐒</b><br>Reply <b style="color:#F5C04A">“more”</b> on my X post and I'll add new levels, monkeys and powers<br><a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;background:#F5C04A;color:#1F2A14;font-weight:900;border-radius:10px;padding:7px 12px;text-decoration:none">Reply on X</a></div>`;
+  if(LEVEL===3) $('ldRows').innerHTML+=moreCard("Want more levels? 🐒","I'll add new levels, monkeys and powers");
   $('ldBtn').textContent='COLLECT 🍌'; $('ldBtn').onclick=()=>collect(true); $('lvdone').classList.add('on'); }
+const X_LINK='https://x.com/Surya__Karthik_';
+function moreCard(h,sub){ return `<div style="display:block;background:#1F3A1E;color:#fff;text-align:center;line-height:1.4;padding:12px"><b style="color:#F5C04A;font-size:15px">${h}</b><br>Reply <b style="color:#F5C04A">“more”</b> on my X post, ${sub}<br><a href="${X_LINK}" target="_blank" rel="noopener" onclick="track('x_click',LEVEL)" style="display:inline-block;margin-top:8px;background:#F5C04A;color:#1F2A14;font-weight:900;border-radius:10px;padding:7px 12px;text-decoration:none">Reply on X</a></div>`; }
 function lose(){ if(st!=='play') return; st='over'; track('level_fail',LEVEL);
   $('ldTag').textContent='LEVEL '+LEVEL+' FAILED'; $('ldTitle').textContent='The village won 😭';
-  $('ldRows').innerHTML=`<div><span>Banana carts stolen</span><b>${stolen} × 5</b></div><div class="tot"><span>You keep</span><b>🍌 ${earned}</b></div>`;
+  $('ldRows').innerHTML=`<div><span>Banana carts stolen</span><b>${stolen} × 5</b></div><div class="tot"><span>You keep</span><b>🍌 ${earned}</b></div>`+moreCard('Liked the raid? 🐒','for new levels and powers');
   $('ldBtn').textContent=earned?'COLLECT 🍌':'GO TO HQ'; $('ldBtn').onclick=()=>collect(false); setTimeout(()=>$('lvdone').classList.add('on'),800); }
 // bananas fly into the counter, and it ticks up
 function collect(won){ const from=SAVE.b, to=SAVE.b+earned; SAVE.b=to; if(won&&LEVEL===SAVE.lvl&&SAVE.lvl<3) SAVE.lvl++; if(won&&LEVEL===3) SAVE.done=1; persist();
