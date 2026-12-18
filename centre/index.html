@@ -368,6 +368,7 @@ function showDone(d){
 /* ---------- leaderboard ---------- */
 const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1', TABLES=['sleigh_scores','hex_scores']; let TABLE=TABLES[0];   // falls back to the old name until the rename is done
 const SB_H={apikey:SB_KEY,'Content-Type':'application/json'};
+let myPid=''; try{ myPid=localStorage.getItem('dtr.pid')||''; if(!myPid){ myPid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem('dtr.pid',myPid); } }catch(e){}
 let myName=''; try{ myName=localStorage.getItem('dtr.name')||localStorage.getItem('gtc.name')||'' }catch(e){}
 async function fetchBoard(){
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
@@ -396,17 +397,20 @@ function funName(){ return `${ADJ[Math.random()*ADJ.length|0]} ${ANI[Math.random
 function youLine(){ $('youTxt').innerHTML=(state.saved?'Saved as ':'Playing as ')+'<b></b>'; $('youTxt').querySelector('b').textContent=state.name; }
 async function saveScore(name,keep){
   if(TEST||state.saved) return; state.saved=true; clearTimeout(state.autoT); state.name=name; youLine();
-  const body=JSON.stringify({name,score:state.total,correct:state.pp,day:today()});
-  try{ const r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',keepalive:!!keep,headers:{...SB_H,Prefer:'return=minimal'},body});
+  const row={name,score:state.total,correct:state.pp,day:today()}; if(myPid) row.pid=myPid;
+  try{ let r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',keepalive:!!keep,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify(row)});
+    if(!r.ok && row.pid){ delete row.pid; r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',keepalive:!!keep,headers:{...SB_H,Prefer:'return=minimal'},body:JSON.stringify(row)}); }   // pid column not added yet
     if(!r.ok) throw 0; myName=name; try{ localStorage.setItem('dtr.name',name) }catch(err){}
     if(!keep) loadBoard({name,score:state.total});
   }catch(err){ state.saved=false; youLine(); }
 }
-$('chg').onclick=()=>{ clearTimeout(state.autoT); $('nm').value=(myName&&!ADJ.some(a=>myName.startsWith(a+' ')))?myName:''; $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus(); if(state.saved) $('sv').textContent='Save for next game'; };
+$('chg').onclick=()=>{ clearTimeout(state.autoT); $('nm').value=(myName&&!ADJ.some(a=>myName.startsWith(a+' ')))?myName:''; $('you').style.display='none'; $('join').style.display='flex'; $('nm').focus(); };
 $('join').addEventListener('submit',e=>{ e.preventDefault(); const name=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16); if(!name){ $('nm').focus(); return; }
   $('join').style.display='none'; $('you').style.display='flex'; $('sv').textContent='Save';
-  if(state.saved){ myName=name; try{ localStorage.setItem('dtr.name',name) }catch(err){} $('youTxt').innerHTML='Next games will use <b></b>'; $('youTxt').querySelector('b').textContent=name; return; }
+  if(state.saved){ myName=name; try{ localStorage.setItem('dtr.name',name) }catch(err){} state.name=name; youLine(); renameToday(name); return; }
   saveScore(name); });
+async function renameToday(name){   // updates today's saved score to the new name
+  try{ const r=await fetch(`${SB_URL}/rest/v1/rpc/rename_sleigh`,{method:'POST',headers:SB_H,body:JSON.stringify({p_pid:myPid,p_day:today(),p_name:name})}); if(r.ok) loadBoard({name,score:state.total}); }catch(e){} }
 addEventListener('pagehide',()=>{ if(state&&state.name&&!state.saved&&$('s-end').classList.contains('on')) saveScore(state.name,true); });
 if(TEST){ const t=document.querySelector('#s-start .tag'); t.textContent='🧪 TEST MODE · scores not saved'; }
 $('start').onclick=()=>{ beep(660,.06,'triangle'); newGame(); };
