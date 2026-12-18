@@ -186,7 +186,16 @@ function buildSprites(){
   const MONK_H={LX:9,LY:7,NZ:11,f(x,y,z){ if(z>=8&&z<=10&&x>=3&&x<=8&&y>=0&&y<=6){ const d=Math.hypot((x-5.5)/2.9,(y-3)/3.3,(z-7.6)/2.6); if(d<=1) return hsh(x,y,z)<.5?[128,128,134]:[156,154,160]; } if(z===7&&x>=3&&x<=8&&(y===0||y===6)&&x<=6) return [140,138,146]; return z<10?MONK.f(x,y,z):null; }};
   S.monkH=dirSprites(layers(MONK_H),1.35);
   S.giant=SHIRTS.map(([a,b])=>dirSprites(layers(HUMAN(a,b)),2.3));
-  S.boss=dirSprites(layers(HUMAN([120,40,40],[40,30,30])),2.9);
+  const BOSSM={LX:10,LY:11,NZ:20,f(x,y,z){ const SK=[176,118,82],SH=[150,40,40],SH2=[120,30,30],PN=[50,40,36],HR=[30,24,20],GD=[250,200,50],GD2=[220,160,30],ST=[132,130,138],WD=[110,74,44];
+    if(x>=7&&x<=9&&y>=0&&y<=2&&z>=12&&z<=16) return hsh(x,y,z)<.5?ST:[156,154,162];            // stone club head
+    if(x===8&&y===1&&z>=4&&z<=11) return WD;                                                  // club handle
+    if(z<=4&&x>=3&&x<=6&&(y===3||y===4||y===6||y===7)) return PN;                             // legs
+    if(z>=5&&z<=11&&x>=2&&x<=6&&y>=2&&y<=8){ if(z===5) return [70,50,30]; return z%3===0?SH2:SH; } // wide chest
+    if(z>=6&&z<=11&&x>=3&&x<=6&&(y===1||y===9)) return SK; if(z>=5&&z<=8&&x>=5&&x<=7&&(y===1||y===9)) return SK;   // big arms
+    if(z>=12&&z<=15&&x>=3&&x<=6&&y>=3&&y<=7){ if(z<=12&&x>=5) return HR; if(x===6&&z===14&&(y===4||y===6)) return [20,14,10]; if(x===3) return HR; return SK; }
+    if(z>=16&&z<=18&&x>=2&&x<=7&&y>=2&&y<=8){ const e=x===2||x===7||y===2||y===8; if(!e&&z>16) return null; if(z===16) return GD2; if(z===17&&e) return GD; if(z===18&&e&&((x+y)%2===0)) return GD; return null; }   // crown
+    return null; }};
+  S.boss=dirSprites(layers(BOSSM),2.6);
   S.vill=SHIRTS.map(([a,b])=>dirSprites(layers(HUMAN(a,b)),1.3));
   S.trees=[0,1,2,3].map(i=>sprite(layers(tree(i*7+1,false)),i*1.3,1)).concat([0,1].map(i=>sprite(layers(tree(i*11+5,true)),i*2,1)));
   S.hut=[0,1,2,3].map(i=>sprite(layers(HUT),i*Math.PI/2+.4,1.1));
@@ -206,6 +215,9 @@ const pathX=y=>180+62*Math.sin(y/230+LP)+26*Math.sin(y/87+1+LP*2);
 const RIVER_Y=x=>880+18*Math.sin(x/40+LP);
 const PRICES={helmet:20,stone:25,fire:30};
 let SAVE={b:0,lvl:1,up:{helmet:0,stone:0,fire:0}}; try{ const v=JSON.parse(localStorage.getItem('raid.save')||'null'); if(v&&v.up) SAVE=v; }catch(e){}
+const SB_URL='https://nlvcqphdosjwfamjsaga.supabase.co', SB_KEY='sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1';
+let PID=''; try{ PID=localStorage.getItem('raid.pid')||''; if(!PID){ PID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem('raid.pid',PID); } }catch(e){}
+function track(event,level){ if(/[?&]test\b/.test(location.search)) return; try{ fetch(SB_URL+'/rest/v1/raid_events',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pid:PID,event,level:level||null})}).catch(()=>{}); }catch(e){} }
 const persist=()=>{ try{ localStorage.setItem('raid.save',JSON.stringify(SAVE)); }catch(e){} };
 const LEVELS={
  1:[{y:1150,r:46,huts:2,carts:0,guards:4,giants:0,title:'Scare off the guards',type:'scare'},{y:650,r:52,huts:3,carts:2,guards:7,giants:0,title:'Steal the bananas',type:'steal'},{y:240,r:64,huts:4,carts:3,guards:11,giants:0,title:'Raid the big village',type:'steal'}],
@@ -313,7 +325,7 @@ function update(dt){
     let tgt=null, td=1e9; for(const m of M){ if(!m.alive) continue; const d=Math.hypot(m.x-v.x,m.y-v.y); if(d<td){ td=d; tgt=m; } }
     if(tgt&&(td<85||(v.alert&&td<160))){ v.alert=true; v.dir=Math.atan2(tgt.y-v.y,tgt.x-v.x);
       const reach=v.giant?13:8; if(td>reach){ const sp=v.giant?28:40; moveCircle(v,Math.cos(v.dir)*sp*dt,Math.sin(v.dir)*sp*dt,v.giant?5:3); v.mv=1; }
-      else if(v.cd<=0){ v.cd=v.giant?1.2:.85; v.swing=.25; tgt.hp-=v.giant?2:1; tgt.hp=Math.max(0,tgt.hp); tgt.hurt=.5; fx.push({k:'hit',x:tgt.x,y:tgt.y,t:0}); sfx(120,.15,'sawtooth',.06,-40); const kb=Math.atan2(tgt.y-v.y,tgt.x-v.x); moveCircle(tgt,Math.cos(kb)*6,Math.sin(kb)*6,3);
+      else if(v.cd<=0){ v.cd=v.giant?1.2:.85; v.swing=.25; tgt.hp-=v.boss?3:v.giant?2:1; tgt.hp=Math.max(0,tgt.hp); tgt.hurt=.5; fx.push({k:'hit',x:tgt.x,y:tgt.y,t:0}); sfx(120,.15,'sawtooth',.06,-40); const kb=Math.atan2(tgt.y-v.y,tgt.x-v.x); moveCircle(tgt,Math.cos(kb)*6,Math.sin(kb)*6,3);
         if(tgt.hp<=0){ tgt.alive=false; fx.push({k:'poof',x:tgt.x,y:tgt.y,t:0}); toast(tgt.name+' is down','bad'); sfx(200,.4,'sine',.06,-150); if(M[lead]===tgt){ const n=M.findIndex(m=>m.alive); if(n>=0) lead=n; } if(!M.some(m=>m.alive)) return lose(); }
         drawSquad(); } }
     else { v.tt-=dt; if(v.tt<=0){ const a=Math.random()*6.28, r=Math.random()*v.hr; v.tx=v.hx+Math.cos(a)*r; v.ty=v.hy+Math.sin(a)*r; v.tt=2+Math.random()*2; }
@@ -384,17 +396,18 @@ function drawMini(){ const m=$('mini').getContext('2d'); const L=M[lead]||{x:180
 // ---------- flow ----------
 let built=false;
 function ensure(){ if(!built){ buildSprites(); built=true; } try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} }
-function startLevel(l){ ensure(); setLevel(l); reset(); st='play'; paused=false; ['start','over','lvdone'].forEach(id=>$(id).classList.remove('on')); $('shop').classList.remove('on'); $('bc').style.display='flex';
+function startLevel(l){ ensure(); track('level_start',l); setLevel(l); reset(); st='play'; paused=false; ['start','over','lvdone'].forEach(id=>$(id).classList.remove('on')); $('shop').classList.remove('on'); $('bc').style.display='flex';
   toast('Level '+l+' · Mission 1: '+VIL[0].title,'big'); }
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function survivors(){ return M.filter(m=>m.alive).length; }
-function win(){ if(st!=='play') return; st='over';
+function win(){ if(st!=='play') return; st='over'; track('level_complete',LEVEL);
   const bonus=survivors()*2; earned+=bonus;
   $('ldTag').textContent='LEVEL '+LEVEL+' COMPLETE'; $('ldTitle').textContent=LEVEL===3?'You beat the boss! 👑':'Mission complete!';
   const rows=[['Banana carts stolen',stolen+' × 5'],['Giants chased away',giantsOut?String(giantsOut):'0'],['Gang survived',survivors()+' × 2']];
   $('ldRows').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+`<div class="tot"><span>Bananas earned</span><b>🍌 ${earned}</b></div>`;
+  if(LEVEL===3) $('ldRows').innerHTML+=`<div style="display:block;background:#1F3A1E;color:#fff;text-align:center;line-height:1.4;padding:12px"><b style="color:#F5C04A;font-size:15px">Want more levels? 🐒</b><br>Reply <b style="color:#F5C04A">“more”</b> on my X post and I'll add new levels, monkeys and powers<br><a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;background:#F5C04A;color:#1F2A14;font-weight:900;border-radius:10px;padding:7px 12px;text-decoration:none">Reply on X</a></div>`;
   $('ldBtn').textContent='COLLECT 🍌'; $('ldBtn').onclick=()=>collect(true); $('lvdone').classList.add('on'); }
-function lose(){ if(st!=='play') return; st='over';
+function lose(){ if(st!=='play') return; st='over'; track('level_fail',LEVEL);
   $('ldTag').textContent='LEVEL '+LEVEL+' FAILED'; $('ldTitle').textContent='The village won 😭';
   $('ldRows').innerHTML=`<div><span>Banana carts stolen</span><b>${stolen} × 5</b></div><div class="tot"><span>You keep</span><b>🍌 ${earned}</b></div>`;
   $('ldBtn').textContent=earned?'COLLECT 🍌':'GO TO HQ'; $('ldBtn').onclick=()=>collect(false); setTimeout(()=>$('lvdone').classList.add('on'),800); }
@@ -418,12 +431,13 @@ function openShop(won){ ensure(); st='shop'; $('bc').style.display='flex'; setBC
   $('shop').classList.add('on'); }
 function drawUps(){ $('ups').innerHTML=UPS.map(u=>{ const own=SAVE.up[u.k], pr=PRICES[u.k]; return `<div class="up"><div class="ic">${u.ic}</div><div class="tx"><b>${u.name}</b><span>${u.desc}</span></div><button data-k="${u.k}" class="${own?'own':''}" ${own||SAVE.b<pr?'disabled':''}>${own?'Owned ✓':'🍌 '+pr}</button></div>`; }).join('');
   [...$('ups').querySelectorAll('button')].forEach(b=>b.onclick=()=>buy(b.dataset.k)); }
-function buy(k){ const pr=PRICES[k]; if(SAVE.up[k]||SAVE.b<pr) return; const from=SAVE.b; SAVE.b-=pr; SAVE.up[k]=1; persist(); sfx(660,.08,'triangle',.06); sfx(990,.12,'triangle',.05);
+function buy(k){ const pr=PRICES[k]; if(SAVE.up[k]||SAVE.b<pr) return; const from=SAVE.b; SAVE.b-=pr; SAVE.up[k]=1; persist(); track('buy_'+k,LEVEL); sfx(660,.08,'triangle',.06); sfx(990,.12,'triangle',.05);
   const t0=performance.now(); (function tick(now){ const u=Math.min(1,(now-t0)/400); setBC(Math.round(from-pr*u)); if(u<1) requestAnimationFrame(tick); })(t0); drawUps(); gangPreview(); }
 $('goBtn').onclick=()=>{ if(SAVE.lvl>1||SAVE.b>0) openShop(); else startLevel(1); };
 $('againBtn').onclick=()=>openShop();
 if(SAVE.lvl>1||SAVE.b>0){ $('goBtn').textContent='CONTINUE ▶'; }
 $('bc').style.display='none';
+track('open',SAVE.lvl);
 let last=performance.now(); window.__manual=false;
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!window.__manual){ update(dt); if(built) render(now/1000); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
