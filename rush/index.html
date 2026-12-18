@@ -430,6 +430,13 @@ function update(dt){
   if(soundOn && !aEng.paused) aEng.playbackRate=Math.min(1.6, .9 + (speed-BASE)/(MAXV-BASE)*.55);
 }
 
+// ---- curving road: purely visual bend, game logic stays in straight lanes ----
+function bendU(u){ const A=Math.max(0,Math.min(1,(u/10-120)/260)); return A*(20*Math.sin(u/260)+6*Math.sin(u/150+1.3)); }
+const offU=u=>S*(bendU(u)-bendU(P));                 // horizontal shift (px) of the road at world distance u
+const uAtY=y=>P+(PY-y)/(S*Q);
+const offY=y=>offU(uAtY(y));
+function slopeY(y){ const u=uAtY(y), d=4; return (bendU(u+d)-bendU(u-d))/(2*d)/Q; }   // screen dx per screen dy (going up)
+const tiltFor=(y,extra=0)=>{ const t=Math.max(-14,Math.min(14,-Math.atan(slopeY(y))*180/Math.PI+extra)); return TILTS.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a); };
 const nightAmt=()=>Math.max(0,Math.min(1,(P/10-2000)/220));
 function draw(t){
   const sx = shake>0 ? (Math.random()-.5)*shake*40*DPR : 0, sy = shake>0 ? (Math.random()-.5)*shake*40*DPR : 0;
@@ -446,10 +453,10 @@ function draw(t){
 function drawLights(t, n){
   g.globalCompositeOperation='lighter';
   const scroll=P*S*Q, gap=70*S*Q;
-  for(let y=(scroll%gap)-gap; y<H+gap; y+=gap) for(const lx of [RX0-S*5, RX0+ROADW+S*5]){       // street lamps
+  for(let y=(scroll%gap)-gap; y<H+gap; y+=gap) for(const lx0 of [RX0-S*5, RX0+ROADW+S*5]){ const lx=lx0+offY(y);       // street lamps
     const r=S*20, gr=g.createRadialGradient(lx,y,0,lx,y,r); gr.addColorStop(0,'rgba(255,190,90,.45)'); gr.addColorStop(1,'rgba(255,190,90,0)');
     g.fillStyle=gr; g.fillRect(lx-r,y-r,r*2,r*2); g.fillStyle='rgba(255,230,170,.9)'; g.fillRect(lx-S,y-S,S*2,S*2); }
-  const veh=cars.map(c=>({x:RX0+S*4+LANE*(c.lx+.5), y:PY-(c.y-P)*S*Q, len:c.len}));
+  const veh=cars.map(c=>{ const y=PY-(c.y-P)*S*Q; return {x:RX0+S*4+LANE*(c.lx+.5)+offY(y), y, len:c.len}; });
   if(st==='play'||st==='attract') veh.push({x:laneX(xLane), y:PY, len:30, me:true});
   for(const v of veh){ const half=v.len*S*Q*.5, fy=v.y-half-S*8, L=(v.me?170:110)*S*Q*.9, w0=LANE*.22, w1=LANE*.55;   // headlights point up the road
     const gr=g.createLinearGradient(0,fy,0,fy-L); gr.addColorStop(0,`rgba(255,240,190,${v.me?.4:.18})`); gr.addColorStop(1,'rgba(255,240,190,0)');
@@ -462,25 +469,28 @@ function drawScene(t, N){
   g.fillStyle=N?'#1A2240':'#62AE5C'; g.fillRect(-50,-50,W+100,H+100);
   const scroll=P*S*Q;
   const so = scroll % TILEH;
-  for(let y=-TILEH+so; y<H; y+=TILEH){ g.drawImage(SIDEx, 0, Math.round(y)); g.save(); g.translate(W,0); g.scale(-1,1); g.drawImage(SIDEx, 0, Math.round(y)); g.restore(); }
-  // foam + side wall + road
-  g.fillStyle=N?'#2E3048':'#8A8578'; g.fillRect(RX0-S*2, -10, ROADW+S*4, H+20);
-  g.fillStyle=N?'#15142A':'#36304A'; g.fillRect(RX0-S, -10, ROADW+S*2, H+20);
-  const off = scroll % TILEH;
-  for(let y=-TILEH+off; y<H; y+=TILEH) g.drawImage(TILEx, RX0, Math.round(y));
+  // road + verges drawn in thin strips, each shifted by the bend at that distance
+  const hs=S*2, SW=SIDEx.width;
+  for(let y=-hs; y<H+hs; y+=hs){ const ox=Math.round(offY(y+hs/2)), ty=(((y-so)%TILEH)+TILEH)%TILEH, h=Math.min(hs,TILEH-ty);
+    for(const [dx,flip] of [[RX0-SW-S*2+ox,0],[RX0+ROADW+S*2+ox,1]]){ for(let k=-1;k<=1;k++){ const x0=flip?dx+k*SW:dx-k*SW;
+        if(flip){ g.save(); g.translate(x0+SW,0); g.scale(-1,1); g.drawImage(SIDEx,0,ty,SW,h,0,y,SW,h); if(h<hs) g.drawImage(SIDEx,0,0,SW,hs-h,0,y+h,SW,hs-h); g.restore(); }
+        else { g.drawImage(SIDEx,0,ty,SW,h,x0,y,SW,h); if(h<hs) g.drawImage(SIDEx,0,0,SW,hs-h,x0,y+h,SW,hs-h); } } }
+    g.fillStyle=N?'#2E3048':'#8A8578'; g.fillRect(RX0-S*2+ox, y, ROADW+S*4, hs);
+    g.fillStyle=N?'#15142A':'#36304A'; g.fillRect(RX0-S+ox, y, ROADW+S*2, hs);
+    g.drawImage(TILEx,0,ty,ROADW,h,RX0+ox,y,ROADW,h); if(h<hs) g.drawImage(TILEx,0,0,ROADW,hs-h,RX0+ox,y+h,ROADW,hs-h); }
   // shadows + cars sorted by screen y (far first)
-  const items = cars.map(c=>{ const ch=c.chg; let t=0; if(ch&&ch.ph===2){ t=Math.sign(ch.to-c.lx)*6; } return {k:c.type, x:RX0 + S*4 + LANE*(c.lx+.5), y:PY-(c.y-P)*S*Q, t, c}; });
+  const items = cars.map(c=>{ const ch=c.chg; let tl=0; if(ch&&ch.ph===2){ tl=Math.sign(ch.to-c.lx)*6; } const y=PY-(c.y-P)*S*Q; return {k:c.type, x:RX0 + S*4 + LANE*(c.lx+.5)+offY(y), y, t:tiltFor(y,tl), c}; });
   const tilt = Math.max(-14, Math.min(14, -xVel*7));
-  const tk = TILTS.reduce((a,b)=>Math.abs(b-tilt)<Math.abs(a-tilt)?b:a);
+  const tk = tiltFor(PY,tilt);
   const showMe = !(st==='over') && !(inv>0 && st==='play' && Math.floor(t*12)%2===0) && st!=='dying';
-  for(const o of scn) items.push({scn:o, x:scnX(o), y:PY-(o.y-P)*S*Q});
+  for(const o of scn){ const y=PY-(o.y-P)*S*Q; items.push({scn:o, x:scnX(o)+offY(y), y}); }
   if(showMe || st==='dying') items.push({k:'auto', x:laneX(xLane), y:PY - Math.sin(t*14)*S*.4, t:tk, me:true, hide:!showMe});
   items.sort((a,b)=>a.y-b.y);
   for(const it of items){
     if(it.y<-200*DPR || it.y>H+200*DPR || it.hide) continue;
     if(it.scn){ const sp=SCSx[it.scn.k]; if(it.y-sp.ay > H+10 || it.y + (sp.c.height-sp.ay) < -10) continue; g.drawImage(sp.c, Math.round(it.x-sp.ax), Math.round(it.y-sp.ay));
       if(it.scn.sign){ const fs=Math.max(9*DPR, Math.round(S*2.3)), ty=Math.round(it.y - SIGNZ[it.scn.k]*S*1.35 - fs*1.1);
-        g.font=`700 ${fs}px "Space Mono", monospace`; const tw=g.measureText(it.scn.sign).width, pw=fs*.5, hw=tw/2+pw, lo=it.scn.side<0?hw+4:RX0+ROADW+S*2+hw, hi=it.scn.side<0?RX0-S*2-hw:W-hw-4, cx=Math.round(Math.max(lo,Math.min(hi,it.x))), bx=Math.round(cx-hw), bw=Math.round(tw+pw*2), bh=Math.round(fs*1.5);
+        g.font=`700 ${fs}px "Space Mono", monospace`; const tw=g.measureText(it.scn.sign).width, pw=fs*.5, hw=tw/2+pw, lo=it.scn.side<0?hw+4:RX0+ROADW+S*2+hw+offY(it.y), hi=it.scn.side<0?RX0-S*2-hw+offY(it.y):W-hw-4, cx=Math.round(Math.max(lo,Math.min(hi,it.x))), bx=Math.round(cx-hw), bw=Math.round(tw+pw*2), bh=Math.round(fs*1.5);
         g.fillStyle='#13233A'; g.fillRect(bx+S/2, ty+S/2, bw, bh); g.fillStyle='#FFD40A'; g.fillRect(bx, ty, bw, bh);
         g.fillStyle='#13233A'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(it.scn.sign, cx, ty+bh/2+1); g.textAlign='left'; g.textBaseline='alphabetic'; }
       continue; }
