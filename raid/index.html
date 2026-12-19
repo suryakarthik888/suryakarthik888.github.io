@@ -451,7 +451,7 @@ if(SAVE.lvl>1||SAVE.b>0){ $('goBtn').textContent='CONTINUE ▶'; }
 $('bc').style.display='none';
 track('open',SAVE.lvl);
 let last=performance.now(); window.__manual=false;
-function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!window.__manual){ update(dt); if(built) render(now/1000); } requestAnimationFrame(frame); }
+function frame(now){ requestAnimationFrame(frame); const dt=Math.min(.05,(now-last)/1000); last=now; if(!window.__manual){ try{ update(dt); if(built&&ground) render(now/1000); }catch(e){ console.error(e); } } }
 requestAnimationFrame(frame);
 window.__step=(dt,t)=>{ update(dt); render(t); };
 </script></body></html>
