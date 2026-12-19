@@ -415,7 +415,7 @@ function win(){ if(st!=='play') return; st='over'; track('level_complete',LEVEL)
   $('ldRows').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+`<div class="tot"><span>Bananas earned</span><b>🍌 ${earned}</b></div>`;
   if(LEVEL===3) $('ldRows').innerHTML+=moreCard("Want more levels? 🐒","and I'll add new levels, monkeys and powers");
   $('ldBtn').textContent='COLLECT 🍌'; $('ldBtn').onclick=()=>collect(true); $('lvdone').classList.add('on'); }
-const X_LINK='https://x.com/Surya__Karthik_';
+const X_LINK='https://x.com/Surya__Karthik_/status/2134091846242418833';
 function moreCard(h,sub){ return `<div style="display:block;background:#1F3A1E;color:#fff;text-align:center;line-height:1.4;padding:12px"><b style="color:#F5C04A;font-size:15px">${h}</b><br>Reply <b style="color:#F5C04A">“more”</b> on my X post ${sub}<br><a href="${X_LINK}" target="_blank" rel="noopener" onclick="track('x_click',LEVEL)" style="display:inline-block;margin-top:8px;background:#F5C04A;color:#1F2A14;font-weight:900;border-radius:10px;padding:7px 12px;text-decoration:none">Reply on X</a></div>`; }
 function lose(){ if(st!=='play') return; st='over'; track('level_fail',LEVEL);
   $('ldTag').textContent='LEVEL '+LEVEL+' FAILED'; $('ldTitle').textContent='The village won 😭';
