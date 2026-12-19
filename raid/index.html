@@ -121,6 +121,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   <div class="lvls" id="shLv"></div>
   <div class="gang" id="gang"></div>
   <div class="ups" id="ups"></div>
+  <div id="shMore" style="width:100%;max-width:420px;margin-top:12px;border-radius:16px;overflow:hidden"></div>
   <div class="grow"></div>
   <button class="go" id="playBtn">PLAY LEVEL 2</button>
 </div>
@@ -437,6 +438,7 @@ function openShop(won){ ensure(); st='shop'; $('bc').style.display='flex'; setBC
   $('shSub').textContent='MONKEY HQ'; $('shTitle').textContent=SAVE.done?'All villages raided 👑':won===false?'Try again?':'Upgrade the gang';
   $('shLv').innerHTML=[1,2,3].map(l=>`<i class="${l<=SAVE.lvl?'on':''}"></i>`).join('');
   gangPreview(); drawUps();
+  $('shMore').innerHTML=SAVE.done?moreCard("Want more levels? 🐒","and I'll add new levels, monkeys and powers"):'';
   $('playBtn').textContent=(SAVE.done?'REPLAY LEVEL ':'PLAY LEVEL ')+next+(next>=2?' 🦍':' ▶'); $('playBtn').onclick=()=>startLevel(next);
   $('shop').classList.add('on'); }
 function drawUps(){ $('ups').innerHTML=UPS.map(u=>{ const own=SAVE.up[u.k], pr=PRICES[u.k]; return `<div class="up"><div class="ic">${u.ic}</div><div class="tx"><b>${u.name}</b><span>${u.desc}</span></div><button data-k="${u.k}" class="${own?'own':''}" ${own||SAVE.b<pr?'disabled':''}>${own?'Owned ✓':'🍌 '+pr}</button></div>`; }).join('');
