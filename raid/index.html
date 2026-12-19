@@ -65,6 +65,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .rows .tot{background:#1F3A1E;color:#F5C04A}
 .shop{position:absolute;inset:0;display:none;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#2F5A2A,#13240F 70%);padding:calc(env(safe-area-inset-top) + 50px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 .shop.on{display:flex}
+.shop{overflow-y:auto}.shop>*{flex-shrink:0}.shop .go{position:sticky;bottom:0}
 .shop h2{text-align:center;font-size:13px;letter-spacing:2px;color:#9CC98A;font-weight:900}
 .shop h1{text-align:center;font-size:30px;font-weight:900;margin:2px 0 6px}
 .gang{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}
@@ -438,7 +439,7 @@ function openShop(won){ ensure(); st='shop'; $('bc').style.display='flex'; setBC
   $('shSub').textContent='MONKEY HQ'; $('shTitle').textContent=SAVE.done?'All villages raided 👑':won===false?'Try again?':'Upgrade the gang';
   $('shLv').innerHTML=[1,2,3].map(l=>`<i class="${l<=SAVE.lvl?'on':''}"></i>`).join('');
   gangPreview(); drawUps();
-  $('shMore').innerHTML=SAVE.done?moreCard("Want more levels? 🐒","and I'll add new levels, monkeys and powers"):'';
+  $('shMore').innerHTML=SAVE.done?`<div style="display:flex;align-items:center;gap:10px;background:#1F3A1E;border:1.5px solid #F5C04A55;border-radius:16px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.3"><div style="flex:1"><b style="color:#F5C04A">Want more levels? 🐒</b><br>Reply “more” on my X post</div><a href="${X_LINK}" target="_blank" rel="noopener" onclick="track('x_click',LEVEL)" style="background:#F5C04A;color:#1F2A14;font-weight:900;border-radius:10px;padding:9px 12px;text-decoration:none;white-space:nowrap">Reply on X</a></div>`:'';
   $('playBtn').textContent=(SAVE.done?'REPLAY LEVEL ':'PLAY LEVEL ')+next+(next>=2?' 🦍':' ▶'); $('playBtn').onclick=()=>startLevel(next);
   $('shop').classList.add('on'); }
 function drawUps(){ $('ups').innerHTML=UPS.map(u=>{ const own=SAVE.up[u.k], pr=PRICES[u.k]; return `<div class="up"><div class="ic">${u.ic}</div><div class="tx"><b>${u.name}</b><span>${u.desc}</span></div><button data-k="${u.k}" class="${own?'own':''}" ${own||SAVE.b<pr?'disabled':''}>${own?'Owned ✓':'🍌 '+pr}</button></div>`; }).join('');
