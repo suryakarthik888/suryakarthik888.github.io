@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- Password lock micro-interaction © 2026 Surya Karthik (@Surya__Karthik_). All rights reserved. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Lock it in · micro-interaction</title>
+<meta name="description" content="A password field where the lock closes as your password gets stronger.">
+<style>
+@font-face{font-family:SG;src:url(fonts/space-grotesk-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:SG;src:url(fonts/space-grotesk-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:JB;src:url(fonts/jetbrains-mono-latin-700-normal.woff2);font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#F5F1EA;font-family:SG,system-ui,sans-serif;color:#22201C}
+body{display:flex;align-items:center;justify-content:center;background-image:radial-gradient(rgba(34,32,28,.06) 2px,transparent 2.4px);background-size:44px 44px}
+.stage{width:min(92vw,520px);display:flex;flex-direction:column;align-items:center;gap:28px}
+#lock{width:min(46vw,230px);height:auto;overflow:visible}
+.field{position:relative;width:100%}
+.field input{width:100%;font:700 clamp(20px,5.4vw,30px) JB,monospace;letter-spacing:.06em;padding:22px 64px 22px 26px;border-radius:22px;border:4px solid #E2DACB;background:#fff;color:#22201C;outline:none;transition:border-color .25s,box-shadow .25s;box-shadow:0 8px 0 rgba(40,30,20,.07)}
+.field input::placeholder{color:#B8AE9E;letter-spacing:0;font-family:SG;font-weight:500}
+.field input:focus{box-shadow:0 8px 0 rgba(40,30,20,.07),0 0 0 8px var(--glow,rgba(34,32,28,.06))}
+.eye{position:absolute;right:16px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:8px;color:#8A8172}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.bars i{height:10px;border-radius:6px;background:#E2DACB;transition:background .3s,transform .3s;transform-origin:left}
+.label{font-weight:700;font-size:clamp(18px,4.4vw,24px);height:1.3em;transition:color .3s}
+.rules{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:clamp(13px,3.4vw,16px);color:#8A8172;font-weight:500}
+.rules span{transition:color .25s}
+.rules span.ok{color:#22201C}
+.rules span::before{content:'○ ';}
+.rules span.ok::before{content:'● ';color:var(--c,#22C55E)}
+.credit{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:#8A8172}
+.credit a{color:inherit}
+body.film .credit,body.film .eye{display:none}
+body.film #lock{width:190px}body.film .stage{gap:22px}
+</style></head><body>
+<div class="stage">
+  <svg id="lock" viewBox="-130 -230 260 400">
+    <g id="shackleG"><path id="shackle" d="M -62 10 L -62 -70 A 62 62 0 0 1 62 -70 L 62 10" fill="none" stroke="#22201C" stroke-width="30" stroke-linecap="round"/><path d="M -62 10 L -62 -70 A 62 62 0 0 1 62 -70 L 62 10" fill="none" stroke="#5C564C" stroke-width="12" stroke-linecap="round" opacity=".35"/></g>
+    <g id="bodyG">
+      <rect x="-104" y="-14" width="208" height="170" rx="40" fill="#22201C"/>
+      <rect id="body" x="-96" y="-22" width="192" height="162" rx="34" fill="#CFC6B8"/>
+      <rect x="-80" y="-12" width="160" height="22" rx="11" fill="#fff" opacity=".35"/>
+      <g id="hole"><circle cx="0" cy="48" r="17" fill="#22201C"/><rect x="-7" y="52" width="14" height="38" rx="7" fill="#22201C"/></g>
+      <path id="tick" d="M -34 58 L -8 82 L 40 30" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    </g>
+    <g id="sparks" stroke="#22C55E" stroke-width="8" stroke-linecap="round" opacity="0"></g>
+  </svg>
+  <div class="field"><input id="pw" type="password" placeholder="Create a password" autocomplete="new-password" spellcheck="false">
+    <button class="eye" id="eye" aria-label="Show password"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <div class="bars"><i></i><i></i><i></i><i></i></div>
+  <div class="label" id="label">&nbsp;</div>
+  <div class="rules"><span id="r0">8+ characters</span><span id="r1">A capital</span><span id="r2">A number</span><span id="r3">A symbol</span></div>
+</div>
+<div class="credit">made by <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a></div>
+<script>
+const $=id=>document.getElementById(id);
+const pw=$('pw'), shG=$('shackleG'), bodyG=$('bodyG'), body=$('body'), tick=$('tick'), hole=$('hole'), sparks=$('sparks'), label=$('label'), bars=[...document.querySelectorAll('.bars i')];
+const COL=['#CFC6B8','#EF5A4C','#F59E0B','#E8B90C','#22C55E'], LBL=['Too weak','Weak','Okay','Almost','Locked in 🔒'];
+const LIFT=[112,96,78,58,0], TILT=[-.36,-.28,-.2,-.11,0];
+for(let k=0;k<8;k++){ const a=k/8*Math.PI*2, l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',Math.cos(a)*150); l.setAttribute('y1',-20+Math.sin(a)*150); l.setAttribute('x2',Math.cos(a)*180); l.setAttribute('y2',-20+Math.sin(a)*180); l.dataset.a=a; sparks.appendChild(l); }
+function score(s){ const r=[s.length>=8,/[A-Z]/.test(s),/[0-9]/.test(s),/[^A-Za-z0-9]/.test(s)]; return {r,n:s?r.filter(Boolean).length:-1}; }
+// springs
+const sp={lift:{x:112,v:0},tilt:{x:-.36,v:0},wig:{x:0,v:0},sq:{x:0,v:0}};
+let target=-1, lastN=-1, snapT=-9, clock=0, typedT=-9;
+function kick(){ sp.wig.v+=(Math.random()<.5?-1:1)*2.2; typedT=clock; }
+function update(){ const {r,n}=score(pw.value);
+  r.forEach((ok,i)=>{ $('r'+i).classList.toggle('ok',ok); });
+  const lvl=Math.max(0,n); document.body.style.setProperty('--c',COL[Math.max(1,lvl)]);
+  bars.forEach((b,i)=>{ b.style.background=n>i?COL[lvl]:'#E2DACB'; b.style.transform=n>i?'scaleY(1.25)':'scaleY(1)'; });
+  label.textContent=n<0?'\u00a0':LBL[lvl]; label.style.color=n<0?'#22201C':(lvl===0?'#8A8172':COL[lvl]);
+  pw.style.borderColor=n<0?'#E2DACB':COL[lvl]; pw.style.setProperty('--glow',n<0?'rgba(34,32,28,.06)':COL[lvl]+'33');
+  if(n===4&&lastN!==4){ snapT=clock; sp.lift.v=-900; sp.sq.v=6; }
+  if(n<4&&lastN===4){ sp.lift.v=-500; sp.wig.v+=4; }
+  target=Math.max(0,lvl); lastN=n; }
+function step(dt){ clock+=dt;
+  const tl=LIFT[target<0?0:target], tt=TILT[target<0?0:target];
+  const S=(s,goal,k,d)=>{ s.v+=(k*(goal-s.x)-d*s.v)*dt; s.x+=s.v*dt; };
+  S(sp.lift,tl,320,18); S(sp.tilt,tt,260,20); S(sp.wig,0,500,14); S(sp.sq,0,420,16);
+  const lift=Math.max(-6,sp.lift.x);
+  shG.setAttribute('transform',`translate(0 ${-lift}) rotate(${(sp.tilt.x+sp.wig.x*.04)*57.3} 62 10)`);
+  const sq=sp.sq.x; bodyG.setAttribute('transform',`translate(0 ${sq*6}) scale(${1+sq*.04} ${1-sq*.05})`);
+  const c=COL[target<0?0:target]; body.setAttribute('fill',c);
+  const done=target===4, u=Math.min(1,(clock-snapT)/.35);
+  tick.setAttribute('opacity',done?Math.min(1,u*2):0); hole.setAttribute('opacity',done?Math.max(0,1-u*3):1);
+  tick.style.strokeDasharray=120; tick.style.strokeDashoffset=done?120*(1-u):120;
+  const su=(clock-snapT)/.45; if(su>=0&&su<1){ sparks.setAttribute('opacity',1-su); [...sparks.children].forEach(l=>{ const a=+l.dataset.a, r1=140+50*su; l.setAttribute('x1',Math.cos(a)*r1); l.setAttribute('y1',-20+Math.sin(a)*r1); l.setAttribute('x2',Math.cos(a)*(r1+26*(1-su))); l.setAttribute('y2',-20+Math.sin(a)*(r1+26*(1-su))); }); } else sparks.setAttribute('opacity',0);
+}
+pw.addEventListener('input',()=>{ kick(); update(); });
+$('eye').onclick=()=>{ pw.type=pw.type==='password'?'text':'password'; pw.focus(); };
+update();
+// demo timeline for filming
+const SEQ=['s','su','sun','sunn','sunny','Sunny','Sunny2','Sunny20','Sunny202','Sunny2027','Sunny2027!'];
+function demoAt(t){ // 8s loop
+  let v=''; if(t>=.5&&t<6.4){ const i=Math.min(SEQ.length-1,Math.floor((t-.5)/.32)); v=SEQ[i]; } else if(t>=6.4&&t<7.4){ const k=Math.floor((t-6.4)/.08); v=SEQ[SEQ.length-1].slice(0,Math.max(0,10-k)); }
+  if(pw.value!==v){ const grew=v.length!==pw.value.length; pw.value=v; if(grew) kick(); update(); } }
+const film=new URLSearchParams(location.search).has('film');
+if(film){ document.body.classList.add('film'); pw.type='text'; pw.focus(); window.__frame=(t,dt)=>{ demoAt(t%8); step(dt); }; window.__ready=true; }
+else { let last=0; const loop=now=>{ requestAnimationFrame(loop); const dt=Math.min(.033,(now-(last||now))/1000); last=now; step(dt); }; requestAnimationFrame(loop); }
+</script></body></html>
