@@ -136,29 +136,12 @@ const SFX={ gift(){ tone(1318,.12,'triangle',.12); tone(1760,.18,'triangle',.12,
   jump(){ tone(300,.3,'triangle',.1,500); }, land(){ noise(.2,.35,700); },
   alarm(){ for(let i=0;i<3;i++){ tone(880,.14,'square',.06,0,i*.22); tone(660,.14,'square',.06,0,i*.22+.11); } },
   over(){ tone(400,.5,'triangle',.12,-250); tone(300,.7,'triangle',.1,-200,.25); } };
-/* ---------------- music: Jingle Bells (public domain) on bells + sleigh bells ---------------- */
-let musicG=null, sfxG=null, hohoBuf=null, mNext=0, mIdx=0, mTimer=null, tempo=1;
-const NF=n=>440*Math.pow(2,(n-69)/12);
-const C4=60,D4=62,E4=64,F4=65,G4=67,A4=69,C5=72;
-const MEL=[[E4,1],[E4,1],[E4,2],[E4,1],[E4,1],[E4,2],[E4,1],[G4,1],[C4,1.5],[D4,.5],[E4,4],[F4,1],[F4,1],[F4,1.5],[F4,.5],[F4,1],[E4,1],[E4,1],[E4,.5],[E4,.5],[E4,1],[D4,1],[D4,1],[E4,1],[D4,2],[G4,2],
-  [E4,1],[E4,1],[E4,2],[E4,1],[E4,1],[E4,2],[E4,1],[G4,1],[C4,1.5],[D4,.5],[E4,4],[F4,1],[F4,1],[F4,1.5],[F4,.5],[F4,1],[E4,1],[E4,1],[E4,.5],[E4,.5],[G4,1],[G4,1],[F4,1],[D4,1],[C4,4]];
-const BASS=[C4-24,C4-24,C4-24,C4-24, C4-24,C4-24,G4-36,C4-24, C4-24,C4-24,C4-24,C4-24, C4-24,C4-24,G4-36,C4-24]; // one note per bar
-let melT=[]; { let t=0; for(const [n,d] of MEL){ melT.push([t,n,d]); t+=d; } }
-const LOOPB=64;
-function bell(n,t,d,vol){ const f=NF(n+12); for(const [mul,v,dec] of [[1,1,1.2],[2.76,.35,.35],[5.4,.12,.15]]){ const o=AC.createOscillator(), gn=AC.createGain(); o.type='sine'; o.frequency.value=f*mul; gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(vol*v,t+.005); gn.gain.exponentialRampToValueAtTime(.0008,t+Math.min(1.6,d*.9+.2)*dec+.05); o.connect(gn).connect(musicG); o.start(t); o.stop(t+2); } }
-let shakerBuf=null;
-function shaker(t,vol){ if(!shakerBuf){ const n=AC.sampleRate*.12|0; shakerBuf=AC.createBuffer(1,n,AC.sampleRate); const d=shakerBuf.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5); }
-  const s=AC.createBufferSource(); s.buffer=shakerBuf; s.playbackRate.value=.9+Math.random()*.2; const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=6500; const gn=AC.createGain(); gn.gain.value=vol; s.connect(f).connect(gn).connect(musicG); s.start(t); }
-function bass(n,t,d){ const o=AC.createOscillator(), gn=AC.createGain(); o.type='triangle'; o.frequency.value=NF(n); gn.gain.setValueAtTime(.0001,t); gn.gain.linearRampToValueAtTime(.18,t+.01); gn.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(gn).connect(musicG); o.start(t); o.stop(t+d+.05); }
-let beatPos=0;
-function schedMusic(){ if(!AC) return; const spb=60/(152*tempo)/1; // seconds per beat
-  while(mNext<AC.currentTime+.25){ const b=beatPos%LOOPB;
-    for(const [t,n,d] of melT) if(t>=b&&t<b+.5) bell(n,mNext+(t-b)*spb,d*spb,.22);
-    // sleigh bells: every 8th, accents on beats
-    shaker(mNext,(b%1===0)?.5:.28);
-    if(b%4===0) bass(BASS[(b/4)%16],mNext,spb*1.6); if(b%4===2) bass(BASS[(b/4|0)%16]+7,mNext,spb*1.2);
-    mNext+=spb*.5; beatPos+=.5; } }
-function startMusic(){ if(!AC||mTimer) return; mNext=AC.currentTime+.08; mTimer=setInterval(schedMusic,40); }
+/* ---------------- music: trailer track (Jingle Bells by The_Mountain, Pixabay licence) ---------------- */
+let musicG=null, hohoBuf=null, musicBuf=null, musicSrc=null, mTimer=1, tempo=1;
+async function loadMusic(){ try{ const r=await fetch('music.mp3'); musicBuf=await AC.decodeAudioData(await r.arrayBuffer()); playMusic(); }catch(e){} }
+function playMusic(){ if(!AC||!musicBuf||musicSrc) return; musicSrc=AC.createBufferSource(); musicSrc.buffer=musicBuf; musicSrc.loop=true; musicSrc.loopStart=.02; musicSrc.loopEnd=musicBuf.duration-.05; musicSrc.connect(musicG); musicSrc.start(); }
+function startMusic(){ loadMusic(); }
+setInterval(()=>{ if(musicSrc&&AC) musicSrc.playbackRate.setTargetAtTime(tempo,AC.currentTime,.4); },200);
 async function loadHoho(){ try{ const r=await fetch('hoho.mp3'); hohoBuf=await AC.decodeAudioData(await r.arrayBuffer()); }catch(e){} }
 function sayHoho(){ if(!AC||muted||!hohoBuf) return; const s=AC.createBufferSource(); s.buffer=hohoBuf; const gn=AC.createGain(); gn.gain.value=.9; s.connect(gn).connect(AC.destination); s.start(); }
 
@@ -222,7 +205,7 @@ function step(dt){ T+=dt;
       if(S.s>=w.end&&w.gap>430){ S.wave=null; S.waveN++; S.nextWave=w.st+WAVE_EVERY; }
       S.shake=Math.max(S.shake,Math.max(0,1-w.gap/170)*.9);
       for(let i=0;i<6;i++) parts.push({x:S.camX+(Math.random()*2-1)*120,s:S.s-w.gap+Math.random()*12,z:8+Math.random()*20,vx:(Math.random()-.5)*40,vs:40+Math.random()*60,vz:20+Math.random()*60,life:.9+Math.random()*.5,c:Math.random()<.3?'#DCE6F2':'#FFFFFF',sz:3+(Math.random()*4|0)});
-      if(rumbleG&&!muted) rumbleG.gain.value=Math.max(0,Math.min(.9,1.3-w.gap/220)); tempo=1.18; } else { tempo=1; if(rumbleG) rumbleG.gain.value=Math.max(0,rumbleG.gain.value-dt); }
+      if(rumbleG&&!muted) rumbleG.gain.value=Math.max(0,Math.min(.9,1.3-w.gap/220)); tempo=1.07; } else { tempo=1; if(rumbleG) rumbleG.gain.value=Math.max(0,rumbleG.gain.value-dt); }
   }
   if(S.state==='dying'){ if(S.wave){ S.wave.gap-=150*dt; } S.v*=.9; S.s+=S.v*dt; S.shake=1; if(rumbleG) rumbleG.gain.value=Math.max(0,rumbleG.gain.value-dt*.8); if(T-S.deadT>1.1) showOver(); }
   if(S.state==='over'&&rumbleG) rumbleG.gain.value=0;
