@@ -399,7 +399,7 @@ const fmt=t=>`${t/60|0}:${String((t%60|0)).padStart(2,'0')}`;
 const ord=n=>n+(['th','st','nd','rd'][n]||'th');
 function reset(){
   for(const o of obs)sc.remove(o.m);for(const o of items)sc.remove(o.g);for(const p of fx)sc.remove(p.m);for(const f of fishes)sc.remove(f.m);obs=[];items=[];fx=[];fishes=[];bubs.splice(0).forEach(b=>b.el.remove());sirenOff();
-  G={challans:0,copOn:0,t:0,clock:0,count:3.4,shown:4,boost:0,mega:0,cd:0,auto:0,hits:0,falls:0,stop:0,fishT:rr(9,13),q:[],place:6,warned:0,late:0,tired:0,lastHit:null,lastBy:null,finish:0,fish:0,rmz:0,fsp:0};$('fishc').hidden=true;$('fishc').textContent='🐟 0';
+  G={challans:0,copOn:0,t:0,clock:0,count:3.4,shown:4,boost:0,mega:0,cd:0,auto:0,hits:0,falls:0,stop:0,fishT:rr(9,13),q:[],place:6,warned:0,late:0,tired:0,lastHit:null,lastBy:null,finish:0,fish:0,rmz:0,fsp:0};if(typeof viewRules==='function')viewRules(rpref);$('fishc').hidden=true;$('fishc').textContent='🐟 0';
   [me,...riv].forEach((r,i)=>{Object.assign(r,{s:i?10+(i-1)*3.2:6,x:i?[-5,4.5,-1.5,6.8,1.8][i-1]:0,v:0,vx:0,sunk:0,grace:0,spin:0,alt:0,vy:0,slap:0,stroke:0,cool:6+i,wind:0,done:0,talk:2+i*1.6,think:0,energy:1});r.tx=r.x;r.ps=r.s;r.hitO.clear();put(r.g,r.s,r.x)});
   Object.assign(cop,{s:-99,x:0,v:0,vx:0,sunk:0,grace:0,spin:0,alt:0,vy:0,slap:0,stroke:0,pause:0,talk:2,on:0});cop.g.visible=false;bars[6]&&(bars[6].hidden=true);
   for(const t of tractors){t.on=0;t.done=0;t.m.visible=false;t.wk.visible=false;t.told=0;t.surf=new Set}
@@ -449,7 +449,7 @@ function step(dt){
   if(G.stop>0){G.stop-=dt;return}
   G.t+=dt;const t=G.t;
   if(shoutT>0&&(shoutT-=dt)<=0)$('shout').hidden=true;
-  if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.shown&&n<=3){G.shown=n;if(n>0){shout(String(n),['Hold your laptop bag','Camera off. Paddle on.','Standup in 2 minutes'][n-1],1);tone(440,440,.15,.3,'square')}else{shout('PUSH OFF!','Auto paddle on. Tap boost to go faster',1.2);tone(880,880,.4,.3,'square')}}}
+  if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.shown&&n<=3){G.shown=n;if(n>0){shout(String(n),['Hold your laptop bag','Camera off. Paddle on.','Standup in 2 minutes'][n-1],1);tone(440,440,.15,.3,'square')}else{viewRules(true);shout('PUSH OFF!','Auto paddle on. Tap boost to go faster',1.2);tone(880,880,.4,.3,'square')}}}
   if(G.count>0&&G0.uncle){if(!G.u1&&G.count<3.2){G.u1=1;say(G0.uncle,'GOING TO CATCH FISH AT ORR, MAGA!',.2,false,1.6)}else if(!G.u2&&G.count<1.5){G.u2=1;say(G0.uncle,'TODAY FISH CURRY FOR LUNCH!',.2,false,1.5)}}
   const go=G.count<=0;
   if(go&&!me.done){G.clock+=dt;const left=CLOCK-G.clock;
@@ -614,9 +614,10 @@ function mute(){muted=!muted;$('waves').style.opacity=muted?0:1;if(master)master
 $('mute').onclick=e=>{mute();e.currentTarget.blur()};$('pause').onclick=e=>{e.currentTarget.blur();hold(true)};$('resume').onclick=()=>hold(false);$('play').onclick=$('again').onclick=e=>{e.currentTarget.blur();start()};
 const RULES=touch?[['Slide','Steer'],['Boost','You paddle by yourself. Tap to go faster'],['Splash','Knock rivals off when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['RMZ zone','Last 300 m. Catch the jumping fish'],['Goal','Reach office before standup']]:[['Arrows','Steer left and right'],['Up arrow','Auto paddle on. Tap to go faster'],['Space','Splash rivals when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['RMZ zone','Last 300 m. Catch the jumping fish'],['Goal','Reach office before standup']];
 $('rlist').innerHTML=RULES.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-let rshut=innerWidth<700;try{const v=localStorage.getItem('fto-rules');if(v)rshut=v==='shut'}catch{}
-const setRules=v=>{rshut=v;$('rules').classList.toggle('shut',v);$('rbtn').setAttribute('aria-expanded',String(!v));try{localStorage.setItem('fto-rules',v?'shut':'open')}catch{}};setRules(rshut);
+let rshut=innerWidth<700;try{const v=localStorage.getItem('fto-rules');if(v)rshut=v==='shut'}catch{}let rpref=rshut;
+const setRules=v=>{rshut=v;rpref=v;$('rules').classList.toggle('shut',v);$('rbtn').setAttribute('aria-expanded',String(!v));try{localStorage.setItem('fto-rules',v?'shut':'open')}catch{}};setRules(rshut);
 $('rbtn').onclick=e=>{setRules(!rshut);e.currentTarget.blur()};
+const viewRules=v=>{rshut=v;$('rules').classList.toggle('shut',v);$('rbtn').setAttribute('aria-expanded',String(!v))};
 {const[h,m]=istNow(),hh=(h%12)||12;$('when').textContent=`${TH.label} · ${hh}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'} in Bengaluru`}
 $('pkey').textContent=touch?'Tap fast':'Tap ↑';$('skey').textContent=touch?'When close':'Space';
 $('how').innerHTML=touch?'<b>Slide</b> to steer. <b>Auto paddle</b> is on, tap <b>Boost</b> to go faster. <b>Splash</b> rivals when close. <b>Chai</b> = speed. <b>Bucket</b> = big splash.':'<b>← →</b> steer. Auto paddle is on, tap <b>↑</b> to go faster. <b>Space</b> to splash rivals. <b>Chai</b> = speed. <b>Bucket</b> = big splash.';
