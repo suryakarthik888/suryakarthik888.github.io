@@ -474,7 +474,7 @@ function puff(p,v,n){for(let k=0;k<n;k++){const i=spK++%SPN;spP[i*3]=p.x+rr(-.3,
 
 /* rivals */
 const RIV=[['Pinky Didi','#e83e8c','#ff5fb0',1.0,['MAGGI MERI HAI!','HATO, DIDI AA RAHI!','DRIFT SIKH LO PEHLE!']],['Bolero Uncle','#2f6fe0','#4fb4ff',.97,['BETA, HORN TOH MAARO!','YEH MERI SADAK HAI!','PAHAD MERA GHAR HAI!']],['Delhi Bhaiya','#1f9d55','#3ddc84',1.03,['JAANTA HAI MERA BAAP KAUN HAI?','DELHI SE AAYA HU, RAASTA DO!','BHAI, SIDE DE!']]];
-const riv=RIV.map(([name,paint,tc,skill,lines])=>{const c=makeCar(paint,'#f4f4f4');sc.add(c.g);const tag=document.createElement('div');tag.className='tag';tag.textContent=name;tag.style.color=tc;$('labels').append(tag);
+const riv=RIV.map(([name,paint,tc,skill,lines],k)=>{const c=k===1?makeOmni(paint):makeChotu(paint);c.g.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(c.g);const tag=document.createElement('div');tag.className='tag';tag.textContent=name;tag.style.color=tc;$('labels').append(tag);
   return{name,c,tc,skill,lines,tr:[trail(2500,1.3,tc),trail(2500,1.3,tc)],tag}});
 /* biker gang */
 function makeBike(jacket){const g=new THREE.Group();const blk=new THREE.MeshStandardMaterial({color:'#15171a',roughness:.6}),chrome=new THREE.MeshStandardMaterial({color:'#d0d4da',metalness:.9,roughness:.25});
@@ -492,13 +492,18 @@ const BIKE_LINES=['OYE DRIFT KING!','BULLET KI AWAAZ SUNO!','LADAKH JA RAHE HAI 
 const bikes=['#1d1d1d','#5b3a1e','#2b3f5c'].map((j,k)=>{const g=makeBike(j);sc.add(g);return{g,k}});
 
 /* ---------- audio ---------- */
-let AC=null,muted=false,eng,engG,eng2,lp,scrG,musG;
+let AC=null,muted=false,eng,engG,eng2,lp,scrG,musG,sqO,sqO2,sqG;
 function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch{return}
   const master=AC.createGain();master.gain.value=muted?0:.8;master.connect(AC.destination);AC.master=master;
   lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;lp.connect(engG);engG.connect(master);
   eng=AC.createOscillator();eng.type='sawtooth';eng2=AC.createOscillator();eng2.type='square';const g2=AC.createGain();g2.gain.value=.35;eng.connect(lp);eng2.connect(g2);g2.connect(lp);eng.start();eng2.start();
   const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AC.noise=nb;
   const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2300;bp.Q.value=3;scrG=AC.createGain();scrG.gain.value=0;ns.connect(bp);bp.connect(scrG);scrG.connect(master);ns.start();
+  sqO=AC.createOscillator();sqO.type='sawtooth';sqO.frequency.value=850;sqO2=AC.createOscillator();sqO2.type='triangle';sqO2.frequency.value=1700;
+  const sqBP=AC.createBiquadFilter();sqBP.type='bandpass';sqBP.frequency.value=900;sqBP.Q.value=4;AC.sqBP=sqBP;const g2b=AC.createGain();g2b.gain.value=.35;
+  const grain=AC.createGain();grain.gain.value=.75;const lfo=AC.createOscillator();lfo.type='square';lfo.frequency.value=41;const lfoG=AC.createGain();lfoG.gain.value=.25;lfo.connect(lfoG);lfoG.connect(grain.gain);lfo.start();
+  const jit=AC.createOscillator();jit.frequency.value=6.3;const jitG=AC.createGain();jitG.gain.value=22;jit.connect(jitG);jitG.connect(sqO.frequency);jit.start();
+  sqG=AC.createGain();sqG.gain.value=0;sqO.connect(sqBP);sqO2.connect(g2b);g2b.connect(sqBP);sqBP.connect(grain);grain.connect(sqG);sqG.connect(master);sqO.start();sqO2.start();
   musG=AC.createGain();musG.gain.value=SAVE.nomusic?0:.3;musG.connect(master);startMusic()}
 function startMusic(){const bpm=136,sp=60/bpm/4;let step=0,next=AC.currentTime+.1;const notes=[45,45,57,45,48,45,55,52,43,43,55,43,47,43,52,50];const chords=[[57,60,64],[55,59,62],[53,57,60],[52,55,59]];
   const hit=(t,f0,f1,dur,vol,type='sine')=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(musG);o.start(t);o.stop(t+dur+.02)};
@@ -586,7 +591,10 @@ function step(dt){
   if(!S.done)S.place=1+riv.filter(r=>r.prog>S.prog).length;
   const g=Math.min(5,1+Math.floor(spd/14));S.gear=g;S.rpm=clamp(.25+(spd/14-(g-1))*.75,0,1);
   if(AC){const f=60+S.rpm*150+g*6;eng.frequency.setTargetAtTime(f,AC.currentTime,.04);eng2.frequency.setTargetAtTime(f*.5,AC.currentTime,.04);lp.frequency.setTargetAtTime(500+S.rpm*1800,AC.currentTime,.05);engG.gain.setTargetAtTime(.07+S.rpm*.05,AC.currentTime,.1);
-    scrG.gain.setTargetAtTime(S.drift?clamp(Math.abs(slip)*.25,0,.13):0,AC.currentTime,.06)}}
+    const sl=S.drift?Math.abs(slip):0,now=AC.currentTime,f0=760+clamp(spd/60,0,1)*170+sl*110+Math.sin(S.t*2.7)*18;
+    scrG.gain.setTargetAtTime(S.drift?clamp(sl*.12,0,.05):0,now,.06);
+    sqO.frequency.setTargetAtTime(f0,now,.12);sqO2.frequency.setTargetAtTime(f0*2.01,now,.12);AC.sqBP.frequency.setTargetAtTime(f0*1.05,now,.12);
+    sqG.gain.setTargetAtTime(S.drift&&spd>10?clamp(.05+sl*.35,0,.2):0,now,S.drift?.05:.12)}}
 function stepRivals(dt,go){for(const r of riv){
   const i=Math.floor(r.s)%N,k=T[i].k,ak=Math.abs(k);
   let target=lerp(39*r.skill+SAVE.up.engine*1.5,19,clamp(ak/.8,0,1));
@@ -600,7 +608,7 @@ function stepRivals(dt,go){for(const r of riv){
   const drifting=ak>.32&&r.v>18;r.ang=lerp(r.ang,drifting?clamp(k*.75,-.55,.55):0,1-Math.exp(-dt*3));
   const c=r.c;c.g.position.set(x,lerp(a.p.y,b.p.y,f),z);c.g.rotation.y=Math.atan2(a.t.x,a.t.z)+r.ang;c.body.rotation.z=lerp(c.body.rotation.z,-r.ang*.08,.2);
   c.wheels.forEach((w,j)=>{w.children.forEach(o=>o.rotation.x+=r.v*dt/.37);if(j<2)w.rotation.y=-r.ang*.8});
-  const dir=v3.set(a.t.x,0,a.t.z);c.g.updateMatrixWorld();for(let j=0;j<2;j++){const wp=c.wheels[2+j].getWorldPosition(new THREE.Vector3());wp.y+=-.33;addTrail(r.tr[j],wp,dir,drifting)}
+  const dir=v3.set(a.t.x,0,a.t.z);c.g.updateMatrixWorld();for(let j=0;j<2;j++){const wp=c.wheels[2+j].getWorldPosition(new THREE.Vector3());wp.y=c.g.position.y+.04;addTrail(r.tr[j],wp,dir,drifting)}
   if(drifting&&Math.random()<.5)puff(c.wheels[2].getWorldPosition(new THREE.Vector3()),{x:-dir.x*r.v,z:-dir.z*r.v},1);
   /* bump with player */
   const dx=S.x-x,dz=S.z-z,dd=Math.hypot(dx,dz);if(dd<2.4&&dd>.01){const nx=dx/dd,nz=dz/dd,push=(2.4-dd);S.x+=nx*push;S.z+=nz*push;const vn=S.vx*nx+S.vz*nz;if(vn<0){S.vx-=nx*vn*1.2;S.vz-=nz*vn*1.2}S.vx*=.97;S.vz*=.97;r.v*=.96;r.laneT=clamp(r.lane-nx*2,-5,5);if(!r.bumped){r.bumped=1.5;shake=.25;bubble(c.g,pick(['OYE!','DEKH KE CHALA!','MERI GAADI!']),1.4)}}
