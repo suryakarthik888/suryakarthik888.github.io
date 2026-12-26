@@ -70,7 +70,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   <div id="rules"><button id="rbtn" aria-expanded="true">Rule book</button><dl id="rlist"></dl></div>
   <div id="shout" hidden></div>
   <button id="splash">SPLASH<small id="skey">Space</small></button>
-  <button id="paddle">PADDLE<small id="pkey">Tap ↑</small></button>
+  <button id="paddle">BOOST<small id="pkey">Tap ↑</small></button>
 </div>
 
 <style>
@@ -109,7 +109,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,PI=Math.PI;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],line=a=>{if(!a._q||!a._q.length)a._q=[...a].sort(()=>R()-.5);return a._q.pop()};
 const touch=matchMedia('(pointer:coarse)').matches;
-const LEN=2100,HALF=9.4,C=13,CLOCK=120;
+const LEN=2100,HALF=9.4,C=16.5,CLOCK=120;
 
 /* ---------- the gang: names, looks, rafts and lines ---------- */
 const RIVALS=[
@@ -444,7 +444,7 @@ function step(dt){
   if(G.stop>0){G.stop-=dt;return}
   G.t+=dt;const t=G.t;
   if(shoutT>0&&(shoutT-=dt)<=0)$('shout').hidden=true;
-  if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.shown&&n<=3){G.shown=n;if(n>0){shout(String(n),['Hold your laptop bag','Camera off. Paddle on.','Standup in 2 minutes'][n-1],1);tone(440,440,.15,.3,'square')}else{shout('PUSH OFF!','Tap paddle fast',1);tone(880,880,.4,.3,'square')}}}
+  if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.shown&&n<=3){G.shown=n;if(n>0){shout(String(n),['Hold your laptop bag','Camera off. Paddle on.','Standup in 2 minutes'][n-1],1);tone(440,440,.15,.3,'square')}else{shout('PUSH OFF!','Auto paddle on. Tap boost to go faster',1.2);tone(880,880,.4,.3,'square')}}}
   const go=G.count<=0;
   if(go&&!me.done){G.clock+=dt;const left=CLOCK-G.clock;
     if(left<=0&&!G.late){G.late=1;shout('STANDUP STARTED!','Manager: "Can you hear me?"',1.6);SND.horn()}
@@ -452,6 +452,7 @@ function step(dt){
   /* you */
   me.energy=Math.min(1,me.energy+.28*dt);G.cd=Math.max(0,G.cd-dt);G.boost=Math.max(0,G.boost-dt);me.grace=Math.max(0,me.grace-dt);me.spin=Math.max(0,me.spin-dt);me.slap=Math.max(0,me.slap-dt);
   if(go&&!me.done&&me.sunk<=0&&I.hold&&(G.auto-=dt)<=0){G.auto=.5;stroke(me)}
+  if(go&&!me.done&&me.sunk<=0&&(G.ap=(G.ap||0)-dt)<=0){G.ap=.6;if(me.stroke<=0){me.stroke=.32;me.side*=-1}}
   if(me.sunk>0){me.sunk-=dt;me.v=lerp(me.v,5,1-Math.exp(-dt*3));if(me.sunk<=0)me.grace=1.6}
   else if(me.done)me.v=lerp(me.v,6,1-Math.exp(-dt*1.5));
   else if(go){if(G.boost>0)me.v=Math.min(29,me.v+22*dt);else if(me.v>C)me.v-=.55*(me.v-C)*dt;else me.v=Math.min(C,me.v+5*dt)}
@@ -593,14 +594,14 @@ sb.addEventListener('pointerdown',e=>{e.preventDefault();sb.classList.add('down'
 for(const b of[pb,sb])b.addEventListener('contextmenu',e=>e.preventDefault());
 function mute(){muted=!muted;$('waves').style.opacity=muted?0:1;if(master)master.gain.value=muted?0:.5;try{localStorage.setItem('fto-mute',muted?'1':'0')}catch{}}$('waves').style.opacity=muted?0:1;
 $('mute').onclick=e=>{mute();e.currentTarget.blur()};$('pause').onclick=e=>{e.currentTarget.blur();hold(true)};$('resume').onclick=()=>hold(false);$('play').onclick=$('again').onclick=e=>{e.currentTarget.blur();start()};
-const RULES=touch?[['Slide','Steer'],['Paddle','Tap fast to go faster'],['Splash','Knock rivals off when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['Goal','Reach office before standup']]:[['Arrows','Steer left and right'],['Up arrow','Tap fast to paddle'],['Space','Splash rivals when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['Goal','Reach office before standup']];
+const RULES=touch?[['Slide','Steer'],['Boost','You paddle by yourself. Tap to go faster'],['Splash','Knock rivals off when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['Goal','Reach office before standup']]:[['Arrows','Steer left and right'],['Up arrow','Auto paddle on. Tap to go faster'],['Space','Splash rivals when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['Goal','Reach office before standup']];
 $('rlist').innerHTML=RULES.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 let rshut=innerWidth<700;try{const v=localStorage.getItem('fto-rules');if(v)rshut=v==='shut'}catch{}
 const setRules=v=>{rshut=v;$('rules').classList.toggle('shut',v);$('rbtn').setAttribute('aria-expanded',String(!v));try{localStorage.setItem('fto-rules',v?'shut':'open')}catch{}};setRules(rshut);
 $('rbtn').onclick=e=>{setRules(!rshut);e.currentTarget.blur()};
 {const[h,m]=istNow(),hh=(h%12)||12;$('when').textContent=`${TH.label} · ${hh}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'} in Bengaluru`}
 $('pkey').textContent=touch?'Tap fast':'Tap ↑';$('skey').textContent=touch?'When close':'Space';
-$('how').innerHTML=touch?'<b>Slide</b> to steer. <b>Tap Paddle</b> fast. <b>Splash</b> rivals when close. <b>Chai</b> = speed. <b>Bucket</b> = big splash.':'<b>← →</b> steer. <b>Tap ↑</b> fast to paddle. <b>Space</b> to splash rivals. <b>Chai</b> = speed. <b>Bucket</b> = big splash.';
+$('how').innerHTML=touch?'<b>Slide</b> to steer. <b>Auto paddle</b> is on, tap <b>Boost</b> to go faster. <b>Splash</b> rivals when close. <b>Chai</b> = speed. <b>Bucket</b> = big splash.':'<b>← →</b> steer. Auto paddle is on, tap <b>↑</b> to go faster. <b>Space</b> to splash rivals. <b>Chai</b> = speed. <b>Bucket</b> = big splash.';
 
 /* ---------- boot ---------- */
 async function boot(){
