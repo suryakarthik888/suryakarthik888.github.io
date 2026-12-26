@@ -46,15 +46,13 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
   <div class="lring">
     <svg class="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#ffffff14" stroke-width="6"/><circle cx="100" cy="100" r="92" fill="none" stroke="#ffd21f" stroke-width="6" stroke-linecap="round" stroke-dasharray="150 428"/></svg>
     <div class="lcar"><div class="lines"><i style="top:34%;width:40%"></i><i style="top:48%;width:60%;animation-delay:-.2s"></i><i style="top:62%;width:34%;animation-delay:-.35s"></i><i style="top:70%;width:50%;animation-delay:-.1s"></i></div>
-      <svg class="car" viewBox="0 0 220 80"><path id="lpaint" fill="#e9edf1" d="M8 52 L10 40 Q12 34 26 32 L62 29 L92 12 Q100 8 116 8 L150 8 Q164 9 178 22 L200 30 Q212 33 212 44 L212 54 Q212 58 206 58 L14 58 Q8 58 8 52Z"/><path fill="#0b1622" d="M96 16 Q102 13 114 13 L130 13 L130 29 L74 29Z M136 13 L150 13 Q160 14 170 24 L172 29 L136 29Z"/><rect x="6" y="40" width="10" height="5" rx="2" fill="#ff3b4a"/><rect x="200" y="38" width="12" height="5" rx="2" fill="#fff6d6"/><rect x="8" y="50" width="204" height="5" fill="#00000033"/>
-        <g class="wh" style="transform-origin:52px 58px"><circle cx="52" cy="58" r="15" fill="#15171a"/><circle cx="52" cy="58" r="8" fill="#c9ced6"/><path d="M52 50v16M44 58h16" stroke="#15171a" stroke-width="3"/></g>
-        <g class="wh" style="transform-origin:170px 58px"><circle cx="170" cy="58" r="15" fill="#15171a"/><circle cx="170" cy="58" r="8" fill="#c9ced6"/><path d="M170 50v16M162 58h16" stroke="#15171a" stroke-width="3"/></g></svg></div>
+      <svg class="car" viewBox="0 0 220 84"><path id="lpaint" fill="#2f6fe0" d="M207.1 72.6 L200.9 72.6 L201.3 68.4 L200.6 64.4 L199.0 60.5 L196.5 57.0 L193.2 54.2 L189.3 52.0 L185.0 50.7 L180.4 50.2 L175.8 50.7 L171.5 52.0 L167.5 54.2 L164.2 57.0 L161.7 60.5 L160.1 64.4 L159.5 68.4 L159.9 72.6 L61.7 72.6 L62.1 68.4 L61.4 64.4 L59.8 60.5 L57.3 57.0 L54.0 54.2 L50.1 52.0 L45.8 50.7 L41.2 50.2 L36.6 50.7 L32.3 52.0 L28.3 54.2 L25.0 57.0 L22.5 60.5 L20.9 64.4 L20.3 68.4 L20.7 72.6 L6.4 72.6 L4.6 68.4 L4.6 53.8 L8.7 42.4 L26.1 19.0 L49.3 13.3 L129.3 12.2 L162.4 34.6 L203.6 45.0 L208.8 49.7 L210.0 68.4Z"/><path fill="#0b1622" d="M157.2 40.3 L131.7 16.4 L95.7 16.4 L95.7 40.3Z M90.5 40.3 L90.5 16.4 L52.2 16.4 L52.2 40.3Z M47.6 39.3 L47.6 16.9 L31.9 19.0 L15.7 38.2Z"/><rect x="200.1" y="51.8" width="9" height="6" rx="1.5" fill="#fff6d6"/><rect x="2.9" y="43.4" width="5" height="9" rx="1.5" fill="#ff3b4a"/><rect x="5.8" y="59.0" width="204.7" height="7" fill="#111418"/><rect x="162.4" y="33.6" width="38.9" height="2.5" fill="#fff" transform="rotate(-15.7 162.4 34.6)"/><g class="wh" style="transform-origin:180.4px 68.9px"><circle cx="180.4" cy="68.9" r="15.1" fill="#15171a"/><circle cx="180.4" cy="68.9" r="9.3" fill="#c9ced6"/><path d="M180.4 60.6v16.6M172.1 68.9h16.6" stroke="#15171a" stroke-width="3"/></g><g class="wh" style="transform-origin:41.2px 68.9px"><circle cx="41.2" cy="68.9" r="15.1" fill="#15171a"/><circle cx="41.2" cy="68.9" r="9.3" fill="#c9ced6"/><path d="M41.2 60.6v16.6M32.9 68.9h16.6" stroke="#15171a" stroke-width="3"/></g></svg></div>
   </div>
   <div class="ltxt"><b id="lname">Loading Manali Drift</b><small id="ltip">Tip: tap and hold the arrows to steer</small></div>
   <div class="lbar"><i id="lbari"></i></div>
 </div>
 <script>try{const s=JSON.parse(localStorage.getItem('md-save')||'{}'),M={manali:'Midnight Manali',solang:'Solang Sunset',rohtang:'Rohtang Pass'},P=['#e9edf1','#2f6fe0','#ffc61a','#d9262e','#1f7a4d','#15181d','#ff7a1a','#e83e8c'];
- if(sessionStorage.getItem('md-auto'))document.getElementById('lname').textContent='Loading '+(M[s.map]||M.manali);if(s.paint)document.getElementById('lpaint').setAttribute('fill',P[s.paint]||P[0])}catch(e){}</script>
+ if(sessionStorage.getItem('md-auto'))document.getElementById('lname').textContent='Loading '+(M[s.map]||M.manali);if(s.paint!=null)document.getElementById('lpaint').setAttribute('fill',P[s.paint]||P[0])}catch(e){}</script>
 
 <style>
 .hud{position:fixed;inset:0;pointer-events:none}
@@ -206,9 +204,9 @@ const MAPS={
   cp:[[0,0],[110,-10],[200,30],[210,110],[150,150],[90,120],[40,170],[80,240],[190,250],[240,320],[170,380],[60,360],[-20,300],[-90,330],[-150,270],[-130,190],[-60,150],[-110,80],[-90,10]]},
  rohtang:{name:'Rohtang Pass',desc:'Bright day, heavy snow, long sweepers',sky:['#4f86b3','#8fbbd8','#dbeaf3','#e6f0f5'],fog:'#d9e6ee',fd:.0058,hemi:['#ffffff','#9fb0c0',1.25],sun:['#fff6e8',2.1,[40,70,30]],exp:.92,stars:0,lamps:0,snow:1.7,peaks:'#e9f3f8',
   cp:[[0,0],[150,0],[260,40],[300,130],[250,200],[160,190],[120,250],[180,320],[300,330],[340,420],[240,480],[100,460],[20,390],[-80,420],[-160,350],[-170,250],[-90,200],[-150,110],[-110,30]]}};
-const DEF={coins:0,up:{handling:0,engine:0,tyres:0},paint:0,owned:[0],map:'manali',best:{},car:0,cars:[0]};
+const DEF={coins:0,up:{handling:0,engine:0,tyres:0},paint:1,owned:[0,1],map:'manali',best:{},car:1,cars:[1]};
 const CHOTU_COST=1500,OMNI_COST=3000;
-let SAVE;try{SAVE=Object.assign({},DEF,JSON.parse(localStorage.getItem('md-save')||'{}'));SAVE.up=Object.assign({},DEF.up,SAVE.up);if(!Array.isArray(SAVE.cars))SAVE.cars=[0];if(!SAVE.cars.includes(SAVE.car))SAVE.car=0}catch{SAVE=structuredClone(DEF)}
+let SAVE;try{SAVE=Object.assign({},DEF,JSON.parse(localStorage.getItem('md-save')||'{}'));SAVE.up=Object.assign({},DEF.up,SAVE.up);if(!Array.isArray(SAVE.cars))SAVE.cars=[1];SAVE.cars=SAVE.cars.filter(c=>c);if(!SAVE.cars.includes(1))SAVE.cars.unshift(1);if(!SAVE.cars.includes(SAVE.car))SAVE.car=1}catch{SAVE=structuredClone(DEF)}
 const persist=()=>{try{localStorage.setItem('md-save',JSON.stringify(SAVE))}catch{}};
 const MAP=MAPS[SAVE.map]||MAPS.manali;
 
@@ -385,7 +383,7 @@ function makeChotu(paint='#2f6fe0'){
     /* door shut lines, handles, mirror */
     for(const[z,y0,y1]of[[.88,.42,.84],[-.245,.24,.84],[-1.0,.44,.84]])B(.006,y1-y0,.012,s*(BW/2+.045),(y0+y1)/2,z,blk);
     B(.012,.035,.13,s*(BW/2+.05),.76,.05,blk);B(.012,.035,.13,s*(BW/2+.05),.76,-.72,blk);
-    const mr=B(.06,.12,.16,s*(BW/2+.1),.95,.78,blk);B(.14,.03,.04,s*(BW/2+.03),.93,.8,blk);
+    const mr=B(.09,.15,.22,s*(BW/2+.15),.97,.76,blk);B(.2,.035,.05,s*(BW/2+.06),.93,.8,blk);
     /* side skirt */
     B(.06,.08,1.5,s*(BW/2+.07),.24,.06,blk)}
   /* wide fender flares */
@@ -444,7 +442,7 @@ function makeOmni(paint='#9fd3e6'){
   for(const[x,z]of[[.86,FW],[-.86,FW],[.86,RW],[-.86,RW]]){const w=new THREE.Group();w.add(new THREE.Mesh(tg,tm));w.add(new THREE.Mesh(rg,rm));for(let k=0;k<14;k++){const lug=new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.09),tm);lug.position.set(0,Math.cos(k/14*6.283)*.415,Math.sin(k/14*6.283)*.415);lug.rotation.x=k/14*6.283;w.add(lug)}
     w.children[0].castShadow=true;w.position.set(x,.42,z);g.add(w);wheels.push(w)}
   return{g,body,wheels,pm,tz:-2.05,tx:.8,ty:1.0,offroad:1}}
-const makeByCar=(id,paint)=>id===1?makeChotu(paint):id===2?makeOmni(paint):makeCar(paint);
+const makeByCar=(id,paint)=>id===2?makeOmni(paint):makeChotu(paint);
 let car;function buildPlayer(){if(car)sc.remove(car.g);car=makeByCar(SAVE.car,PAINTS[SAVE.paint][1]);sc.add(car.g);const hl=new THREE.SpotLight('#fff3dc',MAP.lamps?(touch?40:70):0,60,.42,.5,1.6);hl.position.set(0,.8,2.1);hl.target.position.set(0,0,14);car.g.add(hl,hl.target)}
 buildPlayer();
 
@@ -528,7 +526,7 @@ const place=(i,lane)=>{const s=T[((i%N)+N)%N];return{x:s.p.x+s.r.x*lane,z:s.p.z+
 function reset(){const st=N-34,p0=place(st,-3.4);const U=SAVE.up;
   S={x:p0.x,z:p0.z,h:p0.h,vx:0,vz:0,w:0,steer:0,idx:st,prog:st-N,lap:1,t:0,count:3.4,shown:4,lapT:0,best:null,laps:[],
   drift:0,dT:0,dScore:0,dCalm:0,mult:1,total:0,bestDrift:0,off:0,msgT:0,done:0,slides:0,hold:0,place:4,stuck:0,dm:0,
-  vmax:55+U.engine*3.2-(SAVE.car===1?1:SAVE.car===2?2:0),acc:19+U.engine*2.2+(SAVE.car===1?2.5:SAVE.car===2?-1:0),hand:5,tyre:U.tyres,offroad:SAVE.car===2};
+  vmax:55+U.engine*3.2-(SAVE.car===2?2:0),acc:20+U.engine*2.2+(SAVE.car===2?-1:0),hand:5,tyre:U.tyres,offroad:SAVE.car===2};
   trails.forEach(clearTrail);tails.forEach(t=>t.hist.length=0);car.g.position.set(S.x,roadY(st),S.z);car.g.rotation.y=S.h;
   const grid=[[N-22,3.4],[N-28,-3.4],[N-40,3.4]];
   riv.forEach((r,k)=>{const[i,l]=grid[k];Object.assign(r,{s:i,prog:i-N,v:0,lane:l,laneT:l,ang:0,done:0,talk:4+k*5,lapsDone:0});r.tr.forEach(clearTrail);const p=place(i,l);r.c.g.position.set(p.x,roadY(i),p.z);r.c.g.rotation.y=p.h});
@@ -628,7 +626,6 @@ const turn=new THREE.Group();gsc.add(turn);
 const slots=[];
 function pad(x){const g=new THREE.Group();g.position.x=x;const t=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.5,.16,48),new THREE.MeshStandardMaterial({color:'#25303a',roughness:.3,metalness:.55}));t.position.y=.08;t.receiveShadow=true;g.add(t);
   const r=new THREE.Mesh(new THREE.TorusGeometry(3.45,.035,8,72),new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,1.1,.15),toneMapped:false}));r.rotation.x=-Math.PI/2;r.position.y=.17;g.add(r);turn.add(g);return g}
-const gCar=makeCar(PAINTS[SAVE.paint][1]);gCar.g.traverse(o=>{if(o.isMesh)o.castShadow=true});gCar.g.position.y=.16;
 const blackM=new THREE.MeshBasicMaterial({color:'#020304'});
 function gypsy(){const g=new THREE.Group(),add=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,blackM);m.position.set(x,y,z);g.add(m);return m};
   add(new THREE.BoxGeometry(1.9,.85,3.9),0,.95,0);add(new THREE.BoxGeometry(1.9,1,2),0,1.85,-.9);add(new THREE.BoxGeometry(1.8,.75,.08),0,1.75,.55);add(new THREE.BoxGeometry(1.7,.3,1),0,1.45,1.35);
@@ -640,13 +637,13 @@ function amby(){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(-2.35,.
 const qTex=canvasTex(128,128,(x,w,h)=>{x.font='900 110px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd21f';x.shadowColor='#000';x.shadowBlur=12;x.fillText('?',w/2,h/2+6)},false);
 const gChotu=makeChotu(PAINTS[SAVE.paint][1]);gChotu.g.traverse(o=>{if(o.isMesh)o.castShadow=true});
 const gOmni=makeOmni(PAINTS[SAVE.paint][1]);gOmni.g.traverse(o=>{if(o.isMesh)o.castShadow=true});
-const CARS=[{name:'Desi Coupe',blurb:'Balanced all-rounder',own:1,obj:gCar.g},{name:'Chotu',blurb:'Small car, big drifts · quick pickup',own:SAVE.cars.includes(1)?1:0,price:CHOTU_COST,obj:gChotu.g},{name:'Omni King',blurb:'Lifted van · snow doesn\'t slow it',own:SAVE.cars.includes(2)?1:0,price:OMNI_COST,obj:gOmni.g},{name:'Ambassador',own:0,obj:amby()}];
+const CARS=[{id:1,name:'Chotu',blurb:'Small car, big drifts',own:1,obj:gChotu.g},{id:2,name:'Knapper',blurb:'Lifted van · snow doesn\'t slow it',own:SAVE.cars.includes(2)?1:0,price:OMNI_COST,obj:gOmni.g},{id:3,name:'?',own:0,obj:amby()}];
 $('dots').innerHTML=CARS.map(()=>'<i></i>').join('');
 CARS.forEach((c,i)=>{const p=pad(i*12);c.obj.position.y=.16;p.add(c.obj);c.pad=p;if(!c.own&&!c.price){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:qTex,transparent:true}));q.scale.set(1.6,1.6,1);q.position.y=3.3;p.add(q);c.q=q}});
 let gi=0,gx=0;
 function drawGarage(dt,nr){gx=lerp(gx,gi*12,1-Math.exp(-dt*7));turn.position.x=-gx;const now=performance.now()*.001;
   CARS.forEach((c,i)=>{c.obj.rotation.y+=dt*(i===gi?.35:.1);if(c.q)c.q.position.y=3.3+Math.sin(now*2+i)*.12});
-  const port=innerHeight>innerWidth,a=Math.sin(now*.25)*.32,R=port?11.2:10;cam.position.set(Math.sin(a)*R,port?2.6:2.6,Math.cos(a)*R);cam.lookAt(0,port?.25:-.2,0);cam.fov=port?58:44;cam.updateProjectionMatrix();
+  const port=innerHeight>innerWidth,a=Math.sin(now*.25)*.32,R=port?9.2:8.6;cam.position.set(Math.sin(a)*R,port?2.3:2.4,Math.cos(a)*R);cam.lookAt(0,port?.15:-.1,0);cam.fov=port?50:38;cam.updateProjectionMatrix();
   rp.scene=gsc;bloom.strength=.3;if(!nr)comp.render()}
 
 /* ---------- race camera + hud ---------- */
@@ -701,7 +698,7 @@ function finish(){mode='end';$('hud').hidden=true;$('end').hidden=false;bubs.for
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1700)}
 function spend(c){if(SAVE.coins<c){toast(`Need ${(c-SAVE.coins).toLocaleString('en-IN')} more coins. Go drift!`);return false}SAVE.coins-=c;coinSnd();persist();coinsUI();return true}
 const coinsUI=()=>{$('gcoins').innerHTML=`<span class="coin"></span>${SAVE.coins.toLocaleString('en-IN')}`};
-function carUI(){const c=CARS[gi];if(c.own&&SAVE.car!==gi){SAVE.car=gi;persist();buildPlayer()}$('gname').textContent=c.name;$('gsub').textContent=c.own?`${c.blurb} · ${MAP.name}`:c.price?c.blurb:'Coming soon · keep drifting to unlock';
+function carUI(){const c=CARS[gi];if(c.own&&SAVE.car!==c.id){SAVE.car=c.id;persist();buildPlayer()}$('gname').textContent=c.name;$('gsub').textContent=c.own?`${c.blurb} · ${MAP.name}`:c.price?c.blurb:'Coming soon · keep drifting to unlock';
   [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===gi));const b=$('start');b.disabled=!c.own&&!c.price;b.innerHTML=c.own?'Start drifting':c.price?`Unlock · <span class="coin"></span>${c.price.toLocaleString('en-IN')}`:'Locked';b.dataset.buy=!c.own&&c.price?gi:'';$('gl').style.visibility=gi>0?'':'hidden';$('gr').style.visibility=gi<CARS.length-1?'':'hidden'}
 $('gl').onclick=()=>{if(gi>0){gi--;carUI()}};$('gr').onclick=()=>{if(gi<CARS.length-1){gi++;carUI()}};
 {let sx=null;$('garage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('garage').addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50){if(d<0&&gi<CARS.length-1)gi++;else if(d>0&&gi>0)gi--;carUI()}sx=null},{passive:true})}
@@ -715,7 +712,7 @@ function sheet(kind){const B=$('sbody');B.innerHTML='';$('sheet').hidden=false;$
     row.append(b);B.append(row)})}
   if(kind==='paint'){$('stitle').textContent='Paint';const g=document.createElement('div');g.className='sw';PAINTS.forEach(([n,c,price],i)=>{const own=SAVE.owned.includes(i),b=document.createElement('button');b.className=SAVE.paint===i?'on':'';
     b.innerHTML=`<i style="background:${c}"></i>${n}<small>${own?(SAVE.paint===i?'Equipped':'Owned'):`<span class="coin"></span>${price}`}</small>`;
-    b.onclick=()=>{if(!own){if(!spend(price))return;SAVE.owned.push(i)}SAVE.paint=i;persist();car.pm.color.set(c);gCar.pm.color.set(c);gChotu.pm.color.set(c);gOmni.pm.color.set(c);$('lpaint').setAttribute('fill',c);carUI();sheet('paint')};g.append(b)});B.append(g)}
+    b.onclick=()=>{if(!own){if(!spend(price))return;SAVE.owned.push(i)}SAVE.paint=i;persist();car.pm.color.set(c);gChotu.pm.color.set(c);gOmni.pm.color.set(c);$('lpaint').setAttribute('fill',c);carUI();sheet('paint')};g.append(b)});B.append(g)}
   if(kind==='maps'){$('stitle').textContent='Maps';const g=document.createElement('div');g.className='cards';Object.entries(MAPS).forEach(([id,m])=>{const b=document.createElement('button');b.className=SAVE.map===id?'on':'';
     b.innerHTML=`<div class="sky" style="background:linear-gradient(180deg,${m.sky[0]},${m.sky[2]})"></div>${m.name}<small>${SAVE.best[id]?'Best '+fmt(SAVE.best[id]):m.desc}</small>`;
     b.onclick=()=>{if(SAVE.map===id){closeSheet();return}SAVE.map=id;persist();try{sessionStorage.setItem('md-auto','garage')}catch{}$('lname').textContent='Loading '+m.name;$('loader').hidden=false;closeSheet();setTimeout(()=>location.reload(),80)};g.append(b)});B.append(g)}
@@ -726,7 +723,7 @@ function sheet(kind){const B=$('sbody');B.innerHTML='';$('sheet').hidden=false;$
     const r=document.createElement('button');r.className='ghost';r.style.cssText='width:100%;margin-top:16px;font-size:15px;padding:13px 0';r.textContent=resetArm?'Tap again to erase all progress':'Reset progress';r.onclick=()=>{if(!resetArm){resetArm=1;sheet('set');setTimeout(()=>resetArm=0,3000);return}localStorage.removeItem('md-save');location.reload()};B.append(r)}}
 $('bup').onclick=()=>sheet('up');$('bpaint').onclick=()=>sheet('paint');$('bmaps').onclick=()=>sheet('maps');$('bset').onclick=()=>sheet('set');
 
-function openGarage(){if(CARS[SAVE.car]&&CARS[SAVE.car].own){gi=SAVE.car}mode='garage';reset();$('end').hidden=true;$('hud').hidden=true;$('garage').hidden=false;riv.forEach(r=>r.tag.style.opacity=0);coinsUI();carUI();if(AC)engG.gain.setTargetAtTime(.02,AC.currentTime,.3)}
+function openGarage(){{const k=CARS.findIndex(c=>c.id===SAVE.car&&c.own);if(k>=0)gi=k}mode='garage';reset();$('end').hidden=true;$('hud').hidden=true;$('garage').hidden=false;riv.forEach(r=>r.tag.style.opacity=0);coinsUI();carUI();if(AC)engG.gain.setTargetAtTime(.02,AC.currentTime,.3)}
 function startRace(){reset();mode='race';$('garage').hidden=true;$('end').hidden=true;$('hud').hidden=false;closeSheet();camPos.copy(car.g.position).add(new THREE.Vector3(-Math.sin(S.h)*9,3.4,-Math.cos(S.h)*9));
   ['hl','hr'].forEach(i=>$(i).hidden=false);['al','ar'].forEach(i=>$(i).classList.add('pulse'))}
 const TIPS=['Tip: tap and hold the arrows to steer','Tip: hold a turn longer to drift','Tip: let go to straighten up','Tip: longer drifts climb the multiplier','Tip: finish 1st to unlock the next map','Tip: don\'t hit the Bullet gang'];
@@ -736,7 +733,7 @@ function showLoader(name){$('lname').textContent='Loading '+name;$('ltip').textC
 function launch(btn){if(loading||btn.disabled)return;loading=1;audio();if(AC&&AC.state==='suspended')AC.resume();btn.classList.add('down');vroom();const next=btn.dataset&&btn.dataset.next;
   setTimeout(()=>{btn.classList.remove('down');if(next&&next!==SAVE.map){SAVE.map=next;persist();showLoader(MAPS[next].name);try{sessionStorage.setItem('md-auto','race')}catch{}setTimeout(()=>location.reload(),700);return}
     showLoader(MAP.name);setTimeout(()=>{$('loader').hidden=true;loading=0;startRace()},3000)},240)}
-$('start').onclick=e=>{const b=e.currentTarget;if(b.dataset.buy){const c=CARS[+b.dataset.buy];if(spend(c.price)){c.own=1;SAVE.cars.push(+b.dataset.buy);persist();toast(`${c.name} is yours! Let's drift`);carUI()}return}launch(b)};$('again').onclick=e=>launch(e.currentTarget);$('togarage').onclick=openGarage;
+$('start').onclick=e=>{const b=e.currentTarget;if(b.dataset.buy){const c=CARS[+b.dataset.buy];if(spend(c.price)){c.own=1;SAVE.cars.push(c.id);persist();toast(`${c.name} is yours! Let's drift`);carUI()}return}launch(b)};$('again').onclick=e=>launch(e.currentTarget);$('togarage').onclick=openGarage;
 addEventListener('keydown',e=>{if(e.code==='Enter'&&mode!=='race')launch(mode==='end'?$('again'):$('start'))});
 if(SAVE.mute)muted=true;
 
