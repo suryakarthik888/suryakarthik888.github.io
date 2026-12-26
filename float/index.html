@@ -49,6 +49,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .fplus{position:absolute;right:18px;top:150px;font:400 22px/1 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;animation:fup .8s ease-out forwards;pointer-events:none}@keyframes fup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-38px)}}
 #copwarn{position:absolute;top:104px;left:50%;transform:translateX(-50%);border-radius:99px;padding:7px 16px 5px;font:400 18px/1 "Lilita One",sans-serif;color:#fff;white-space:nowrap;animation:flash .5s steps(1) infinite}@keyframes flash{0%{background:#ff2a2a}50%{background:#2a6bff}}
 #paddle,#splash{pointer-events:auto;position:absolute;border-radius:50%;touch-action:none;line-height:1}
+body.touch #paddle{display:none}body.touch #splash{right:20px;bottom:24px;width:128px;height:128px;font-size:28px}
 #paddle{right:20px;bottom:22px;width:122px;height:122px;--e:1;background:linear-gradient(0deg,var(--sun) calc(var(--e)*100%),#fff2b0 0);box-shadow:0 8px 0 #b98a00;font-size:27px}
 #paddle small,#splash small{display:block;font:900 13px/1.6 Nunito,sans-serif}
 #splash{right:156px;bottom:30px;width:90px;height:90px;--cd:1;background:conic-gradient(var(--sky) calc(var(--cd)*360deg),#d6eef9 0);box-shadow:0 7px 0 #1f6f9a;font-size:20px}
@@ -442,7 +443,7 @@ function lane(r,dt){
     for(const t of tractors)if(t.on&&!t.done){const d=t.s-r.s;if(d>-2&&d<30&&Math.abs(t.x-l)<4)c+=40}
     for(const o of riv)if(o!==r&&Math.abs(o.s-r.s)<5&&Math.abs(o.x-l)<1.8)c+=5;if(c<bs){bs=c;r.tx=l}}}
 const keys={};let drag=null,dragX=0;
-const steer=()=>clamp((keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+(drag!==null?dragX:0),-1,1);
+let aimX=null;const steer=()=>{if(touch&&drag!==null&&aimX!==null){const tx=clamp((aimX/innerWidth*2-1)*1.25,-1,1)*(HALF-.9);return clamp((tx-me.x)/1.4,-1,1)}return clamp((keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+(drag!==null?dragX:0),-1,1)};
 const I={hold:false,last:-9};
 
 function step(dt){
@@ -457,7 +458,7 @@ function step(dt){
     else if(left<=30&&!G.warned){G.warned=1;say(me.g,'30 SECONDS TO STANDUP!',3.3,true)}}
   /* you */
   me.energy=Math.min(1,me.energy+.28*dt);G.cd=Math.max(0,G.cd-dt);G.boost=Math.max(0,G.boost-dt);me.grace=Math.max(0,me.grace-dt);me.spin=Math.max(0,me.spin-dt);me.slap=Math.max(0,me.slap-dt);
-  if(go&&!me.done&&me.sunk<=0&&I.hold&&(G.auto-=dt)<=0){G.auto=.5;stroke(me)}
+  if(go&&!me.done&&me.sunk<=0&&(touch||I.hold)&&(G.auto-=dt)<=0){G.auto=touch?.6:.5;stroke(me)}
   if(go&&!me.done&&me.sunk<=0&&(G.ap=(G.ap||0)-dt)<=0){G.ap=.6;if(me.stroke<=0){me.stroke=.32;me.side*=-1}}
   if(me.sunk>0){me.sunk-=dt;me.v=lerp(me.v,5,1-Math.exp(-dt*3));if(me.sunk<=0)me.grace=1.6}
   else if(me.done)me.v=lerp(me.v,6,1-Math.exp(-dt*1.5));
@@ -603,8 +604,8 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;keys[e.code]=1;if(
   if(e.code==='Escape'||e.code==='KeyP')hold(mode==='race');if(e.code==='KeyM')mute();if(e.code==='KeyR')setRules(!rshut)});
 addEventListener('keyup',e=>{keys[e.code]=0;if(e.code==='ArrowUp'||e.code==='KeyW')release();if(e.code==='Space'||e.code==='KeyX')$('splash').classList.remove('down')});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;release();drag=null});document.addEventListener('visibilitychange',()=>document.hidden&&hold(true));
-let dx0=0;$('gl').addEventListener('pointerdown',e=>{drag=e.pointerId;dx0=e.clientX;dragX=0;$('gl').setPointerCapture(e.pointerId)});
-$('gl').addEventListener('pointermove',e=>{if(e.pointerId!==drag)return;dragX=clamp((e.clientX-dx0)/46,-1,1);if(Math.abs(e.clientX-dx0)>60)dx0=e.clientX-Math.sign(e.clientX-dx0)*60});
+let dx0=0;$('gl').addEventListener('pointerdown',e=>{drag=e.pointerId;dx0=e.clientX;dragX=0;aimX=e.clientX;try{$('gl').setPointerCapture(e.pointerId)}catch{}});
+$('gl').addEventListener('pointermove',e=>{if(e.pointerId!==drag)return;aimX=e.clientX;dragX=clamp((e.clientX-dx0)/46,-1,1);if(Math.abs(e.clientX-dx0)>60)dx0=e.clientX-Math.sign(e.clientX-dx0)*60});
 for(const n of['pointerup','pointercancel'])$('gl').addEventListener(n,e=>{if(e.pointerId===drag){drag=null;dragX=0}});
 const pb=$('paddle'),sb=$('splash');pb.tabIndex=sb.tabIndex=-1;
 pb.addEventListener('pointerdown',e=>{e.preventDefault();pb.setPointerCapture(e.pointerId);press()});for(const n of['pointerup','pointercancel','lostpointercapture'])pb.addEventListener(n,release);
@@ -612,15 +613,15 @@ sb.addEventListener('pointerdown',e=>{e.preventDefault();sb.classList.add('down'
 for(const b of[pb,sb])b.addEventListener('contextmenu',e=>e.preventDefault());
 function mute(){muted=!muted;$('waves').style.opacity=muted?0:1;if(master)master.gain.value=muted?0:.5;try{localStorage.setItem('fto-mute',muted?'1':'0')}catch{}}$('waves').style.opacity=muted?0:1;
 $('mute').onclick=e=>{mute();e.currentTarget.blur()};$('pause').onclick=e=>{e.currentTarget.blur();hold(true)};$('resume').onclick=()=>hold(false);$('play').onclick=$('again').onclick=e=>{e.currentTarget.blur();start()};
-const RULES=touch?[['Slide','Steer'],['Boost','You paddle by yourself. Tap to go faster'],['Splash','Knock rivals off when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['RMZ zone','Last 300 m. Catch the jumping fish'],['Goal','Reach office before standup']]:[['Arrows','Steer left and right'],['Up arrow','Auto paddle on. Tap to go faster'],['Space','Splash rivals when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['RMZ zone','Last 300 m. Catch the jumping fish'],['Goal','Reach office before standup']];
+const RULES=touch?[['Touch','Hold where you want to go'],['Paddle','Happens on its own'],['Splash','Knock rivals off when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['RMZ zone','Last 300 m. Catch the jumping fish'],['Goal','Reach office before standup']]:[['Arrows','Steer left and right'],['Up arrow','Auto paddle on. Tap to go faster'],['Space','Splash rivals when close'],['Chai','Speed boost'],['Bucket','Next splash hits everyone'],['Swirl','Open manhole. You spin'],['Wave','Tractor wave gives a jump'],['Junk','Hit it fast and you fall in'],['Police','Last part. Splash him or pay'],['RMZ zone','Last 300 m. Catch the jumping fish'],['Goal','Reach office before standup']];
 $('rlist').innerHTML=RULES.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 let rshut=innerWidth<700;try{const v=localStorage.getItem('fto-rules');if(v)rshut=v==='shut'}catch{}let rpref=rshut;
 const setRules=v=>{rshut=v;rpref=v;$('rules').classList.toggle('shut',v);$('rbtn').setAttribute('aria-expanded',String(!v));try{localStorage.setItem('fto-rules',v?'shut':'open')}catch{}};setRules(rshut);
 $('rbtn').onclick=e=>{setRules(!rshut);e.currentTarget.blur()};
 const viewRules=v=>{rshut=v;$('rules').classList.toggle('shut',v);$('rbtn').setAttribute('aria-expanded',String(!v))};
 {const[h,m]=istNow(),hh=(h%12)||12;$('when').textContent=`${TH.label} · ${hh}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'} in Bengaluru`}
-$('pkey').textContent=touch?'Tap fast':'Tap ↑';$('skey').textContent=touch?'When close':'Space';
-$('how').innerHTML=touch?'<b>Slide</b> to steer. <b>Auto paddle</b> is on, tap <b>Boost</b> to go faster. <b>Splash</b> rivals when close. <b>Chai</b> = speed. <b>Bucket</b> = big splash.':'<b>← →</b> steer. Auto paddle is on, tap <b>↑</b> to go faster. <b>Space</b> to splash rivals. <b>Chai</b> = speed. <b>Bucket</b> = big splash.';
+if(touch)document.body.classList.add('touch');$('pkey').textContent=touch?'Tap fast':'Tap ↑';$('skey').textContent=touch?'When close':'Space';
+$('how').innerHTML=touch?'<b>Touch</b> where you want to go. Paddling is automatic. <b>Splash</b> rivals when close. <b>Chai</b> = speed. <b>Bucket</b> = big splash.':'<b>← →</b> steer. Auto paddle is on, tap <b>↑</b> to go faster. <b>Space</b> to splash rivals. <b>Chai</b> = speed. <b>Bucket</b> = big splash.';
 
 /* ---------- boot ---------- */
 async function boot(){
