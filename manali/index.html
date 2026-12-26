@@ -402,44 +402,48 @@ function makeChotu(paint='#2f6fe0'){
     w.children[0].castShadow=true;w.position.set(x,.29,z);g.add(w);wheels.push(w)}
   return{g,body,wheels,pm,tz:-1.8,tx:.6,ty:.72}}
 function makeOmni(paint='#9fd3e6'){
-  const g=new THREE.Group(),body=new THREE.Group();g.add(body);body.position.y=.22;
-  const sh=new THREE.Shape();[[-1.95,.5],[1.95,.5],[2.02,.7],[2.0,1.25],[1.86,1.92],[1.72,2.02],[-1.86,2.02],[-1.98,1.9],[-2.0,.66]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();
-  const eg=new THREE.ExtrudeGeometry(sh,{depth:1.7,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:3,curveSegments:3});eg.translate(0,0,-.85);eg.rotateY(-Math.PI/2);
-  const pm=new THREE.MeshPhysicalMaterial({color:paint,metalness:.35,roughness:.38,clearcoat:.8,clearcoatRoughness:.15});const bm=new THREE.Mesh(eg,pm);bm.castShadow=true;body.add(bm);
-  const glass=new THREE.MeshPhysicalMaterial({color:'#0b1622',metalness:.2,roughness:.05,clearcoat:1});
-  const ws=new THREE.Shape();[[1.62,1.32],[1.78,1.88],[-1.7,1.88],[-1.8,1.32]].forEach(([x,y],i)=>i?ws.lineTo(x,y):ws.moveTo(x,y));ws.closePath();const wg=new THREE.ExtrudeGeometry(ws,{depth:1.76,bevelEnabled:false});wg.translate(0,0,-.88);wg.rotateY(-Math.PI/2);body.add(new THREE.Mesh(wg,glass));
-  const wind=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.62),glass);wind.position.set(0,1.62,1.96);wind.rotation.x=-.2;body.add(wind);
-  const rear=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.55),glass);rear.position.set(0,1.62,-2.06);rear.rotation.y=Math.PI;body.add(rear);
-  const pill=new THREE.Mesh(new THREE.BoxGeometry(1.8,.56,.06),pm);pill.position.set(0,1.6,.75);body.add(pill);
-  const blk=new THREE.MeshStandardMaterial({color:'#15171a',roughness:.6,metalness:.3}),red=new THREE.MeshStandardMaterial({color:'#d32f2f',roughness:.5}),silver=new THREE.MeshStandardMaterial({color:'#aeb4bb',metalness:.85,roughness:.3});
+  /* traced from the touring-van side elevation: ~4.03 m long, 1.75 m tall with lift, cab-over front */
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  const FW=1.23,RW=-1.2,WR=.46,BW=1.62,BOT=.6;
+  const sh=new THREE.Shape();sh.moveTo(2.0,BOT);
+  const arch=cx=>{const a0=Math.asin((BOT-.42)/WR);sh.lineTo(cx+WR*Math.cos(a0),BOT);sh.absarc(cx,.42,WR,a0,Math.PI-a0,false)};
+  arch(FW);sh.lineTo(RW+WR*Math.cos(Math.asin((BOT-.42)/WR)),BOT);arch(RW);
+  [[-1.95,BOT],[-1.97,.72],[-1.95,1.68],[-1.86,1.76],[1.62,1.76],[1.72,1.7],[1.93,1.14],[1.98,1.1],[2.02,.72]].forEach(([x,y])=>sh.lineTo(x,y));sh.closePath();
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:BW,bevelEnabled:true,bevelThickness:.05,bevelSize:.045,bevelSegments:3,curveSegments:14});eg.translate(0,0,-BW/2);eg.rotateY(-Math.PI/2);
+  const pm=new THREE.MeshPhysicalMaterial({color:paint,metalness:.3,roughness:.36,clearcoat:.8,clearcoatRoughness:.12});const bm=new THREE.Mesh(eg,pm);bm.castShadow=true;body.add(bm);
+  const glass=new THREE.MeshPhysicalMaterial({color:'#0c1520',metalness:.3,roughness:.04,clearcoat:1}),dg=new THREE.MeshStandardMaterial({color:'#08101a',roughness:.12,metalness:.1});
+  const win=pts=>{const w=new THREE.Shape();pts.forEach(([x,y],i)=>i?w.lineTo(x,y):w.moveTo(x,y));w.closePath();const gg=new THREE.ExtrudeGeometry(w,{depth:BW+.11,bevelEnabled:false});gg.translate(0,0,-(BW+.11)/2);gg.rotateY(-Math.PI/2);body.add(new THREE.Mesh(gg,glass))};
+  win([[-1.78,1.17],[-1.78,1.62],[-.42,1.62],[-.42,1.17]]);win([[-.33,1.17],[-.33,1.62],[.74,1.62],[.74,1.17]]);win([[.86,1.17],[.86,1.62],[1.6,1.62],[1.78,1.17]]);
+  const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.6),dg);ws.position.set(0,1.42,1.86);ws.rotation.x=-.36;body.add(ws);
+  const rw=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.42),dg);rw.position.set(0,1.42,-2.01);rw.rotation.y=Math.PI;body.add(rw);
+  const blk=new THREE.MeshStandardMaterial({color:'#15171a',roughness:.6,metalness:.3}),red=new THREE.MeshStandardMaterial({color:'#d32f2f',roughness:.45}),silver=new THREE.MeshStandardMaterial({color:'#aeb4bb',metalness:.85,roughness:.3});
   const B=(w,h,d,x,y,z,m=blk,par=body)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
-  /* bull bar, bumper, skid plate */
-  B(1.95,.24,.22,0,.62,2.12);for(const x of[-.7,.7])B(.08,.6,.08,x,.95,2.2);B(1.5,.08,.08,0,1.22,2.2);B(1.1,.04,.7,0,.42,1.85,silver);B(1.95,.24,.2,0,.62,-2.12);
-  for(const x of[-.45,.45]){const sh=new THREE.Mesh(new THREE.TorusGeometry(.07,.025,6,10),red);sh.position.set(x,.56,2.25);body.add(sh)}
-  /* lights */
-  const hm=new THREE.MeshBasicMaterial({color:new THREE.Color(4,4,3.6),toneMapped:false}),am=new THREE.MeshBasicMaterial({color:new THREE.Color(4,1.8,.2),toneMapped:false}),tl=new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,.15,.18),toneMapped:false});
-  for(const s of[-1,1]){B(.32,.2,.04,s*.6,.98,2.08,hm);B(.16,.2,.04,s*.86,.98,2.08,am);B(.14,.12,.04,s*.25,.7,2.25,am);B(.2,.48,.04,s*.82,1.0,-2.07,tl)}
-  B(1.0,.08,.04,0,1.12,2.08);
-  /* fender flares, side step, mirrors */
-  for(const[x,z]of[[.9,1.32],[-.9,1.32],[.9,-1.32],[-.9,-1.32]]){const f=new THREE.Mesh(new THREE.TorusGeometry(.56,.08,6,14,Math.PI),blk);f.rotation.y=Math.PI/2;f.position.set(x*1.02,.5,z);body.add(f)}
-  for(const s of[-1,1]){B(.14,.06,1.5,s*.98,.42,0);B(.06,.24,.14,s*.98,1.62,1.85);B(.05,.2,.12,s*1.06,1.55,1.95)}
-  /* ladder on the left */
-  for(const z of[-1.6,-1.28])B(.05,1.55,.05,-.95,1.12,z);for(let y=.55;y<1.9;y+=.22)B(.05,.04,.34,-.95,y,-1.44);
-  /* roof rack, cargo box, tubes, spare, beacons */
-  const rack=new THREE.Group();rack.position.y=2.12;body.add(rack);B(1.7,.05,.05,0,.12,1.6,blk,rack);B(1.7,.05,.05,0,.12,-1.85,blk,rack);for(const x of[-.82,.82]){B(.05,.05,3.5,x,.12,-.12,blk,rack);for(const z of[1.5,.3,-.9,-1.8])B(.05,.16,.05,x,.04,z,blk,rack)}
-  for(let z=1.3;z>-1.8;z-=.5)B(1.6,.03,.04,0,.1,z,blk,rack);
-  const cbox=new THREE.Mesh(new THREE.CapsuleGeometry(.24,1.2,4,10),blk);cbox.rotation.x=Math.PI/2;cbox.scale.set(2,1,1);cbox.position.set(.25,.36,.35);rack.add(cbox);
-  const tube=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.7,12),blk);tube.rotation.z=Math.PI/2;tube.position.set(0,.3,1.25);rack.add(tube);for(const x of[-.55,0,.55]){const st=new THREE.Mesh(new THREE.TorusGeometry(.135,.025,6,14),red);st.rotation.y=Math.PI/2;st.position.set(x,.3,1.25);rack.add(st)}
-  const spare=new THREE.Mesh(new THREE.TorusGeometry(.36,.15,8,18),blk);spare.rotation.x=Math.PI/2;spare.position.set(0,.3,-1.3);rack.add(spare);
-  const bm2=new THREE.MeshBasicMaterial({color:new THREE.Color(4,1.6,.15),toneMapped:false});for(const[x,z]of[[-.82,1.6],[.82,1.6],[-.82,-1.85],[.82,-1.85]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),bm2);b.position.set(x,.24,z);rack.add(b)}
-  /* plates */
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(.62,.18),new THREE.MeshBasicMaterial({map:canvasTex(256,72,(x,w,h)=>{x.fillStyle='#ffd21f';x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#111';x.font='900 34px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('OMNI KING',w/2,h/2+2)},false)}));plate.position.set(0,.62,2.235);body.add(plate);const p2=plate.clone();p2.position.set(0,.62,-2.235);p2.rotation.y=Math.PI;body.add(p2);
-  /* big all-terrain wheels */
-  const wheels=[],tg=new THREE.CylinderGeometry(.5,.5,.38,20);tg.rotateZ(Math.PI/2);const rg=new THREE.CylinderGeometry(.3,.3,.4,14);rg.rotateZ(Math.PI/2);
+  /* chassis + coil springs showing under the lift */
+  B(1.3,.2,3.3,0,.5,0);for(const z of[FW,RW])for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,8),red);c.position.set(s*.55,.56,z);body.add(c)}
+  /* front: grille, square lamps, amber, bull bar, shackles, skid plate */
+  B(1.0,.2,.03,0,.95,2.06);const hm=new THREE.MeshBasicMaterial({color:new THREE.Color(4,4,3.6),toneMapped:false}),am=new THREE.MeshBasicMaterial({color:new THREE.Color(4,1.8,.2),toneMapped:false}),tl=new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,.15,.18),toneMapped:false});
+  for(const s of[-1,1]){B(.28,.2,.03,s*.6,.95,2.06,hm);B(.12,.2,.03,s*.82,.95,2.06,am);B(.14,.1,.03,s*.3,.66,2.25,am);B(.22,.5,.04,s*.8,1.0,-2.04,tl)}
+  B(1.9,.24,.22,0,.66,2.13);for(const x of[-.72,.72])B(.08,.62,.08,x,.98,2.22);B(1.5,.08,.08,0,1.27,2.22);B(1.0,.04,.6,0,.44,1.82,silver);B(1.9,.24,.2,0,.66,-2.1);
+  for(const x of[-.45,.45]){const t=new THREE.Mesh(new THREE.TorusGeometry(.07,.025,6,10),red);t.position.set(x,.58,2.26);body.add(t)}
+  /* flares, step bar, mirrors */
+  for(const z of[FW,RW])for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.TorusGeometry(WR+.04,.08,6,18,Math.PI),blk);f.rotation.y=Math.PI/2;f.position.set(s*(BW/2+.07),.42,z);body.add(f)}
+  for(const s of[-1,1]){B(.14,.06,1.4,s*(BW/2+.09),.5,0);B(.06,.26,.16,s*(BW/2+.14),1.48,1.7);B(.16,.04,.04,s*(BW/2+.06),1.4,1.72)}
+  /* side ladder */
+  for(const z of[-.36,-.08])B(.05,1.25,.05,-(BW/2+.08),1.15,z);for(let y=.62;y<1.75;y+=.2)B(.05,.04,.3,-(BW/2+.08),y,-.22);
+  /* roof rack: tubes with red straps, spare, beacons */
+  const rack=new THREE.Group();rack.position.y=1.82;body.add(rack);B(1.66,.05,.05,0,.12,1.55,blk,rack);B(1.66,.05,.05,0,.12,-1.85,blk,rack);
+  for(const x of[-.8,.8]){B(.05,.05,3.45,x,.12,-.15,blk,rack);for(const z of[1.45,.3,-.9,-1.8])B(.05,.16,.05,x,.04,z,blk,rack)}for(let z=1.3;z>-1.8;z-=.45)B(1.56,.03,.04,0,.1,z,blk,rack);
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,2.6,12),blk);tube.rotation.x=Math.PI/2;tube.position.set(.35,.3,.15);rack.add(tube);for(let z=-.9;z<=1.2;z+=.52){const st=new THREE.Mesh(new THREE.TorusGeometry(.155,.025,6,14),red);st.position.set(.35,.3,z);rack.add(st)}
+  const tube2=tube.clone();tube2.position.x=-.25;rack.add(tube2);for(let z=-.9;z<=1.2;z+=.52){const st=new THREE.Mesh(new THREE.TorusGeometry(.155,.025,6,14),red);st.position.set(-.25,.3,z);rack.add(st)}
+  const spare=new THREE.Mesh(new THREE.TorusGeometry(.36,.16,8,18),blk);spare.rotation.x=Math.PI/2;spare.position.set(0,.3,-1.4);rack.add(spare);
+  const bm2=new THREE.MeshBasicMaterial({color:new THREE.Color(4,1.6,.15),toneMapped:false});for(const[x,z]of[[-.8,1.55],[.8,1.55],[-.8,-1.85],[.8,-1.85]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),bm2);b.position.set(x,.24,z);rack.add(b)}
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(.62,.18),new THREE.MeshBasicMaterial({map:canvasTex(256,72,(x,w,h)=>{x.fillStyle='#ffd21f';x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#111';x.font='900 34px Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('OMNI KING',w/2,h/2+2)},false)}));plate.position.set(0,.66,2.245);body.add(plate);const p2=plate.clone();p2.position.set(0,.66,-2.205);p2.rotation.y=Math.PI;body.add(p2);
+  /* chunky all-terrain wheels */
+  const wheels=[],tg=new THREE.CylinderGeometry(.42,.42,.36,22);tg.rotateZ(Math.PI/2);const rg=new THREE.CylinderGeometry(.25,.25,.38,14);rg.rotateZ(Math.PI/2);
   const tm=new THREE.MeshStandardMaterial({color:'#17191c',roughness:.9}),rm=new THREE.MeshStandardMaterial({color:'#6e5a3c',metalness:.7,roughness:.35});
-  for(const[x,z]of[[.92,1.32],[-.92,1.32],[.92,-1.32],[-.92,-1.32]]){const w=new THREE.Group();w.add(new THREE.Mesh(tg,tm));w.add(new THREE.Mesh(rg,rm));for(let k=0;k<12;k++){const lug=new THREE.Mesh(new THREE.BoxGeometry(.36,.05,.09),tm);lug.position.set(0,Math.cos(k/12*6.283)*.49,Math.sin(k/12*6.283)*.49);lug.rotation.x=k/12*6.283;w.add(lug)}
-    w.children[0].castShadow=true;w.position.set(x,.5,z);g.add(w);wheels.push(w)}
-  return{g,body,wheels,pm,tz:-2.1,tx:.82,ty:1.22,offroad:1}}
+  for(const[x,z]of[[.86,FW],[-.86,FW],[.86,RW],[-.86,RW]]){const w=new THREE.Group();w.add(new THREE.Mesh(tg,tm));w.add(new THREE.Mesh(rg,rm));for(let k=0;k<14;k++){const lug=new THREE.Mesh(new THREE.BoxGeometry(.34,.05,.09),tm);lug.position.set(0,Math.cos(k/14*6.283)*.415,Math.sin(k/14*6.283)*.415);lug.rotation.x=k/14*6.283;w.add(lug)}
+    w.children[0].castShadow=true;w.position.set(x,.42,z);g.add(w);wheels.push(w)}
+  return{g,body,wheels,pm,tz:-2.05,tx:.8,ty:1.0,offroad:1}}
 const makeByCar=(id,paint)=>id===1?makeChotu(paint):id===2?makeOmni(paint):makeCar(paint);
 let car;function buildPlayer(){if(car)sc.remove(car.g);car=makeByCar(SAVE.car,PAINTS[SAVE.paint][1]);sc.add(car.g);const hl=new THREE.SpotLight('#fff3dc',MAP.lamps?(touch?40:70):0,60,.42,.5,1.6);hl.position.set(0,.8,2.1);hl.target.position.set(0,0,14);car.g.add(hl,hl.target)}
 buildPlayer();
