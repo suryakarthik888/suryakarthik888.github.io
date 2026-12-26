@@ -59,7 +59,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .pop{animation:pop .28s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{from{transform:scale(.5)}}
 .bub{position:absolute;left:0;top:0;max-width:230px;width:max-content;background:#fff;border-radius:14px;padding:6px 12px 5px;font-weight:900;font-size:16px;line-height:1.2;text-align:center}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
-.bub.mine{background:var(--sun);max-width:min(200px,36vw)}.bub.mine::after{left:auto;right:-8px;top:50%;bottom:auto;margin:-8px 0 0;border:8px solid transparent;border-left-color:var(--sun);border-right:0}
+.bub.mine{background:var(--sun);max-width:min(200px,36vw)}
+@media(max-width:700px),(max-height:500px){.bub{font-size:12px;max-width:140px;padding:4px 8px 3px;border-radius:10px;opacity:.94}.bub::after{bottom:-6px;margin-left:-6px;border-width:6px}.bub.mine{max-width:34vw}}.bub.mine::after{left:auto;right:-8px;top:50%;bottom:auto;margin:-8px 0 0;border:8px solid transparent;border-left-color:var(--sun);border-right:0}
 </style>
 <div id="hud" hidden>
   <div id="top"><div id="place">6th</div><div id="bar"></div>
@@ -339,18 +340,19 @@ function portraits(){
   ren.setPixelRatio(pr);resize()}
 
 /* ---------- talk ---------- */
-const bubs=[];
+const bubs=[],small=()=>innerWidth<700||innerHeight<500;
 function say(who,text,y=3.3,mine=false,life=2.1){
   const same=bubs.find(b=>b.who===who);if(same){same.el.remove();bubs.splice(bubs.indexOf(same),1)}
-  if(bubs.length>2){bubs[0].el.remove();bubs.shift()}
+  if(small()){life*=.8;if(!mine){const o=bubs.filter(b=>!b.mine);if(o.length){o[0].el.remove();bubs.splice(bubs.indexOf(o[0]),1)}}}
+  else if(bubs.length>2){bubs[0].el.remove();bubs.shift()}
   const el=document.createElement('div');el.className='bub'+(mine?' mine':'');el.textContent=text;$('hud').append(el);bubs.push({who,el,y,t:mine?Math.min(life,1.5):life,mine,w:el.offsetWidth,h:el.offsetHeight})}
 const pv=V();
 function moveBubs(dt){
   const W=innerWidth,H=innerHeight,used=[];
   for(let i=bubs.length-1;i>=0;i--){const b=bubs[i];b.t-=dt;b.who.getWorldPosition(pv);pv.y+=b.y;pv.project(cam);
     if(b.t<=0||pv.z>1){b.el.remove();bubs.splice(i,1);continue}
-    if(b.mine){b.who.getWorldPosition(pv);pv.y+=1.1;pv.project(cam);const px=(pv.x*.5+.5)*W,py=(-pv.y*.5+.5)*H;const x=Math.max(8,px-74-b.w),y=clamp(py-b.h/2,112,H-b.h-16);b.el.style.transform=`translate(${x}px,${y}px)`;continue}
-    let x=clamp((pv.x*.5+.5)*W,b.w/2+8,W-b.w/2-8),y=clamp((-pv.y*.5+.5)*H-b.h-6,146,H-200);
+    if(b.mine){b.who.getWorldPosition(pv);pv.y+=1.1;pv.project(cam);const px=(pv.x*.5+.5)*W,py=(-pv.y*.5+.5)*H;const sm=small(),x=Math.max(8,px-(sm?40:74)-b.w),y=clamp(py-b.h/2-(sm?70:0),112,H-b.h-16);b.el.style.transform=`translate(${x}px,${y}px)`;continue}
+    let x=clamp((pv.x*.5+.5)*W,b.w/2+8,W-b.w/2-8),y=clamp((-pv.y*.5+.5)*H-b.h-6,small()?112:146,small()?H*.36:H-200);
     for(const u of used)if(Math.abs(u.x-x)<(u.w+b.w)/2+4&&Math.abs(u.y-y)<b.h+8)y=u.y+u.h+12;used.push({x,y,w:b.w,h:b.h});
     b.el.style.transform=`translate(${x-b.w/2}px,${y}px)`}}
 let shoutT=0;function shout(a,b='',t=1.3){const e=$('shout');e.hidden=false;e.replaceChildren(a);if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');shoutT=t}
@@ -518,7 +520,7 @@ function step(dt){
     if(f.t>=.55)f.m.position.y-=(f.t-.55)*8;
     if(f.t>1.1){burst(f.m.position,5,2);sc.remove(f.m);fishes.splice(i,1)}}
   /* crowd */
-  for(const c of crowd)if(!c.told&&c.s-me.s>4&&c.s-me.s<24&&go){c.told=1;if(R()<.8&&bubs.length<3)say(c.o,line(CROWD),.6,false,1.9)}
+  for(const c of crowd)if(!c.told&&c.s-me.s>4&&c.s-me.s<24&&go){c.told=1;if(R()<(small()?.3:.8)&&bubs.length<3)say(c.o,line(CROWD),.6,false,1.9)}
   /* places and finish */
   const pl=1+riv.filter(r=>me.done?r.done&&r.done<me.done:r.s>me.s).length;if(!me.done)G.place=pl;
   if(!me.done&&me.s>=LEN){me.done=t;G.finish=2.8;G.time=G.clock;shout(G.place===1?'FIRST!':ord(G.place)+'!',G.late?'Late for standup':'On time for standup',1.6);SND.win();say(G0.guard,'ID CARD SHOW MAADI!',.2,false,2.5)}
