@@ -308,9 +308,9 @@ function buildWorld(){
   land([P(box,'#8a5a3c',0,0,0,1.6,.3,1.6),P(box,'#f4f4f4',0,.45,0,.9,.06,.9),P(box,'#f4f4f4',0,.85,-.44,.9,.8,.06),...move(person({skin:'#7d4a2c',shirt:'#2b5fa8',hair:'bald',hairc:'#1b1416',tache:'#1b1212'}),0,.5,0)],LEN-2,6.5);
   G0.guard=anchor(LEN-2,6.5,2.2);
   /* easter egg: the tech park fishing days */
-  {const FS=78,FX=9.2;land([P(box,'#c9302c',0,.15,0,2.2,.7,3.6),P(box,'#9fd3e6',0,.62,-.2,1.9,.5,1.8),P(box,'#a32420',0,.92,-.2,2,.12,2),...move(person({skin:'#8a5434',shirt:'#f2f2f2',hair:'bald',hairc:'#1b1416',tache:'#1b1212'}),0,1.0,-.2),
-    P(cyl,'#6b4a2b',-.75,2.2,-.6,.04,2.6,.04,.0,0,.75),P(cyl,'#e8e8e8',-1.75,1.45,-1.2,.01,1.4,.01),P(ball,'#9fb6bf',-1.75,.72,-1.2,.14,.13,.32),P(cone,'#9fb6bf',-1.75,.72,-.82,.14,.2,.05,PI/2)],FS,FX,-.25);
-    const g=sign(['FISHING ZONE','OUTER RING ROAD'],3.4,1.4,'#1f8a8a','#ffffff',.42);put(g,FS+3,FX+.4,2.6);g.rotation.y-=.5;sc.add(g);land([P(cyl,'#3a4650',0,1.1,0,.06,2.6,.06)],FS+3,FX+.4);G0.fishS=FS}
+  {const FS=15,FX=8.4;land([P(box,'#c9302c',0,.15,0,2.2,.7,3.6),P(box,'#9fd3e6',0,.62,-.2,1.9,.5,1.8),P(box,'#a32420',0,.92,-.2,2,.12,2),...move(person({skin:'#8a5434',shirt:'#f2f2f2',hair:'bald',hairc:'#1b1416',tache:'#1b1212'}),0,1.0,-.2),
+    P(cyl,'#6b4a2b',-.75,2.2,-.6,.04,2.6,.04,0,0,.75),P(cyl,'#e8e8e8',-1.75,1.45,-1.2,.01,1.4,.01),P(ball,'#9fb6bf',-1.75,.72,-1.2,.14,.13,.32),P(cone,'#9fb6bf',-1.75,.72,-.82,.14,.2,.05,PI/2)],FS,FX,-.25);
+    const g=sign(['FISHING ZONE','OUTER RING ROAD'],3.4,1.4,'#1f8a8a','#ffffff',.42);put(g,FS+3.5,FX+.3,2.6);g.rotation.y-=.5;sc.add(g);land([P(cyl,'#3a4650',0,1.1,0,.06,2.6,.06)],FS+3.5,FX+.3);G0.fishS=FS;G0.uncle=anchor(FS,FX,2.3)}
   train=new T.Group;for(let i=0;i<3;i++){const m=mesh([P(box,'#8a5cc9',0,0,0,2.6,2.4,11),P(box,'#2c3e50',1.31,.3,0,.04,.9,9.5),P(box,'#2c3e50',-1.31,.3,0,.04,.9,9.5),P(box,'#ffffff',0,-.85,0,2.62,.3,11.02)],false);m.position.z=i*11.6;train.add(m)}sc.add(train);
   const spin=tex(128,128,(x)=>{x.translate(64,64);for(let i=0;i<5;i++){x.strokeStyle=`rgba(255,255,255,${.75-i*.12})`;x.lineWidth=7-i;x.beginPath();for(let a=0;a<PI*3.2;a+=.1){const r=a*6+i*3;x.lineTo(Math.cos(a+i)*r*.33,Math.sin(a+i)*r*.33)}x.stroke()}x.fillStyle='#12303a';x.beginPath();x.arc(0,0,9,0,7);x.fill()});
   for(let s=300;s<LEN-80;s+=rr(150,230)){const m=new T.Mesh(new T.CircleGeometry(1.9,28),new T.MeshBasicMaterial({map:spin,transparent:true,depthWrite:false,color:'#dff4f0'}));const x=rr(-6.5,6.5);put(m,s,x,.04);m.rotation.set(-PI/2,0,0);sc.add(m);
@@ -445,6 +445,7 @@ function step(dt){
   G.t+=dt;const t=G.t;
   if(shoutT>0&&(shoutT-=dt)<=0)$('shout').hidden=true;
   if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.shown&&n<=3){G.shown=n;if(n>0){shout(String(n),['Hold your laptop bag','Camera off. Paddle on.','Standup in 2 minutes'][n-1],1);tone(440,440,.15,.3,'square')}else{shout('PUSH OFF!','Auto paddle on. Tap boost to go faster',1.2);tone(880,880,.4,.3,'square')}}}
+  if(G.count>0&&G0.uncle){if(!G.u1&&G.count<3.2){G.u1=1;say(G0.uncle,'GOING TO CATCH FISH AT ORR, MAGA!',.2,false,1.6)}else if(!G.u2&&G.count<1.5){G.u2=1;say(G0.uncle,'TODAY FISH CURRY FOR LUNCH!',.2,false,1.5)}}
   const go=G.count<=0;
   if(go&&!me.done){G.clock+=dt;const left=CLOCK-G.clock;
     if(left<=0&&!G.late){G.late=1;shout('STANDUP STARTED!','Manager: "Can you hear me?"',1.6);SND.horn()}
@@ -507,7 +508,7 @@ function step(dt){
       if(!T_.done&&Math.abs(r.s-T_.s)<1.3&&Math.abs(r.x-T_.x)<1.7&&r.alt<1){if(r===me)sink(me,null,'crash');else sink(r)}
       else if(r.ps<T_.s&&r.s>=T_.s&&r.x>lo&&r.x<hi&&!T_.surf.has(r)){T_.surf.add(r);r.vy=5.5;r.alt=.02;r.v+=4;burst(pos(r),10,3);if(r===me){shout("SURF'S UP!",'Wave from the tractor',1);say(me.g,line(ME.surf),3.3,true)}}}}
   /* fish */
-  if(go&&!G.fishSaid&&me.s>G0.fishS-14&&me.sunk<=0){G.fishSaid=1;say(me.g,'UNCLE IS FISHING ON ORR?!',3.3,true);later(1.4,()=>shout('🐟','Tech park fishing days are back',1.2))}
+  if(go&&!G.fishSaid&&me.s>G0.fishS+1&&me.sunk<=0){G.fishSaid=1;say(G0.uncle,'FISH ARE BITING TODAY, GURU!',.2,false,1.8);later(.9,()=>say(me.g,'UNCLE IS FISHING ON ORR?!',3.3,true))}
   if(go&&(G.fishT-=dt)<=0){G.fishT=rr(9,15);const near=riv.filter(r=>Math.abs(r.s-me.s)<22&&r.sunk<=0);const tg=R()<.35||!near.length?me:pick(near);
     if(tg.sunk<=0&&!tg.done){const m=mesh([P(ball,'#9fb6bf',0,0,0,.18,.17,.42),P(cone,'#9fb6bf',0,0,.5,.18,.25,.06,PI/2),P(ball,'#1b1b1b',.1,.05,-.3,.035),P(ball,'#1b1b1b',-.1,.05,-.3,.035)],false);sc.add(m);fishes.push({m,tg,t:0,side:R()<.5?-1:1,hit:0})}}
   for(let i=fishes.length-1;i>=0;i--){const f=fishes[i];f.t+=dt;const k=Math.min(f.t/.55,1),p=pos(f.tg),a=p.clone().add(V(f.side*3.2,-.2,-3));p.y+=f.tg.raft.top+1.4;
