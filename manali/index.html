@@ -468,17 +468,37 @@ function person(jacket,hat){const g=new THREE.Group();const jm=new THREE.MeshSta
   const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshStandardMaterial({color:pick(skinC),roughness:.7}));head.position.y=1.55;g.add(head);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.21,10,6,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:hat,roughness:.9}));cap.position.y=1.58;g.add(cap);
   const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.5,2,6),jm);arm.position.set(.32,1.25,0);arm.rotation.z=-2.6;g.add(arm);g.userData.arm=arm;return g}
-const crowds=[];
-{const flagC=['#ffd21f','#e53935','#2f6fe0','#2eaa4a'];const ks=[];for(let i=0;i<N;i++)ks.push([Math.abs(T[i].k),i]);ks.sort((a,b)=>b[0]-a[0]);const chosen=[];
- const NG=MAP.city?10:6,GAP=MAP.city?190:280;for(const[,i]of ks){if(i>40&&i<N-40&&chosen.every(j=>Math.min(Math.abs(i-j),N-Math.abs(i-j))>GAP))chosen.push(i);if(chosen.length>=NG)break}
- const barM=new THREE.MeshStandardMaterial({map:canvasTex(128,32,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?(MAP.city?'#16181b':'#d9262e'):(MAP.city?'#f2c21a':'#f4f6f8');x.beginPath();x.moveTo(i*16,h);x.lineTo(i*16+16,0);x.lineTo(i*16+32,0);x.lineTo(i*16+16,h);x.fill()}},false),roughness:.7}),postM=new THREE.MeshStandardMaterial({color:'#9aa1a9',metalness:.5,roughness:.5}),barG=new THREE.BoxGeometry(2.3,.42,.06),postG=new THREE.BoxGeometry(.07,1.05,.07),footG=new THREE.BoxGeometry(.07,.05,.7);
- for(const i of chosen){const s=T[i],side=T[i].k>0?-1:1,grp=new THREE.Group();const people=[];
-  const bo=MAP.city?TW/2+1.05:TW/2+4.6;for(let a=-17;a<=17;a+=2.4){const o=s.p.clone().addScaledVector(s.t,a).addScaledVector(s.r,bo*side),j=nearest(o.x,o.z,i),yy=T[j].p.y+(MAP.city?.22:.5),ry=Math.atan2(T[j].t.x,T[j].t.z);
-   const bar=new THREE.Mesh(barG,barM);bar.position.set(o.x,yy+.72,o.z);bar.rotation.y=ry+Math.PI/2;bar.castShadow=true;grp.add(bar);for(const e of[-1.1,1.1]){const q=new THREE.Mesh(postG,postM);q.position.set(o.x+T[j].t.x*e,yy+.52,o.z+T[j].t.z*e);q.rotation.y=ry;grp.add(q);const ft=new THREE.Mesh(footG,postM);ft.position.set(q.position.x,yy+.03,q.position.z);ft.rotation.y=ry+Math.PI/2;grp.add(ft)}}
-  for(let k=0;k<(MAP.city?16:12);k++){const p=person(pick(jackC),pick(jackC));const along=rr(-16,16),off=(MAP.city?TW/2+2+rr(0,1.6):TW/2+6+rr(0,3))*side;const o=s.p.clone().addScaledVector(s.t,along).addScaledVector(s.r,off);const py=s.p.y+(MAP.city?.22:.4);p.position.set(o.x,py,o.z);p.userData.by=py;p.lookAt(s.p.x,py,s.p.z);
+const crowds=[],CHEV=[];
+{const wrapD=(a,b)=>{const d=Math.abs(a-b);return Math.min(d,N-d)},safe=(x,z,m)=>{const j=nearest(x,z,null);return Math.hypot(T[j].p.x-x,T[j].p.z-z)>=m},at=(j,off)=>{j=((j%N)+N)%N;return T[j].p.clone().addScaledVector(T[j].r,off)};
+ /* sharp corners get NFS-style LED chevrons on the outside edge */
+ const ks=[];for(let i=0;i<N;i++)ks.push([Math.abs(T[i].k),i]);ks.sort((a,b)=>b[0]-a[0]);const corners=[];
+ for(const[k,i]of ks){if(k<.32)break;if(corners.every(j=>wrapD(i,j)>150))corners.push(i);if(corners.length>=9)break}
+ const chevTex=dir=>canvasTex(160,100,(x,w,h)=>{x.fillStyle='#07080a';x.fillRect(0,0,w,h);x.strokeStyle='#2a2d33';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);
+   const path=new Path2D();const c=(o)=>{const s=dir;path.moveTo(w/2+s*(o+18),12);path.lineTo(w/2+s*(o-22),h/2);path.lineTo(w/2+s*(o+18),h-12);path.lineTo(w/2+s*(o+40),h-12);path.lineTo(w/2+s*o,h/2);path.lineTo(w/2+s*(o+40),12);path.closePath()};c(-34);c(14);
+   x.fillStyle='#fff';for(let yy=8;yy<h-6;yy+=7)for(let xx=8;xx<w-6;xx+=7)if(x.isPointInPath(path,xx,yy)){x.beginPath();x.arc(xx,yy,2.6,0,7);x.fill()}},false);
+ const texL=chevTex(-1),texR=chevTex(1),postM=new THREE.MeshStandardMaterial({color:'#2a2f36',roughness:.6}),backM=new THREE.MeshStandardMaterial({color:'#121418',roughness:.7}),postG=new THREE.CylinderGeometry(.06,.06,1.5,6),backG=new THREE.BoxGeometry(1.7,1.12,.1),faceG=new THREE.PlaneGeometry(1.6,1.0);
+ const zones=[];
+ corners.forEach((i,ci)=>{const side=T[i].k>0?-1:1,off=(MAP.city?TW/2+2.4:TW/2+3.3)*side;let n=0;zones.push(i);
+  for(let d=-40;d<=40;d+=8){const j=((i+d)%N+N)%N,o=at(j,off);if(!safe(o.x,o.z,TW/2+1.4))continue;if(MAP.coastZ&&o.z>MAP.coastZ(o.x)-3)continue;
+   const g=new THREE.Group(),yy=T[j].p.y+(MAP.city?.22:.45);g.position.set(o.x,yy,o.z);
+   const pst=new THREE.Mesh(postG,postM);pst.position.y=.75;g.add(pst);const bk=new THREE.Mesh(backG,backM);bk.position.y=1.9;bk.castShadow=true;g.add(bk);
+   const m=new THREE.MeshBasicMaterial({map:T[i].k>0?texL:texR,color:new THREE.Color(.5,.16,.02),toneMapped:false});const f=new THREE.Mesh(faceG,m);f.position.set(0,1.9,.056);g.add(f);
+   g.lookAt(o.x-T[j].t.x*4-T[j].r.x*side*1.6,yy,o.z-T[j].t.z*4-T[j].r.z*side*1.6);sc.add(g);CHEV.push({m,n:n++,c:ci,i:j})}});
+ /* audiences on the straights, behind barricades that follow the road edge */
+ const flagC=['#ffd21f','#e53935','#2f6fe0','#2eaa4a'],NG=MAP.city?10:7,chosen=[];
+ for(let g=0;g<NG;g++){let i=Math.round((g+.55)*N/NG);for(let t=0;t<120;t++){const c=(i+t)%N;if(zones.every(z=>wrapD(c,z)>60)&&wrapD(c,0)>60){i=c;break}}chosen.push(i)}
+ const barM=new THREE.MeshStandardMaterial({map:canvasTex(128,32,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?(MAP.city?'#16181b':'#d9262e'):(MAP.city?'#f2c21a':'#f4f6f8');x.beginPath();x.moveTo(i*16,h);x.lineTo(i*16+16,0);x.lineTo(i*16+32,0);x.lineTo(i*16+16,h);x.fill()}},false),roughness:.7}),bpM=new THREE.MeshStandardMaterial({color:'#9aa1a9',metalness:.5,roughness:.5}),barG=new THREE.BoxGeometry(2.3,.42,.06),bpG=new THREE.BoxGeometry(.07,1.05,.07),footG=new THREE.BoxGeometry(.07,.05,.7);
+ chosen.forEach((i,gi)=>{let side=gi%2?1:-1;{const o=at(i,(TW/2+3)*side);if((MAP.coastZ&&o.z>MAP.coastZ(o.x)-28)||!safe(o.x,o.z,TW/2+2))side=-side}
+  const grp=new THREE.Group(),people=[],bo=(MAP.city?TW/2+1.05:TW/2+4.6)*side,st=Math.max(1,Math.round(2.4/SEG));
+  for(let d=-Math.round(17/SEG);d<=Math.round(17/SEG);d+=st){const j=((i+d)%N+N)%N,o=at(j,bo);if(!safe(o.x,o.z,TW/2+.9))continue;const yy=T[j].p.y+(MAP.city?.22:.5),ry=Math.atan2(T[j].t.x,T[j].t.z);
+   const bar=new THREE.Mesh(barG,barM);bar.position.set(o.x,yy+.72,o.z);bar.rotation.y=ry+Math.PI/2;bar.castShadow=true;grp.add(bar);
+   for(const e of[-1.1,1.1]){const q=new THREE.Mesh(bpG,bpM);q.position.set(o.x+T[j].t.x*e,yy+.52,o.z+T[j].t.z*e);q.rotation.y=ry;grp.add(q);const ft=new THREE.Mesh(footG,bpM);ft.position.set(q.position.x,yy+.03,q.position.z);ft.rotation.y=ry+Math.PI/2;grp.add(ft)}}
+  for(let k=0;k<(MAP.city?16:12);k++){const j=((i+Math.round(rr(-15,15)/SEG))%N+N)%N,off=(MAP.city?TW/2+2.1+rr(0,1.4):TW/2+6+rr(0,3))*side,o=at(j,off);if(!safe(o.x,o.z,TW/2+1.6))continue;
+   const p=person(pick(jackC),pick(jackC)),py=T[j].p.y+(MAP.city?.22:.4);p.position.set(o.x,py,o.z);p.userData.by=py;p.lookAt(T[j].p.x,py,T[j].p.z);
    if(R()<.35){const f=new THREE.Mesh(new THREE.PlaneGeometry(.7,.45),new THREE.MeshStandardMaterial({color:pick(flagC),side:THREE.DoubleSide}));f.position.set(.32,2.1,0);p.add(f);p.userData.flag=f}
    p.userData.ph=R()*6;grp.add(p);people.push(p)}
-  sc.add(grp);crowds.push({i,people,told:0})}}
+  if(people.length<10)return;sc.add(grp);crowds.push({i,people,told:0})})}
+function stepChev(){const t=performance.now()*.001,f=Math.floor(t*9);for(const b of CHEV){const on=((f-b.n)%5+5)%5<2,fl=Math.random()<.03?.3:1,k=(on?1:.16)*fl;b.m.color.setRGB(3.4*k,1.05*k,.12*k)}}
 
 /* ---------- landmarks: Marine Drive promenade, Vizag submarine ---------- */
 if(MAP.city==='mum'){const wm=new THREE.MeshStandardMaterial({color:'#b7b1a6',roughness:.95}),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),pts=[];
@@ -812,6 +832,9 @@ function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudi
    scL1=AC.createOscillator();scL1.type='square';scL1.frequency.value=17;const l1g=AC.createGain();l1g.gain.value=.3;scL1.connect(l1g);l1g.connect(chat.gain);scL1.start();
    scL2=AC.createOscillator();scL2.type='sawtooth';scL2.frequency.value=29;const l2g=AC.createGain();l2g.gain.value=.22;scL2.connect(l2g);l2g.connect(chat.gain);scL2.start();
    scG=AC.createGain();scG.gain.value=0;sn.connect(hp);hp.connect(pk);pk.connect(lp2);lp2.connect(chat);chat.connect(scG);scG.connect(master);sn.start()}
+  {const cs=AC.createBufferSource();cs.buffer=nb;cs.loop=true;const b1=AC.createBiquadFilter();b1.type='bandpass';b1.frequency.value=600;b1.Q.value=.7;const b2=AC.createBiquadFilter();b2.type='bandpass';b2.frequency.value=1400;b2.Q.value=1;
+   const am=AC.createGain();am.gain.value=.7;const l1=AC.createOscillator();l1.frequency.value=.7;const lg1=AC.createGain();lg1.gain.value=.2;l1.connect(lg1);lg1.connect(am.gain);l1.start();const l2=AC.createOscillator();l2.frequency.value=2.3;const lg2=AC.createGain();lg2.gain.value=.12;l2.connect(lg2);lg2.connect(am.gain);l2.start();
+   AC.crowdG=AC.createGain();AC.crowdG.gain.value=0;cs.connect(b1);cs.connect(b2);b1.connect(am);b2.connect(am);am.connect(AC.crowdG);AC.crowdG.connect(master);cs.start()}
   sqG=AC.createGain();sqG.gain.value=0;sqO.connect(sqBP);sqO2.connect(g2b);g2b.connect(sqBP);sqBP.connect(grain);grain.connect(sqG);sqG.connect(master);sqO.start();sqO2.start();
   musG=AC.createGain();musG.gain.value=SAVE.nomusic?0:.3;musG.connect(master);startMusic()}
 function startMusic(){const bpm=136,sp=60/bpm/4;let step=0,next=AC.currentTime+.1;const notes=[45,45,57,45,48,45,55,52,43,43,55,43,47,43,52,50];const chords=[[57,60,64],[55,59,62],[53,57,60],[52,55,59]];
@@ -825,8 +848,17 @@ function startMusic(){const bpm=136,sp=60/bpm/4;let step=0,next=AC.currentTime+.
     if(s%2===1)hit(next,mtof(chords[bar][(s>>1)%3]+12),mtof(chords[bar][(s>>1)%3]+12),sp*.8,.03,'square');
     step++;next+=sp}setTimeout(tick,50)})()}
 function whistle(){if(!AC||muted)return;const t=AC.currentTime;for(let r=0;r<2;r++){const o=AC.createOscillator(),g=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.value=2900+r*350;lf.frequency.value=28;lg.gain.value=120;lf.connect(lg);lg.connect(o.frequency);const t0=t+r*.32;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.05,t0+.03);g.gain.setValueAtTime(.05,t0+.22);g.gain.linearRampToValueAtTime(.0001,t0+.28);o.connect(g);g.connect(AC.master);o.start(t0);lf.start(t0);o.stop(t0+.3);lf.stop(t0+.3)}}
-function cheer(){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=AC.noise;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;f.Q.value=.7;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+1.6);s.connect(f);f.connect(g);g.connect(AC.master);s.start(t);s.stop(t+1.7);
-  const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(2400,t+.1);o.frequency.linearRampToValueAtTime(3200,t+.35);o.frequency.linearRampToValueAtTime(2200,t+.6);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.05,t+.15);og.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(og);og.connect(AC.master);o.start(t+.1);o.stop(t+.75)}
+function cheer(){if(!AC||muted)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=1;out.connect(AC.master);
+  /* roar swell */
+  for(const[fq,q,amp]of[[650,.8,.32],[1500,1.1,.16],[320,.9,.18]]){const s=AC.createBufferSource();s.buffer=AC.noise;s.playbackRate.value=rr(.9,1.1);const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(fq*.8,t);f.frequency.linearRampToValueAtTime(fq*1.15,t+.9);f.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.35);g.gain.setValueAtTime(amp,t+1.1);g.gain.exponentialRampToValueAtTime(.001,t+2.6);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+2.7)}
+  /* voices: "wooo" / "heyyy" shouts through vowel formants */
+  for(let v=0;v<9;v++){const t0=t+rr(0,.9),dur=rr(.45,1.1),o=AC.createOscillator();o.type='sawtooth';const base=rr(170,340);o.frequency.setValueAtTime(base,t0);o.frequency.linearRampToValueAtTime(base*rr(1.2,1.6),t0+dur*.35);o.frequency.linearRampToValueAtTime(base*rr(.85,1.1),t0+dur);
+   const vib=AC.createOscillator(),vg=AC.createGain();vib.frequency.value=rr(5,7);vg.gain.value=base*.03;vib.connect(vg);vg.connect(o.frequency);
+   const ee=R()<.4,f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();f1.type=f2.type='bandpass';f1.frequency.value=ee?330:rr(560,760);f2.frequency.value=ee?2100:rr(1000,1250);f1.Q.value=f2.Q.value=6;
+   const g=AC.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(rr(.05,.09),t0+.07);g.gain.setValueAtTime(rr(.04,.07),t0+dur*.7);g.gain.linearRampToValueAtTime(0,t0+dur);
+   o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);g.connect(out);o.start(t0);vib.start(t0);o.stop(t0+dur+.05);vib.stop(t0+dur+.05)}
+  /* claps */
+  for(let c=0;c<26;c++){const t0=t+rr(.1,1.8),s=AC.createBufferSource();s.buffer=AC.noise;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=rr(1200,2200);f.Q.value=1.4;const g=AC.createGain();g.gain.setValueAtTime(rr(.08,.16),t0);g.gain.exponentialRampToValueAtTime(.001,t0+.05);s.connect(f);f.connect(g);g.connect(out);s.start(t0,rr(0,1.5));s.stop(t0+.06)}}
 function vroom(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';
   o.frequency.setValueAtTime(55,t);o.frequency.exponentialRampToValueAtTime(260,t+.45);o.frequency.exponentialRampToValueAtTime(150,t+.75);o.frequency.exponentialRampToValueAtTime(330,t+1.15);o.frequency.exponentialRampToValueAtTime(90,t+1.8);
   o2.frequency.setValueAtTime(27,t);o2.frequency.exponentialRampToValueAtTime(130,t+.45);o2.frequency.exponentialRampToValueAtTime(75,t+.75);o2.frequency.exponentialRampToValueAtTime(165,t+1.15);o2.frequency.exponentialRampToValueAtTime(45,t+1.8);
@@ -897,7 +929,7 @@ function step(dt){
   if(S.drift&&spd>10)puff(car.wheels[2+(Math.random()<.5?0:1)].getWorldPosition(new THREE.Vector3()),{x:-S.vx,z:-S.vz},2);
   car.g.updateMatrixWorld();tails.forEach((tr,k)=>{const p=new THREE.Vector3((k?-1:1)*(car.tx||.62),car.ty||.72,car.tz||-2.3).applyMatrix4(car.g.matrixWorld);if(tr.hist.length&&tr.hist[0].distanceTo(p)>4)tr.hist.length=0;tr.hist.unshift(p);if(tr.hist.length>4)tr.hist.pop();const h=tr.hist,n=h.length;
     for(let i=0;i<4;i++){const a=h[Math.min(i,n-1)];const wd=.06*(1-i/4);tr.pos.set([a.x,a.y+wd,a.z,a.x,a.y-wd,a.z],i*6)}tr.g.attributes.position.needsUpdate=true});
-  stepRivals(dt,go);stepBikes(dt);stepCrowds(dt);stepTraffic(dt);
+  stepRivals(dt,go);stepBikes(dt);stepCrowds(dt);stepTraffic(dt);stepChev();
   if(!S.done)S.place=1+riv.filter(r=>r.prog>S.prog).length;
   const g=Math.min(5,1+Math.floor(spd/14));S.gear=g;S.rpm=clamp(.25+(spd/14-(g-1))*.75,0,1);
   if(AC){const f=60+S.rpm*150+g*6;eng.frequency.setTargetAtTime(f,AC.currentTime,.04);eng2.frequency.setTargetAtTime(f*.5,AC.currentTime,.04);lp.frequency.setTargetAtTime(500+S.rpm*1800,AC.currentTime,.05);engG.gain.setTargetAtTime(.07+S.rpm*.05,AC.currentTime,.1);
@@ -905,6 +937,7 @@ function step(dt){
     scrG.gain.setTargetAtTime(S.drift?clamp(sl*.12,0,.05):0,now,.06);
     sqO.frequency.setTargetAtTime(f0,now,.12);sqO2.frequency.setTargetAtTime(f0*2.01,now,.12);AC.sqBP.frequency.setTargetAtTime(f0*1.05,now,.12);
     sqG.gain.setTargetAtTime(S.drift&&spd>10?clamp(.05+sl*.35,0,.2):0,now,S.drift?.05:.12);
+    {let dm=1e9;for(const c of crowds){let d=Math.abs(S.idx-c.i);d=Math.min(d,N-d);dm=Math.min(dm,d*SEG)}AC.crowdG&&AC.crowdG.gain.setTargetAtTime(mode==='race'?.2*sstep(150,12,dm):0,now,.25)}
     const scr=S.drift&&spd>6?clamp(.08+sl*.5,0,.3):0;scG.gain.setTargetAtTime(scr*(.85+Math.random()*.3),now,S.drift?.03:.09);scL1.frequency.setTargetAtTime(11+spd*.35+Math.random()*4,now,.05);scL2.frequency.setTargetAtTime(21+spd*.5,now,.08)}}
 function stepRivals(dt,go){for(const r of riv){
   const i=Math.floor(r.s)%N,k=T[i].k,ak=Math.abs(k);
@@ -932,7 +965,7 @@ function stepBikes(dt){for(const b of bikes){b.s=(b.s+19*dt/SEG)%N;const i=Math.
   if(b.k===0&&dd<16&&(b.told-=dt)<=0&&mode==='race'){b.told=7;bubble(b.g,pick(BIKE_LINES),1.8,2.4)}}}
 function stepCrowds(dt){const now=performance.now()*.001;for(const c of crowds){let d=S.idx-c.i;if(d>N/2)d-=N;if(d<-N/2)d+=N;const near=Math.abs(d)<60;
   c.people.forEach(p=>{const u=p.userData;const e=near?1:.25;p.position.y=(u.by||p.position.y)+Math.max(0,Math.sin(now*9+u.ph))*.14*e;u.arm.rotation.z=-2.6+Math.sin(now*10+u.ph)*.5*e;if(u.flag)u.flag.rotation.y=Math.sin(now*6+u.ph)*.6});
-  if(mode==='race'&&d>-34&&d<-10&&!c.told){c.told=1;cheer();whistle();const L=MAP.cheers||(S.drift?['WAAH! KYA DRIFT!','ONE MORE TIME!','DRIFT KING!','GO GO GO!','PHEEEET!']:['CHALO CHALO!','GO GO GO!','JALDI KARO!','PHEEEET!']);bubble(c.people[3],pick(L),1.6,2.4);setTimeout(()=>{if(mode==='race')bubble(c.people[9],pick(L.concat(['GO GO GO!'])),1.4,2.2)},380)}
+  if(mode==='race'&&d>-34&&d<-10&&!c.told){c.told=1;cheer();whistle();const L=MAP.cheers||(S.drift?['WAAH! KYA DRIFT!','ONE MORE TIME!','DRIFT KING!','GO GO GO!','PHEEEET!']:['CHALO CHALO!','GO GO GO!','JALDI KARO!','PHEEEET!']);bubble(c.people[3],pick(L),1.6,2.4);setTimeout(()=>{if(mode==='race')bubble(c.people[c.people.length-2],pick(L.concat(['GO GO GO!'])),1.4,2.2)},380)}
   if(d>200)c.told=0}}
 function bank(){if(!S.drift&&!S.dScore)return;const pts=Math.round(S.dScore*S.mult);S.drift=0;if(pts>20){S.total+=pts;S.bestDrift=Math.max(S.bestDrift,pts);say(`${pick(NICE)} +${pts}`,1.1)}S.dScore=0;S.mult=1}
 crowds.forEach(c=>c.people.forEach(p=>p.userData.by=p.position.y));
@@ -1132,6 +1165,6 @@ else{openGarage();setTimeout(()=>$('loader').hidden=true,auto?500:700)}
 let last=performance.now();
 function loop(now){const dt=Math.min((now-last)/1000,1/20);last=now;if(!$('loader').hidden)drawLoader(dt);if(!window.__hold){if(mode==='race')step(dt);else if(mode==='garage')stepBikes(dt);draw(dt)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.GG={TRAF,FLY,T,N,cam,gsc,rp,comp,CARS,turn,get S(){return S},step,draw,startRace,openGarage,get mode(){return mode},keys,tch,riv,SAVE,finish};
+window.GG={CHEV,crowds,TRAF,FLY,T,N,cam,gsc,rp,comp,CARS,turn,get S(){return S},step,draw,startRace,openGarage,get mode(){return mode},keys,tch,riv,SAVE,finish};
 </script>
 </body></html>
