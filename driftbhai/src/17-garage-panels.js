@@ -78,6 +78,12 @@
   }
 })();
 ['nitro', 'rocket', 'kachra', 'nimbu', 'engine', 'tyre'].forEach(k => ICON(k));
+/* decode every icon image now so showing one mid-race costs nothing */
+for (const k in ICR) {
+  const im = new Image();
+  im.src = ICR[k];
+  im.decode && im.decode().catch(() => {});
+}
 if (icRen) {
   icRen.dispose();
   icRen.forceContextLoss();

@@ -4988,22 +4988,38 @@ const pwS = {held: null, roll: 0, rockets: [], piles: [], boxes: [], sparks: [],
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  for (let k = 0; k < 140; k++) {
-    const s = new THREE.Sprite(sm.clone());
-    s.visible = false;
-    sc.add(s);
-    pwS.sparks.push({s, t: 9, life: 0});
-  }
 }
-const spark = (p, v, col, life = 0.6, size = 0.5) => {
-  const o = pwS.sparks.find(q => q.t >= q.life) || pwS.sparks[(Math.random() * pwS.sparks.length) | 0];
-  o.s.position.copy(p);
-  o.v = v;
+/* sparks: ONE particle system (one draw, one material) instead of 140 sprites */
+const SPK = 160,
+  spkP = new Float32Array(SPK * 3).fill(-999),
+  spkC = new Float32Array(SPK * 3),
+  spkG = new THREE.BufferGeometry();
+spkG.setAttribute('position', new THREE.BufferAttribute(spkP, 3));
+spkG.setAttribute('color', new THREE.BufferAttribute(spkC, 3));
+const spkPts = new THREE.Points(
+  spkG,
+  new THREE.PointsMaterial({
+    size: 0.6,
+    map: flakeTex,
+    vertexColors: true,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+spkPts.frustumCulled = false;
+sc.add(spkPts);
+for (let k = 0; k < SPK; k++) pwS.sparks.push({i: k, t: 9, life: 0, v: new THREE.Vector3(), c: new THREE.Color()});
+const spark = (p, v, col, life = 0.6) => {
+  const o = pwS.sparks.find(q => q.t >= q.life) || pwS.sparks[(Math.random() * SPK) | 0];
+  spkP[o.i * 3] = p.x;
+  spkP[o.i * 3 + 1] = p.y;
+  spkP[o.i * 3 + 2] = p.z;
+  o.v.copy(v);
   o.t = 0;
   o.life = life;
-  o.size = size;
-  o.s.material.color.set(col);
-  o.s.visible = true;
+  o.c.set(col);
+  o.on = true;
 };
 function pwSound(kind) {
   if (!AC || muted) return;
@@ -5450,17 +5466,31 @@ function stepPower(dt) {
       } else pwS.rivCd = 3;
     }
   }
+  let live = false;
   for (const o of pwS.sparks) {
     if (o.t >= o.life) {
-      o.s.visible = false;
+      if (o.on) {
+        o.on = false;
+        spkP[o.i * 3 + 1] = -999;
+        live = true;
+      }
       continue;
     }
+    live = true;
     o.t += dt;
     o.v.y -= 9 * dt;
-    o.s.position.addScaledVector(o.v, dt);
-    const k = 1 - o.t / o.life;
-    o.s.scale.setScalar(o.size * (0.4 + k));
-    o.s.material.opacity = k;
+    const j = o.i * 3,
+      k = 1 - o.t / o.life;
+    spkP[j] += o.v.x * dt;
+    spkP[j + 1] += o.v.y * dt;
+    spkP[j + 2] += o.v.z * dt;
+    spkC[j] = o.c.r * k;
+    spkC[j + 1] = o.c.g * k;
+    spkC[j + 2] = o.c.b * k;
+  }
+  if (live) {
+    spkG.attributes.position.needsUpdate = true;
+    spkG.attributes.color.needsUpdate = true;
   }
 }
 
@@ -6657,6 +6687,12 @@ function finish() {
   }
 })();
 ['nitro', 'rocket', 'kachra', 'nimbu', 'engine', 'tyre'].forEach(k => ICON(k));
+/* decode every icon image now so showing one mid-race costs nothing */
+for (const k in ICR) {
+  const im = new Image();
+  im.src = ICR[k];
+  im.decode && im.decode().catch(() => {});
+}
 if (icRen) {
   icRen.dispose();
   icRen.forceContextLoss();
@@ -7126,14 +7162,12 @@ try {
   sessionStorage.removeItem('md-auto');
 } catch {}
 reset();
+audio(); // build every sound during loading; it stays silent until the first tap resumes it
 mode = 'garage';
 riv.forEach(ghostInit);
 {
   const tr = launch2(new THREE.Vector3(0, -500, 0), riv[0], 'w');
   dropPile(T[0].p.x, T[0].p.z, 'w');
-  const sp0 = pwS.sparks[0];
-  sp0.s.visible = true;
-  sp0.s.position.set(0, -500, 0);
   try {
     ren.compile(sc, cam);
     ren.compile(gsc, cam);
@@ -7153,7 +7187,6 @@ riv.forEach(ghostInit);
       })
     );
   } catch {}
-  sp0.s.visible = false;
   pwS.rockets.forEach(r => sc.remove(r.g));
   pwS.rockets.length = 0;
   pwS.piles.forEach(p => sc.remove(p.g));

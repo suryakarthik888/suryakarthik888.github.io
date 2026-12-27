@@ -7,14 +7,12 @@ try {
   sessionStorage.removeItem('md-auto');
 } catch {}
 reset();
+audio(); // build every sound during loading; it stays silent until the first tap resumes it
 mode = 'garage';
 riv.forEach(ghostInit);
 {
   const tr = launch2(new THREE.Vector3(0, -500, 0), riv[0], 'w');
   dropPile(T[0].p.x, T[0].p.z, 'w');
-  const sp0 = pwS.sparks[0];
-  sp0.s.visible = true;
-  sp0.s.position.set(0, -500, 0);
   try {
     ren.compile(sc, cam);
     ren.compile(gsc, cam);
@@ -34,7 +32,6 @@ riv.forEach(ghostInit);
       })
     );
   } catch {}
-  sp0.s.visible = false;
   pwS.rockets.forEach(r => sc.remove(r.g));
   pwS.rockets.length = 0;
   pwS.piles.forEach(p => sc.remove(p.g));
