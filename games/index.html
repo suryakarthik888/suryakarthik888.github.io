@@ -2,84 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Games · Surya Karthik</title>
-<meta name="description" content="Devlog of browser games by Surya Karthik: Drift Bhai, Float to Office, Monkey Raid, Auto Rush and more. Free to play, no install.">
-<meta name="author" content="Surya Karthik">
-<meta property="og:title" content="Games · Surya Karthik">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · Surya Karthik Kanta</title>
+<meta name="description" content="Browser games by Surya Karthik Kanta: Drift Bhai, Float to Office, Monkey Raid, Auto Rush and more. Free to play, no install.">
+<meta name="author" content="Surya Karthik Kanta">
+<meta property="og:title" content="Games · Surya Karthik Kanta">
 <meta property="og:description" content="Desi browser games I build after work. Tap and play.">
 <meta property="og:image" content="https://suryakarthik888.github.io/games/thumbs/drift.jpg">
-<meta name="theme-color" content="#0b1118">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%23FF8A1F%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:'KanitX';src:url(../driftbhai/kanit-900i.woff2) format('woff2');font-weight:900;font-style:italic;font-display:swap}
-@font-face{font-family:'Unbounded';src:url(../driftbhai/unbounded-700.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Unbounded';src:url(../driftbhai/unbounded-900.woff2) format('woff2');font-weight:900;font-display:swap}
-:root{--bg:#0b1118;--card:#131c26;--line:#ffffff14;--mute:#9fb0c2;--yel:#ffd21f;--grn:#5dff2e;--cy:#3ef0ff}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(120% 60% at 50% -10%,#18304a 0%,var(--bg) 60%) fixed,var(--bg);color:#fff;font:500 15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1040px,100%);margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px 60px}
+/* same design tokens as the homepage */
+:root{--ink:#1F1D26;--ink2:#4A4757;--muted:#6E6A78;--soft:#8E8A97;--line:#ECEAF0;--orange:#FF8A1F;--orange-lip:#D96A00;--green:#1E9058;--bg:#FFFFFF}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;overflow-x:clip}
+a,button{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.acc{white-space:nowrap;font-family:Caveat,cursive;font-weight:700;font-size:1.25em;line-height:.8;color:var(--orange)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
 
-/* top bar */
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.back{font:700 13px Inter,sans-serif;color:var(--mute);display:flex;align-items:center;gap:6px}
-.back:hover{color:#fff}
-.xbtn{font:700 13px Inter,sans-serif;padding:8px 14px;border-radius:99px;background:#fff;color:#0b1118}
+/* nav (same pill as homepage) */
+nav.pill{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;height:56px;width:560px;border-radius:999px;background:var(--ink);box-shadow:0 14px 24px -10px rgba(31,29,38,.45);display:flex;align-items:center;overflow:hidden}
+nav.pill .mark{flex:0 0 40px;height:40px;margin-left:8px;border-radius:999px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;text-decoration:none}
+nav.pill .who{margin-left:12px;font-weight:700;font-size:15px;color:#fff;white-space:nowrap}
+nav.pill .sp{flex:1}
+nav.pill .lk{color:rgba(255,255,255,.75);text-decoration:none;font-weight:600;font-size:14px;margin:0 14px;white-space:nowrap}
+nav.pill .lk:hover,nav.pill .lk[aria-current]{color:#fff}
+nav.pill .cv{flex:0 0 auto;margin:0 8px 0 10px;height:40px;padding:0 18px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;display:inline-flex;align-items:center;white-space:nowrap}
+nav.pill .hb{display:none;flex:0 0 40px;height:40px;margin:0 8px 0 10px;border:0;border-radius:999px;background:#fff;cursor:pointer;position:relative}
+nav.pill .hb i{position:absolute;left:12px;width:16px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+nav.pill .hb i:nth-child(1){top:14px}nav.pill .hb i:nth-child(2){top:19px}nav.pill .hb i:nth-child(3){top:24px}
+nav.pill .hb[aria-expanded="true"] i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+nav.pill .hb[aria-expanded="true"] i:nth-child(2){opacity:0}
+nav.pill .hb[aria-expanded="true"] i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+#mmenu{display:none}
 
-/* H1: same sticker style as Drift Bhai */
-.h1{font-family:KanitX,Inter,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:.01em;
-  background:linear-gradient(180deg,#fff 0%,#f2f5fa 38%,#9aa6b8 40%,#e9eef5 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:1.2px #ffffffb0;filter:url(#stk);display:inline-block;transform:rotate(-4deg) skewX(-8deg);padding:10px 22px}
-.h1 span{display:block;margin-left:.45em;background:linear-gradient(180deg,#f4ffd6 0%,#c8ff1a 40%,#5dff2e 42%,#16c94a 72%,#7dff5a 100%);-webkit-background-clip:text;background-clip:text}
-.hero{margin:34px 0 8px}
-.hero .h1{font-size:clamp(52px,15vw,96px)}
-.sub{color:var(--mute);font-size:15px;max-width:520px;margin-top:6px}
+/* buttons (same as homepage) */
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 26px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;background:var(--orange);color:#fff;box-shadow:0 5px 0 var(--orange-lip);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--orange-lip)}
 
-/* filters (real buttons) */
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 22px}
-.filters button{font:700 13px Inter,sans-serif;color:#cfd8e2;background:#ffffff0d;border:1px solid var(--line);padding:8px 14px;border-radius:99px;cursor:pointer}
-.filters button[aria-pressed="true"]{background:var(--yel);color:#1a1300;border-color:var(--yel)}
+/* page head */
+.head{padding:140px 0 8px}
+.sec-h{margin:0;font-weight:800;font-size:clamp(40px,5vw,60px);line-height:1.05;letter-spacing:-.035em}
+.lead{margin:18px 0 0;font-size:18px;line-height:1.6;color:var(--muted);max-width:520px}
+
+/* filters: real toggle buttons */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:32px 0 28px}
+.filters button{font:700 14px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);height:40px;padding:0 18px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #E3E0E8}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 3px 0 #000}
 
 /* posts */
-.post{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
-.post img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0e151d}
-.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-.meta{display:flex;gap:8px;align-items:center;font:700 11px Unbounded,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.meta .tag{color:var(--cy)}
-.title{font:900 20px/1.15 Unbounded,Inter,sans-serif;letter-spacing:-.02em}
-.story{color:#c9d4df;font-size:14px}
-.new{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#dfe7ef}
-.new li{position:relative;padding-left:16px}
-.new li::before{content:'';position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--grn)}
-.newh{font:700 11px Unbounded,Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--grn);margin-top:2px}
-.play{margin-top:auto;align-self:flex-start;font:900 italic 16px KanitX,Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#1a1300;background:linear-gradient(180deg,#ffe066,#ffc61a);padding:10px 22px;border-radius:12px;transform:skewX(-8deg);box-shadow:0 4px 0 #b48f00;transition:transform .08s}
-.play:active{transform:skewX(-8deg) translateY(3px);box-shadow:0 1px 0 #b48f00}
+.post{background:var(--t,#FFF4E8);border:1px solid rgba(31,29,38,.06);border-radius:32px;overflow:hidden;display:flex;flex-direction:column}
+.post img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid rgba(31,29,38,.06)}
+.body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;gap:10px;align-items:center;font-weight:600;font-size:13px;color:var(--soft)}
+.meta .tag{color:var(--ink2)}
+.meta .tag::before{content:'·';margin-right:10px;color:var(--soft)}
+.title{margin:0;font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.035em}
+.story{margin:0;font-size:16px;line-height:1.55;color:var(--ink2)}
+.newh{margin:4px 0 0;font-weight:700;font-size:13px;color:var(--green)}
+.new{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--ink2)}
+.new li{position:relative;padding-left:18px}
+.new li::before{content:'';position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:3px;background:var(--green)}
+.post .btn{margin-top:auto;align-self:flex-start}
+.badge{align-self:flex-start;font-family:Caveat,cursive;font-weight:700;font-size:22px;line-height:1;color:var(--orange)}
 .feat{display:grid;grid-template-columns:1.25fr 1fr}
-.feat img{aspect-ratio:auto;height:100%;min-height:280px}
-.feat .body{padding:24px 26px}
-.feat .title{font-size:28px}
-.feat .story{font-size:15px}
-.badge{align-self:flex-start;font:700 11px Unbounded,Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0b1118;background:var(--grn);padding:4px 9px;border-radius:6px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.feat img{aspect-ratio:auto;height:100%;min-height:340px;border-bottom:0;border-right:1px solid rgba(31,29,38,.06)}
+.feat .body{padding:40px 40px 40px}
+.feat .title{font-size:44px;letter-spacing:-.04em}
+.feat .story{font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
 .post[hidden]{display:none}
-.foot{margin-top:40px;text-align:center;color:var(--mute);font-size:13px}
-.foot a{color:#fff;font-weight:700}
-@media (max-width:760px){.feat{grid-template-columns:1fr}.feat img{min-height:0;aspect-ratio:16/9}.grid{grid-template-columns:1fr}.feat .title{font-size:24px}}
+.foot{margin:64px 0 48px;text-align:center;color:var(--muted);font-size:15px}
+.foot a{color:var(--ink);font-weight:700;text-underline-offset:4px}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px}
+  nav.pill{width:calc(100vw - 32px);max-width:420px}
+  nav.pill .lk,nav.pill .cv{display:none}
+  nav.pill .hb{display:block}
+  #mmenu{display:flex;flex-direction:column;gap:2px;position:fixed;top:84px;left:50%;width:calc(100vw - 32px);max-width:420px;padding:10px;border-radius:24px;background:var(--ink);box-shadow:0 18px 30px -12px rgba(31,29,38,.5);z-index:49;opacity:0;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .2s,transform .2s}
+  #mmenu.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  #mmenu a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+  #mmenu a span{opacity:.5}
+  #mmenu a.mres{justify-content:center;margin-top:6px;background:#fff;color:var(--ink);border-radius:999px}
+  .head{padding-top:116px}
+  .feat{grid-template-columns:1fr}
+  .feat img{min-height:0;aspect-ratio:16/9;border-right:0;border-bottom:1px solid rgba(31,29,38,.06)}
+  .feat .body{padding:24px 24px 28px}
+  .feat .title{font-size:34px}
+  .grid{grid-template-columns:1fr;gap:20px}
+  .post{border-radius:28px}
+}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="stk" x="-25%" y="-40%" width="150%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d1"/><feFlood flood-color="#0b0d24"/><feComposite in2="d1" operator="in" result="dark"/><feMorphology in="SourceAlpha" operator="dilate" radius="6.5" result="d2"/><feFlood flood-color="#ffffff"/><feComposite in2="d2" operator="in" result="light"/><feOffset in="light" dy="5" result="lo"/><feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="lo" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="light"/><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
-<div class="wrap">
-  <header class="top">
-    <a class="back" href="../">← Surya Karthik</a>
-    <a class="xbtn" href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">Follow on X</a>
+<nav class="pill open" aria-label="Main">
+  <a class="mark" href="../" aria-label="Back to top">S</a>
+  <span class="who">Surya</span>
+  <span class="sp"></span>
+  <a class="lk" href="../#work">Work</a>
+  <a class="lk" href="./" aria-current="page">Games</a>
+  <a class="lk" href="../#about">About</a>
+  <a class="lk" href="../#contact">Contact</a>
+  <a class="cv" href="https://drive.google.com/file/d/1Qa9bWIZ3qiVNyTfRc2nbVvtYRTR9qzdO/view?usp=sharing" target="_blank" rel="noopener">Resume</a>
+  <button class="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu"><i></i><i></i><i></i></button>
+</nav>
+<div id="mmenu" aria-hidden="true">
+  <a href="../#work">Work <span aria-hidden="true">→</span></a>
+  <a href="./" aria-current="page">Games <span aria-hidden="true">→</span></a>
+  <a href="../#about">About <span aria-hidden="true">→</span></a>
+  <a href="../#contact">Contact <span aria-hidden="true">→</span></a>
+  <a class="mres" href="https://drive.google.com/file/d/1Qa9bWIZ3qiVNyTfRc2nbVvtYRTR9qzdO/view?usp=sharing" target="_blank" rel="noopener">Resume ↗</a>
+</div>
+<main class="wrap">
+  <header class="head">
+    <h1 class="sec-h">Game <span class="acc">devlog</span></h1>
+    <p class="lead">Desi browser games I build after work. Free, no install. Tap and play.</p>
   </header>
-
-  <section class="hero">
-    <h1 class="h1">Game<span>Devlog</span></h1>
-    <p class="sub">Desi browser games I build after work. Free, no install. Tap and play.</p>
-  </section>
-
   <nav class="filters" aria-label="Filter games">
     <button aria-pressed="true" data-f="all">All</button>
     <button aria-pressed="false" data-f="racing">Racing</button>
@@ -89,7 +132,7 @@ a{color:inherit;text-decoration:none}
     <button aria-pressed="false" data-f="toy">Toys</button>
   </nav>
 
-  <article class="post feat" data-tags="racing desi">
+  <article style="--t:#FFF4E8" class="post feat" data-tags="racing desi">
     <img src="thumbs/drift.jpg" alt="Drift Bhai: blue car racing on the Vizag beach road past the submarine museum" width="960" height="540">
     <div class="body">
       <span class="badge">Latest</span>
@@ -102,12 +145,12 @@ a{color:inherit;text-decoration:none}
         <li>Power-ups: Nitro Chai, Diwali Rocket, Kachra Dump, Nimbu-Mirchi</li>
         <li>3 cars: Chotu, Knapper, King</li>
       </ul>
-      <a class="play" href="../driftbhai/">Play</a>
+      <a class="btn" href="../driftbhai/">Play</a>
     </div>
   </article>
 
   <div class="grid">
-    <article class="post" data-tags="racing desi">
+    <article style="--t:#F6F0FE" class="post" data-tags="racing desi">
       <img src="thumbs/float.jpg" alt="Float to Office title screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-25">25 Dec 2026</time><span class="tag">Racing</span></div>
@@ -115,21 +158,21 @@ a{color:inherit;text-decoration:none}
         <p class="story">Bangalore rain turned ORR into a river. Paddle to office before standup. Splash your rivals.</p>
         <p class="newh">What's new</p>
         <ul class="new"><li>Fishing uncle easter egg at RMZ</li><li>Auto paddle + boost</li></ul>
-        <a class="play" href="../float/">Play</a>
+        <a class="btn" href="../float/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="arcade">
+    <article style="--t:#EAF7F0" class="post" data-tags="arcade">
       <img src="thumbs/jingle.jpg" alt="Jingle Dash title screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-22">22 Dec 2026</time><span class="tag">Arcade</span></div>
         <h2 class="title">Jingle Dash</h2>
         <p class="story">Christmas week special. Steer Santa's sleigh downhill and outrun the snow wave.</p>
-        <a class="play" href="../jingle/">Play</a>
+        <a class="btn" href="../jingle/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="arcade">
+    <article style="--t:#EEF4FF" class="post" data-tags="arcade">
       <img src="thumbs/raid.jpg" alt="Monkey Raid start screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-18">18 Dec 2026</time><span class="tag">Arcade</span></div>
@@ -137,31 +180,31 @@ a{color:inherit;text-decoration:none}
         <p class="story">It started as a video post. Then I made it a game. Lead the monkey gang, steal every banana.</p>
         <p class="newh">What's new</p>
         <ul class="new"><li>3 levels, giants and a crowned boss</li><li>Banana shop upgrades</li></ul>
-        <a class="play" href="../raid/">Play</a>
+        <a class="btn" href="../raid/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="racing desi">
+    <article style="--t:#FFF0F3" class="post" data-tags="racing desi">
       <img src="thumbs/drive.jpg" alt="Desi Drive start screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-18">18 Dec 2026</time><span class="tag">Racing</span></div>
         <h2 class="title">Desi Drive</h2>
         <p class="story">City to city: Bengaluru, Hyderabad, Delhi, Marine Drive. Beat the clock, fill your NOS.</p>
-        <a class="play" href="../drive/">Play</a>
+        <a class="btn" href="../drive/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="designer">
+    <article style="--t:#FFF8DD" class="post" data-tags="designer">
       <img src="thumbs/centre.jpg" alt="Deck the Sleigh start screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-17">17 Dec 2026</time><span class="tag">For designers · Daily</span></div>
         <h2 class="title">Deck the Sleigh</h2>
         <p class="story">A daily test of your designer eye. Put every decoration dead centre. No guides, no snapping.</p>
-        <a class="play" href="../centre/">Play</a>
+        <a class="btn" href="../centre/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="arcade desi">
+    <article style="--t:#EAF7F0" class="post" data-tags="arcade desi">
       <img src="thumbs/rush.jpg" alt="Auto Rush start screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-17">17 Dec 2026</time><span class="tag">Arcade · Daily</span></div>
@@ -169,54 +212,58 @@ a{color:inherit;text-decoration:none}
         <p class="story">Dodge Bangalore traffic in an auto. 3 lives. Can you make the daily top 10?</p>
         <p class="newh">What's new</p>
         <ul class="new"><li>Night ride after 5 km</li><li>All-time top 10</li></ul>
-        <a class="play" href="../rush/">Play</a>
+        <a class="btn" href="../rush/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="toy desi">
+    <article style="--t:#F6F0FE" class="post" data-tags="toy desi">
       <img src="thumbs/auto.jpg" alt="Desi Auto spinning toy" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-16">16 Dec 2026</time><span class="tag">Toy</span></div>
         <h2 class="title">Desi Auto</h2>
         <p class="story">A tiny auto rickshaw made of 22 stacked slices. Drag to spin it.</p>
-        <a class="play" href="../auto/">Play</a>
+        <a class="btn" href="../auto/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="designer">
+    <article style="--t:#FFF4E8" class="post" data-tags="designer">
       <img src="thumbs/font.jpg" alt="Guess the Font start screen" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-15">15 Dec 2026</time><span class="tag">For designers · Daily</span></div>
         <h2 class="title">Guess the Font</h2>
         <p class="story">10 rounds, 8 seconds each. New fonts every day, one try only.</p>
-        <a class="play" href="../font/">Play</a>
+        <a class="btn" href="../font/">Play</a>
       </div>
     </article>
 
-    <article class="post" data-tags="toy desi">
+    <article style="--t:#EEF4FF" class="post" data-tags="toy desi">
       <img src="thumbs/khaana.jpg" alt="Khaana Kya Khaun food wheel" loading="lazy" width="720" height="450">
       <div class="body">
         <div class="meta"><time datetime="2026-12-14">14 Dec 2026</time><span class="tag">Toy</span></div>
         <h2 class="title">Khaana Kya Khaun?</h2>
         <p class="story">Can't decide lunch? Spin the desi food wheel. Veg and non-veg.</p>
-        <a class="play" href="../khaana/">Play</a>
+        <a class="btn" href="../khaana/">Play</a>
       </div>
     </article>
   </div>
 
-  <footer class="foot">New games and updates land here first. Follow <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a> on X.<br>© 2026 Surya Karthik</footer>
-</div>
+
+  <footer class="foot">New games and updates land here first. Follow <a href="https://x.com/Surya__Karthik_" target="_blank" rel="noopener">@Surya__Karthik_</a> on X.</footer>
+</main>
 <script>
-/* filter chips */
-const btns = document.querySelectorAll('.filters button'),
-  posts = document.querySelectorAll('.post');
-btns.forEach(b =>
-  b.addEventListener('click', () => {
-    btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-    const f = b.dataset.f;
-    posts.forEach(p => (p.hidden = f !== 'all' && !p.dataset.tags.split(' ').includes(f)));
-  })
-);
+/* filters */
+const btns = document.querySelectorAll('.filters button'), posts = document.querySelectorAll('.post');
+btns.forEach(b => b.addEventListener('click', () => {
+  btns.forEach(x => x.setAttribute('aria-pressed', x === b));
+  const f = b.dataset.f;
+  posts.forEach(p => (p.hidden = f !== 'all' && !p.dataset.tags.split(' ').includes(f)));
+}));
+/* phone menu (same as homepage) */
+{const hb = document.querySelector('nav.pill .hb'), mm = document.getElementById('mmenu');
+  const setMenu = on => {mm.classList.toggle('on', on); hb.setAttribute('aria-expanded', on); hb.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); mm.setAttribute('aria-hidden', !on)};
+  hb.addEventListener('click', e => {e.stopPropagation(); setMenu(!mm.classList.contains('on'))});
+  mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', e => {if (mm.classList.contains('on') && !mm.contains(e.target)) setMenu(false)});}
 </script>
 </body>
 </html>
