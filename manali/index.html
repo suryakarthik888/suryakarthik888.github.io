@@ -873,7 +873,10 @@ function startMusic(){const sr=AC.sampleRate,bpm=176;let step=0,next=AC.currentT
   const dc=AC.createDynamicsCompressor();dc.threshold.value=-14;dc.ratio.value=4;dc.attack.value=.003;dc.release.value=.12;const dB=AC.createGain();dB.gain.value=1.25;dc.connect(dB);dB.connect(musG);
   const osc=(t,f0,f1,dur,vol,type='sine')=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dc);o.start(t);o.stop(t+dur+.02)};
   const nz=(t,type,f,q,vol,len,dest=dc)=>{const s=AC.createBufferSource();s.buffer=AC.noise;const bf=AC.createBiquadFilter();bf.type=type;bf.frequency.value=f;bf.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(bf);bf.connect(g);g.connect(dest);s.start(t,Math.random());s.stop(t+len)};
-  const kick=(t,v=1,fast)=>{const d=fast?.13:.2;osc(t,130,52,d,1.5*v);osc(t,260,110,.05,.7*v,'triangle');nz(t,'bandpass',3800,1.1,.75*v,.016);nz(t,'lowpass',900,.7,.5*v,.03)};
+  const kc=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;kc[i]=Math.tanh(x*2.6)}const ksh=AC.createWaveShaper();ksh.curve=kc;const klp=AC.createBiquadFilter();klp.type='lowpass';klp.frequency.value=1800;const kG=AC.createGain();kG.gain.value=1.1;ksh.connect(klp);klp.connect(kG);kG.connect(dc);
+  const kick=(t,v=1,root=40)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(118,t);o.frequency.exponentialRampToValueAtTime(46,t+.05);o.frequency.exponentialRampToValueAtTime(40,t+.4);g.gain.setValueAtTime(1.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(ksh);o.start(t);o.stop(t+.47);
+    nz(t,'bandpass',2600,1.2,.22*v,.01);
+    const b=AC.createOscillator(),bg2=AC.createGain(),bl=AC.createBiquadFilter();b.type='sawtooth';b.frequency.value=mtof(root-24);bl.type='lowpass';bl.frequency.value=160;bg2.gain.setValueAtTime(.55*v,t);bg2.gain.exponentialRampToValueAtTime(.001,t+.32);b.connect(bl);bl.connect(bg2);bg2.connect(musG);b.start(t);b.stop(t+.34)};
   const snare=(t,v=1)=>{nz(t,'bandpass',1800,.6,.9*v,.2);nz(t,'highpass',5000,.5,.35*v,.12);osc(t,250,180,.1,.45*v,'triangle')};
   const hat=(t,v=1,open)=>nz(t,'highpass',open?7000:8800,.6,(open?.22:.11)*v,open?.3:.045);
   const crash=t=>{nz(t,'highpass',4800,.4,.6,1.8);nz(t,'bandpass',7500,.8,.3,1.2)};
@@ -884,12 +887,12 @@ function startMusic(){const sr=AC.sampleRate,bpm=176;let step=0,next=AC.currentT
   (function tick(){while(next<AC.currentTime+.3){const intro=step<32,st=intro?step:(step-32),s=st%16,barAll=Math.floor(st/16),bar=barAll%16,chorus=!intro&&bar>=8,last=!intro&&bar%8===7,t=next;
     const root=PROG[(intro?barAll:bar)%4];
     if(s%2===0){const e=s/2;if(intro)gtr(root,t,e%4===0||e%4===3);else if(chorus){if(e===0)gtr(root,t,true);else gtr(root,t,e%2===0&&!(last&&e>=4))}else gtr(root,t,false);play(B[root].b,t,bassBus,1,1)}
-    if(intro){if(barAll===1&&s>=8){snare(t,.35+(s-8)*.08);if(s>=12)kick(t,.7)}}
-    else if(last&&s>=8){const tf=[520,520,380,380,260,260,0,0][s-8];if(tf)tom(t,tf);else snare(t,1.1);if(s%4===0)kick(t);hat(t,.5)}
+    if(intro){if(barAll===1&&s>=8){snare(t,.35+(s-8)*.08);if(s>=12&&s%2===0)kick(t,.8,root)}}
+    else if(last&&s>=8){const tf=[520,520,380,380,260,260,0,0][s-8];if(tf)tom(t,tf);else snare(t,1.1);if(s%4===0)kick(t,1,root);hat(t,.5)}
     else{
       if(s===0&&(bar===0||bar===8||chorus))crash(t);
-      if(chorus){kick(t,s%4===0?1:s%2?.72:.85,true);if(s===4||s===12)snare(t,1.1);if(s%4===0&&s!==0)ride(t);hat(t,s%2?.45:.8,s%4===2)}
-      else{if(s%2===0)kick(t,s%4===0?1:.8,true);if(bar%2===1&&(s===13||s===15))kick(t,.7,true);if(s===4||s===12)snare(t);if(s===15&&bar%2===0)snare(t,.25);hat(t,s%4===0?1:s%2?.45:.75)}}
+      if(chorus){if(s%4===0||(bar>=14&&s%2===0))kick(t,s%4===0?1:.75,root);if(s===4||s===12)snare(t,1.1);if(s%4===0&&s!==0)ride(t);hat(t,s%2?.45:.8,s%4===2)}
+      else{if(s===0||s===8||(bar%2===1&&s===10))kick(t,1,root);if(s===4||s===12)snare(t);if(s===15&&bar%2===0)snare(t,.25);hat(t,s%4===0?1:s%2?.45:.75)}}
     step++;next+=s16}setTimeout(tick,50)})()}
 function whistle(){if(!AC||muted)return;const t=AC.currentTime,wolf=R()<.5;
   const shape=wolf?[[0,1500],[.22,2650],[.32,2500],[.5,0],[.62,1400],[.86,2750],[1.15,1750]]:[[0,1900],[.06,2700],[.5,2620],[.62,2300]];
