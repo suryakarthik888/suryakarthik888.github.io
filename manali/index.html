@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<!-- Manali Drift © 2026 Surya Karthik. All rights reserved. Game, 3D models, maps and procedurally generated music are original work. three.js is used under the MIT licence. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Manali Drift</title>
 <meta name="claude:search" content="A 3D snow drift racing game set on Himalayan mountain roads. Pick your car in a garage, steer a retro coupe around hairpins with arrow buttons, hold turns to drift and paint the snow, race three rivals, earn coins for paint and upgrades. Like an arcade drift racer with Indian comedy and three maps.">
+<meta name="author" content="Surya Karthik">
+<meta name="copyright" content="© 2026 Surya Karthik. All rights reserved.">
 <meta name="description" content="Drift the snowy Himachal hairpins against rivals, earn bhai, upgrade your car.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
@@ -870,7 +873,7 @@ function startMusic(){const sr=AC.sampleRate,bpm=176;let step=0,next=AC.currentT
   const dc=AC.createDynamicsCompressor();dc.threshold.value=-14;dc.ratio.value=4;dc.attack.value=.003;dc.release.value=.12;const dB=AC.createGain();dB.gain.value=1.25;dc.connect(dB);dB.connect(musG);
   const osc=(t,f0,f1,dur,vol,type='sine')=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dc);o.start(t);o.stop(t+dur+.02)};
   const nz=(t,type,f,q,vol,len,dest=dc)=>{const s=AC.createBufferSource();s.buffer=AC.noise;const bf=AC.createBiquadFilter();bf.type=type;bf.frequency.value=f;bf.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(bf);bf.connect(g);g.connect(dest);s.start(t,Math.random());s.stop(t+len)};
-  const kick=(t,v=1)=>{osc(t,170,48,.24,1.3*v);nz(t,'highpass',3000,.7,.25*v,.012)};
+  const kick=(t,v=1,fast)=>{const d=fast?.13:.2;osc(t,130,52,d,1.5*v);osc(t,260,110,.05,.7*v,'triangle');nz(t,'bandpass',3800,1.1,.75*v,.016);nz(t,'lowpass',900,.7,.5*v,.03)};
   const snare=(t,v=1)=>{nz(t,'bandpass',1800,.6,.9*v,.2);nz(t,'highpass',5000,.5,.35*v,.12);osc(t,250,180,.1,.45*v,'triangle')};
   const hat=(t,v=1,open)=>nz(t,'highpass',open?7000:8800,.6,(open?.22:.11)*v,open?.3:.045);
   const crash=t=>{nz(t,'highpass',4800,.4,.6,1.8);nz(t,'bandpass',7500,.8,.3,1.2)};
@@ -885,8 +888,8 @@ function startMusic(){const sr=AC.sampleRate,bpm=176;let step=0,next=AC.currentT
     else if(last&&s>=8){const tf=[520,520,380,380,260,260,0,0][s-8];if(tf)tom(t,tf);else snare(t,1.1);if(s%4===0)kick(t);hat(t,.5)}
     else{
       if(s===0&&(bar===0||bar===8||chorus))crash(t);
-      if(chorus){if(s===0||s===3||s===8||s===11||(bar>=13&&s%2===0)||(bar===15&&s%2===1))kick(t,bar>=13?.85:1);if(s===4||s===12)snare(t,1.1);if(s%4===0&&s!==0)ride(t);hat(t,s%2?.45:.8,s%4===2)}
-      else{if(s===0||s===6||s===8||(bar%2===1&&s===10))kick(t);if(s===4||s===12)snare(t);if(s===15&&bar%2===0)snare(t,.25);hat(t,s%4===0?1:s%2?.45:.75)}}
+      if(chorus){kick(t,s%4===0?1:s%2?.72:.85,true);if(s===4||s===12)snare(t,1.1);if(s%4===0&&s!==0)ride(t);hat(t,s%2?.45:.8,s%4===2)}
+      else{if(s%2===0)kick(t,s%4===0?1:.8,true);if(bar%2===1&&(s===13||s===15))kick(t,.7,true);if(s===4||s===12)snare(t);if(s===15&&bar%2===0)snare(t,.25);hat(t,s%4===0?1:s%2?.45:.75)}}
     step++;next+=s16}setTimeout(tick,50)})()}
 function whistle(){if(!AC||muted)return;const t=AC.currentTime,wolf=R()<.5;
   const shape=wolf?[[0,1500],[.22,2650],[.32,2500],[.5,0],[.62,1400],[.86,2750],[1.15,1750]]:[[0,1900],[.06,2700],[.5,2620],[.62,2300]];
@@ -1264,7 +1267,7 @@ function sheet(kind){const B=$('sbody');B.innerHTML='';$('sheet').hidden=false;$
   if(kind==='set'){$('stitle').textContent='Settings';const row=(label,on,fn)=>{const r=document.createElement('div');r.className='set';r.textContent=label;const t=document.createElement('button');t.className='tog'+(on?' on':'');t.setAttribute('aria-label',label);t.onclick=()=>{fn();sheet('set')};r.append(t);B.append(r)};
     row('Sound',!SAVE.mute,()=>{SAVE.mute=!SAVE.mute;persist();if(AC)AC.master.gain.value=SAVE.mute?0:.8});
     row('Music',!SAVE.nomusic,()=>{SAVE.nomusic=!SAVE.nomusic;persist();if(musG)musG.gain.value=SAVE.nomusic?0:.3});
-    const h=document.createElement('div');h.className='how';h.textContent='Hold the arrow buttons to steer. Hold a turn a little longer at speed to drift, let go to straighten up. Longer drifts climb the multiplier. Finish 1st to unlock the next race. Bhai buy paint, upgrades and cars.';B.append(h);
+    const h=document.createElement('div');h.className='how';h.textContent='Hold the arrow buttons to steer. Hold a turn a little longer at speed to drift, let go to straighten up. Longer drifts climb the multiplier. Finish 1st to unlock the next race. Bhai buy paint, upgrades and cars.';B.append(h);const cr=document.createElement('div');cr.className='how';cr.style.cssText='opacity:.5;font-size:11px;padding-top:16px';cr.textContent='© 2026 Surya Karthik. Manali Drift, its cars, maps and music are original work. All rights reserved. Built with three.js (MIT) and the Inter font (OFL).';B.append(cr);
     const r=document.createElement('button');r.className='ghost';r.style.cssText='width:100%;margin-top:16px;font-size:15px;padding:13px 0';r.textContent=resetArm?'Tap again to erase all progress':'Reset progress';r.onclick=()=>{if(!resetArm){resetArm=1;sheet('set');setTimeout(()=>resetArm=0,3000);return}localStorage.removeItem('md-save');location.reload()};B.append(r)}}
 $('bup').onclick=()=>openUpg('engine');$('bpaint').onclick=()=>sheet('paint');$('bmaps').onclick=()=>sheet('maps');$('bset').onclick=()=>sheet('set');
 
