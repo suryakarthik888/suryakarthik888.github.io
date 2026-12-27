@@ -2,6 +2,7 @@
 function step(dt) {
   const go = S.count <= 0;
   if (S.count > 0) {
+    tiltRecentre();
     S.count -= dt;
     const n = Math.ceil(S.count);
     if (n !== S.shown) {
@@ -9,7 +10,13 @@ function step(dt) {
       say(
         n > 0 ? String(n) : 'GO!',
         n > 0 ? 1 : 0.8,
-        n === 3 && !touch ? '← → steer · hold a turn to drift · ↓ brake' : ''
+        n === 3
+          ? !touch
+            ? '← → steer · hold a turn to drift · ↓ brake'
+            : tiltActive()
+              ? 'Tilt to steer · tilt more to drift'
+              : ''
+          : ''
       );
       if (n <= 0)
         setTimeout(() => {
@@ -25,6 +32,13 @@ function step(dt) {
   let st = 0;
   if (keys.ArrowLeft || keys.KeyA || tch.l || tch.al) st += 1;
   if (keys.ArrowRight || keys.KeyD || tch.r || tch.ar) st -= 1;
+  st = clamp(st + tiltSteer(), -1, 1);
+  const ta = tiltActive();
+  if (ta !== S.tiltShown) {
+    S.tiltShown = ta;
+    ['al', 'ar'].forEach(i => ($(i).style.display = ta ? 'none' : ''));
+    ['hl', 'hr'].forEach(i => ta && ($(i).hidden = true));
+  }
   $('al').classList.toggle('on', !!(tch.al || tch.l || keys.ArrowLeft));
   $('ar').classList.toggle('on', !!(tch.ar || tch.r || keys.ArrowRight));
   const hand = S.hand / 4;

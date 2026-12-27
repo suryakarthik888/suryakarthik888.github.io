@@ -21,6 +21,7 @@
 | `src/08-car-dressing.js` | Rims, calipers, bonnet scoop, player car, loader scene, rivals |
 | `src/09-audio-music.js` | Engine, tyre sounds, crowd, punk rock BGM |
 | `src/10-game-state.js` | Speech bubbles, race state, input, reset |
+| `src/10a-tilt.js` | Tilt steering (phone tilt as analog steering, permission, recentre) |
 | `src/11-icons-3d.js` | 3D icons rendered once into images |
 | `src/12-powerups.js` | Mystery bubbles and the 4 power-ups, rival attacks |
 | `src/13-race-loop.js` | Per-frame race step: physics, drifting, laps, rivals |

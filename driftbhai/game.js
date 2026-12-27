@@ -4567,6 +4567,68 @@ function snap() {
   });
 }
 
+/* 10a-tilt.js — Tilt steering: phone tilt (device orientation) as an analog steering input, like Temple Run */
+const TILT = {raw: 0, base: 0, has: false, listening: false};
+
+/* left/right tilt in degrees for the current screen orientation (right side down = positive) */
+function tiltAngle(e) {
+  const a = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0,
+    b = e.beta || 0,
+    g = e.gamma || 0;
+  if (a === 90) return b;
+  if (a === -90 || a === 270) return -b;
+  if (a === 180) return -g;
+  return g;
+}
+function onTilt(e) {
+  if (e.beta == null && e.gamma == null) return;
+  TILT.has = true;
+  TILT.raw = tiltAngle(e);
+}
+function tiltListen() {
+  if (TILT.listening) return;
+  addEventListener('deviceorientation', onTilt);
+  TILT.listening = true;
+}
+const tiltNeedsPermission = () =>
+  typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+
+/* iPhone asks once ("Allow motion access?"); must be called from a tap */
+async function requestTilt() {
+  try {
+    if (tiltNeedsPermission() && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return false;
+    tiltListen();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* whatever angle you hold during the countdown counts as "straight" */
+function tiltRecentre() {
+  TILT.base = TILT.raw;
+}
+const tiltActive = () => !!(SAVE.tilt && TILT.listening && TILT.has);
+
+/* steering value like the arrows (left = +1, right = -1): 3° dead zone, full lock at 22° */
+function tiltSteer() {
+  if (!tiltActive()) return 0;
+  let d = TILT.raw - TILT.base;
+  if (d > 90) d -= 180;
+  if (d < -90) d += 180;
+  const s = (Math.sign(d) * Math.max(0, Math.abs(d) - 3)) / 19;
+  return -clamp(s, -1, 1);
+}
+
+if (SAVE.tilt) {
+  if (!tiltNeedsPermission()) tiltListen();
+  // some browsers grant silently if allowed before; iPhone needs a tap (done on Start / first touch)
+  else
+    DeviceOrientationEvent.requestPermission()
+      .then(r => r === 'granted' && tiltListen())
+      .catch(() => {});
+}
+
 /* 11-icons-3d.js — Tiny 3D models rendered once into icon images */
 /* ---------- 3D icons: every icon is a tiny 3D model rendered once ---------- */
 const ICR = {};
@@ -5498,6 +5560,7 @@ function stepPower(dt) {
 function step(dt) {
   const go = S.count <= 0;
   if (S.count > 0) {
+    tiltRecentre();
     S.count -= dt;
     const n = Math.ceil(S.count);
     if (n !== S.shown) {
@@ -5505,7 +5568,13 @@ function step(dt) {
       say(
         n > 0 ? String(n) : 'GO!',
         n > 0 ? 1 : 0.8,
-        n === 3 && !touch ? '← → steer · hold a turn to drift · ↓ brake' : ''
+        n === 3
+          ? !touch
+            ? '← → steer · hold a turn to drift · ↓ brake'
+            : tiltActive()
+              ? 'Tilt to steer · tilt more to drift'
+              : ''
+          : ''
       );
       if (n <= 0)
         setTimeout(() => {
@@ -5521,6 +5590,13 @@ function step(dt) {
   let st = 0;
   if (keys.ArrowLeft || keys.KeyA || tch.l || tch.al) st += 1;
   if (keys.ArrowRight || keys.KeyD || tch.r || tch.ar) st -= 1;
+  st = clamp(st + tiltSteer(), -1, 1);
+  const ta = tiltActive();
+  if (ta !== S.tiltShown) {
+    S.tiltShown = ta;
+    ['al', 'ar'].forEach(i => ($(i).style.display = ta ? 'none' : ''));
+    ['hl', 'hr'].forEach(i => ta && ($(i).hidden = true));
+  }
   $('al').classList.toggle('on', !!(tch.al || tch.l || keys.ArrowLeft));
   $('ar').classList.toggle('on', !!(tch.ar || tch.r || keys.ArrowRight));
   const hand = S.hand / 4;
@@ -6417,6 +6493,7 @@ for (const [id, k] of [
 }
 addEventListener('pointerdown', () => {
   if (mode === 'race') {
+    if (SAVE.tilt && !TILT.listening) requestTilt();
     audio();
     if (AC && AC.state === 'suspended') AC.resume();
   }
@@ -7007,6 +7084,20 @@ function sheet(kind) {
       persist();
       if (musG) musG.gain.value = SAVE.nomusic ? 0 : 0.3;
     });
+    if (touch)
+      row('Tilt to steer', !!SAVE.tilt, () => {
+        if (SAVE.tilt) {
+          SAVE.tilt = 0;
+          persist();
+          return;
+        }
+        requestTilt().then(ok => {
+          SAVE.tilt = ok ? 1 : 0;
+          persist();
+          toast(ok ? 'Tilt on! Hold the phone straight at the start' : 'Motion access not allowed');
+          sheet('set');
+        });
+      });
     const h = document.createElement('div');
     h.className = 'how';
     h.textContent =
@@ -7063,8 +7154,12 @@ function startRace() {
   $('hud').hidden = false;
   closeSheet();
   camPos.copy(car.g.position).add(new THREE.Vector3(-Math.sin(S.h) * 9, 3.4, -Math.cos(S.h) * 9));
-  ['hl', 'hr'].forEach(i => ($(i).hidden = false));
-  ['al', 'ar'].forEach(i => $(i).classList.add('pulse'));
+  const tilt = tiltActive();
+  ['hl', 'hr'].forEach(i => ($(i).hidden = tilt));
+  ['al', 'ar'].forEach(i => {
+    $(i).style.display = tilt ? 'none' : '';
+    $(i).classList.add('pulse');
+  });
 }
 const TIPS = [
   'Tip: tap and hold the arrows to steer',
@@ -7095,6 +7190,7 @@ function launch(btn) {
   if (loading || btn.disabled) return;
   closeUpg();
   loading = 1;
+  if (SAVE.tilt && !TILT.listening) requestTilt();
   audio();
   if (AC && AC.state === 'suspended') AC.resume();
   btn.classList.add('down');
@@ -7252,6 +7348,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 window.GG = {
+  TILT,
   ren,
   QA,
   pwS,

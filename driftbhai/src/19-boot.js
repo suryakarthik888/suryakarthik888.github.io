@@ -97,6 +97,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 window.GG = {
+  TILT,
   ren,
   QA,
   pwS,

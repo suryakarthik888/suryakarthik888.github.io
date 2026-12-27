@@ -204,6 +204,7 @@ for (const [id, k] of [
 }
 addEventListener('pointerdown', () => {
   if (mode === 'race') {
+    if (SAVE.tilt && !TILT.listening) requestTilt();
     audio();
     if (AC && AC.state === 'suspended') AC.resume();
   }

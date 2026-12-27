@@ -205,6 +205,20 @@ function sheet(kind) {
       persist();
       if (musG) musG.gain.value = SAVE.nomusic ? 0 : 0.3;
     });
+    if (touch)
+      row('Tilt to steer', !!SAVE.tilt, () => {
+        if (SAVE.tilt) {
+          SAVE.tilt = 0;
+          persist();
+          return;
+        }
+        requestTilt().then(ok => {
+          SAVE.tilt = ok ? 1 : 0;
+          persist();
+          toast(ok ? 'Tilt on! Hold the phone straight at the start' : 'Motion access not allowed');
+          sheet('set');
+        });
+      });
     const h = document.createElement('div');
     h.className = 'how';
     h.textContent =
@@ -261,8 +275,12 @@ function startRace() {
   $('hud').hidden = false;
   closeSheet();
   camPos.copy(car.g.position).add(new THREE.Vector3(-Math.sin(S.h) * 9, 3.4, -Math.cos(S.h) * 9));
-  ['hl', 'hr'].forEach(i => ($(i).hidden = false));
-  ['al', 'ar'].forEach(i => $(i).classList.add('pulse'));
+  const tilt = tiltActive();
+  ['hl', 'hr'].forEach(i => ($(i).hidden = tilt));
+  ['al', 'ar'].forEach(i => {
+    $(i).style.display = tilt ? 'none' : '';
+    $(i).classList.add('pulse');
+  });
 }
 const TIPS = [
   'Tip: tap and hold the arrows to steer',
@@ -293,6 +311,7 @@ function launch(btn) {
   if (loading || btn.disabled) return;
   closeUpg();
   loading = 1;
+  if (SAVE.tilt && !TILT.listening) requestTilt();
   audio();
   if (AC && AC.state === 'suspended') AC.resume();
   btn.classList.add('down');
