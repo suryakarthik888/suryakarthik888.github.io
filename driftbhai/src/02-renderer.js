@@ -2,7 +2,7 @@
 /* ---------- renderer ---------- */
 const cv = $('c');
 const ren = new THREE.WebGLRenderer({canvas: cv, antialias: !touch, powerPreference: 'high-performance'});
-let PR = Math.min(devicePixelRatio, touch ? 1.25 : 2);
+let PR = Math.min(devicePixelRatio, touch ? 1 : 2);
 ren.setPixelRatio(PR);
 ren.toneMapping = THREE.ACESFilmicToneMapping;
 ren.toneMappingExposure = MAP.exp;
@@ -15,6 +15,7 @@ const comp = new EffectComposer(ren);
 const rp = new RenderPass(sc, cam);
 comp.addPass(rp);
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), MAP.stars || MAP.night ? 0.75 : 0.35, 0.5, 0.85);
+if (touch) bloom.enabled = false; // phones draw straight to screen (no extra full-screen passes)
 comp.addPass(bloom);
 comp.addPass(new OutputPass());
 function resize() {
@@ -130,8 +131,8 @@ function bake(root, opt = {}) {
 }
 sc.add(new THREE.HemisphereLight(MAP.hemi[0], MAP.hemi[1], MAP.hemi[2]));
 const moon = new THREE.DirectionalLight(MAP.sun[0], MAP.sun[1]);
-moon.castShadow = true;
-moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
+moon.castShadow = !touch; // phones use cheap blob shadows under cars instead
+moon.shadow.mapSize.set(touch ? 512 : 2048, touch ? 512 : 2048);
 Object.assign(moon.shadow.camera, {left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200});
 moon.shadow.bias = -0.0006;
 moon.shadow.normalBias = 0.02;

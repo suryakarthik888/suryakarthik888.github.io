@@ -320,5 +320,5 @@ function drawGarage(dt, nr) {
   cam.updateProjectionMatrix();
   rp.scene = gsc;
   bloom.strength = 0.3;
-  if (!nr) comp.render();
+  if (!nr) renderFrame(gsc);
 }

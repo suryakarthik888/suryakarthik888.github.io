@@ -44,8 +44,32 @@ function moveLabels(dt) {
       continue;
     }
     r.tag.style.opacity = clamp(1.3 - d / 60, 0, 1);
-    r.tag.style.transform = `translate(${p[0] - r.tag.offsetWidth / 2}px,${p[1] - 14}px)`;
+    if (!r.tagW) r.tagW = r.tag.offsetWidth || 80;
+    r.tag.style.transform = `translate(${(p[0] - r.tagW / 2) | 0}px,${(p[1] - 14) | 0}px)`;
   }
+}
+
+/* HUD writes only touch the DOM when the value changes */
+const HUD = {rev: -1, f: 0, last: {}};
+function setText(id, v) {
+  v = String(v);
+  if (HUD.last[id] !== v) {
+    HUD.last[id] = v;
+    $(id).textContent = v;
+  }
+}
+function setHTML(id, v) {
+  if (HUD.last[id] !== v) {
+    HUD.last[id] = v;
+    $(id).innerHTML = v;
+  }
+}
+/* one place decides how a frame is drawn: with bloom (composer) or straight to screen */
+function renderFrame(scene) {
+  if (bloom.enabled) {
+    rp.scene = scene;
+    comp.render();
+  } else ren.render(scene, cam);
 }
 
 /* ---------- game ---------- */
@@ -165,6 +189,7 @@ const LOST = MAP.city
   ];
 const fmt = t => (t == null ? '—' : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`),
   ord = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
+const _wp = new THREE.Vector3(); // reused scratch vector (avoids garbage every frame)
 const v3 = new THREE.Vector3(),
   camPos = new THREE.Vector3(),
   camLook = new THREE.Vector3();

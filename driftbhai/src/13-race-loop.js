@@ -172,12 +172,12 @@ function step(dt) {
   });
   const vd = v3.set(S.vx, 0, S.vz).normalize();
   for (let k = 0; k < 2; k++) {
-    const wp = car.wheels[2 + k].getWorldPosition(new THREE.Vector3());
+    const wp = car.wheels[2 + k].getWorldPosition(_wp);
     wp.y = y + 0.04;
     addTrail(trails[k], wp, vd, S.drift && spd > 8);
   }
   if (S.drift && spd > 10)
-    puff(car.wheels[2 + (Math.random() < 0.5 ? 0 : 1)].getWorldPosition(new THREE.Vector3()), {x: -S.vx, z: -S.vz}, 2);
+    puff(car.wheels[2 + (Math.random() < 0.5 ? 0 : 1)].getWorldPosition(_wp), {x: -S.vx, z: -S.vz}, 2);
   car.g.updateMatrixWorld();
   tails.forEach((tr, k) => {
     const p = new THREE.Vector3((k ? -1 : 1) * (car.tx || 0.62), car.ty || 0.72, car.tz || -2.3).applyMatrix4(
@@ -279,12 +279,11 @@ function stepRivals(dt, go) {
     const dir = v3.set(a.t.x, 0, a.t.z);
     c.g.updateMatrixWorld();
     for (let j = 0; j < 2; j++) {
-      const wp = c.wheels[2 + j].getWorldPosition(new THREE.Vector3());
+      const wp = c.wheels[2 + j].getWorldPosition(_wp);
       wp.y = c.g.position.y + 0.04;
       addTrail(r.tr[j], wp, dir, drifting);
     }
-    if (drifting && Math.random() < 0.5)
-      puff(c.wheels[2].getWorldPosition(new THREE.Vector3()), {x: -dir.x * r.v, z: -dir.z * r.v}, 1);
+    if (drifting && Math.random() < 0.5) puff(c.wheels[2].getWorldPosition(_wp), {x: -dir.x * r.v, z: -dir.z * r.v}, 1);
     /* bump with player */
     const dx = S.x - x,
       dz = S.z - z,

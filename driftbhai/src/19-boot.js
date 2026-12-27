@@ -57,7 +57,7 @@ if (auto === 'race') {
   setTimeout(() => ($('loader').hidden = true), auto ? 500 : 700);
 }
 let last = performance.now();
-const QA = {t: 0, n: 0, lvl: 0};
+const QA = {t: 0, n: 0, lvl: touch ? 1 : 0};
 function autoQuality(rdt) {
   if (mode !== 'race' || !$('loader').hidden) {
     QA.t = 0;

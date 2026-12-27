@@ -351,7 +351,7 @@ const MAP = MAPS[SAVE.map] || MAPS.manali;
 /* ---------- renderer ---------- */
 const cv = $('c');
 const ren = new THREE.WebGLRenderer({canvas: cv, antialias: !touch, powerPreference: 'high-performance'});
-let PR = Math.min(devicePixelRatio, touch ? 1.25 : 2);
+let PR = Math.min(devicePixelRatio, touch ? 1 : 2);
 ren.setPixelRatio(PR);
 ren.toneMapping = THREE.ACESFilmicToneMapping;
 ren.toneMappingExposure = MAP.exp;
@@ -364,6 +364,7 @@ const comp = new EffectComposer(ren);
 const rp = new RenderPass(sc, cam);
 comp.addPass(rp);
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), MAP.stars || MAP.night ? 0.75 : 0.35, 0.5, 0.85);
+if (touch) bloom.enabled = false; // phones draw straight to screen (no extra full-screen passes)
 comp.addPass(bloom);
 comp.addPass(new OutputPass());
 function resize() {
@@ -479,8 +480,8 @@ function bake(root, opt = {}) {
 }
 sc.add(new THREE.HemisphereLight(MAP.hemi[0], MAP.hemi[1], MAP.hemi[2]));
 const moon = new THREE.DirectionalLight(MAP.sun[0], MAP.sun[1]);
-moon.castShadow = true;
-moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
+moon.castShadow = !touch; // phones use cheap blob shadows under cars instead
+moon.shadow.mapSize.set(touch ? 512 : 2048, touch ? 512 : 2048);
 Object.assign(moon.shadow.camera, {left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200});
 moon.shadow.bias = -0.0006;
 moon.shadow.normalBias = 0.02;
@@ -799,7 +800,7 @@ if (MAP.city) {
 /* terrain */
 {
   const S = 1500,
-    G = touch ? 130 : 180;
+    G = touch ? 90 : 180;
   const g = new THREE.PlaneGeometry(S, S, G, G);
   g.rotateX(-Math.PI / 2);
   const pa = g.attributes.position;
@@ -877,7 +878,7 @@ if (MAP.peaks) {
 }
 /* trees */
 if (!MAP.city) {
-  const n = touch ? 850 : 1500,
+  const n = touch ? 420 : 1500,
     trunk = new THREE.CylinderGeometry(0.25, 0.35, 2, 6),
     c1 = new THREE.ConeGeometry(2.6, 4.2, 7),
     c2 = new THREE.ConeGeometry(2, 3.6, 7),
@@ -1123,7 +1124,7 @@ if (!MAP.city) {
     }
 }
 /* snowfall */
-const SNOWN = Math.round((touch ? 1400 : 2600) * MAP.snow);
+const SNOWN = Math.round((touch ? 600 : 2600) * MAP.snow);
 const snowG = new THREE.BufferGeometry(),
   snowP = new Float32Array(SNOWN * 3);
 for (let i = 0; i < SNOWN; i++) {
@@ -1290,7 +1291,7 @@ if (MAP.city) {
       roughness: 0.85
     });
   });
-  const tot = touch ? (MAP.city === 'blr' ? 300 : 220) : MAP.city === 'blr' ? 520 : 380,
+  const tot = touch ? (MAP.city === 'blr' ? 220 : 160) : MAP.city === 'blr' ? 520 : 380,
     ims = mats.map(m => {
       const im = new THREE.InstancedMesh(box, m, tot);
       im.castShadow = true;
@@ -3276,10 +3277,32 @@ const makeByCar = (id, paint) => {
 };
 var lcar;
 let car;
+/* soft blob shadow under a car (phones skip real-time shadows) */
+const blobTex = canvasTex(
+  64,
+  64,
+  (x, w, h) => {
+    const g = x.createRadialGradient(32, 32, 4, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,.75)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+  },
+  false
+);
+const blobMat = new THREE.MeshBasicMaterial({map: blobTex, transparent: true, depthWrite: false, opacity: 0.75});
+function addBlob(g, k = 1) {
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(2.6 * k, 5 * k), blobMat);
+  b.rotation.x = -Math.PI / 2;
+  b.position.y = 0.04;
+  b.renderOrder = -1;
+  g.add(b);
+}
 function buildPlayer() {
   if (car) sc.remove(car.g);
   if (lcar) rebuildLoaderCar();
   car = makeByCar(SAVE.car, PAINTS[SAVE.paint][1]);
+  if (touch) addBlob(car.g, 1.25);
   sc.add(car.g);
   const hl = new THREE.SpotLight('#fff3dc', MAP.lamps ? (touch ? 40 : 70) : 0, 60, 0.42, 0.5, 1.6);
   hl.position.set(0, 0.8, 2.1);
@@ -3439,19 +3462,23 @@ function addTrail(tr, p, dir, on) {
       tr.pos[o + j * 3 + 2] = v.z;
     });
     tr.k++;
-    tr.g.attributes.position.needsUpdate = true;
+    const at = tr.g.attributes.position;
+    at.addUpdateRange(o, 12);
+    at.needsUpdate = true;
     tr.g.setDrawRange(0, Math.min(tr.k, tr.n) * 6);
     tr.last = {p: p.clone(), a, b};
   } else if (!tr.last) tr.last = {p: p.clone(), a, b};
 }
 function clearTrail(t) {
+  t.g.attributes.position.clearUpdateRanges();
   t.pos.fill(0);
   t.k = 0;
   t.last = null;
   t.g.setDrawRange(0, 0);
   t.g.attributes.position.needsUpdate = true;
 }
-const trails = [trail(5000, 1.5, '#ffd21f'), trail(5000, 1.5, '#ffd21f')];
+const TRAIL_N = touch ? 1600 : 5000;
+const trails = [trail(TRAIL_N, 1.5, '#ffd21f'), trail(TRAIL_N, 1.5, '#ffd21f')];
 const redMat = new THREE.MeshBasicMaterial({
   color: new THREE.Color(2.2, 0.1, 0.15),
   toneMapped: false,
@@ -3529,6 +3556,7 @@ const riv = RIV.map(([name, paint, tc, skill, lines0], k) => {
   const lines = (MAP.riv && MAP.riv[k]) || lines0;
   const c = k === 1 ? makeOmni(paint) : makeChotu(paint);
   bake(c.body);
+  if (touch) addBlob(c.g, k === 1 ? 1.2 : 1.05);
   c.wheels.forEach(w => bake(w));
   c.g.traverse(o => {
     if (o.isMesh) o.castShadow = true;
@@ -3539,7 +3567,7 @@ const riv = RIV.map(([name, paint, tc, skill, lines0], k) => {
   tag.textContent = name;
   tag.style.color = tc;
   $('labels').append(tag);
-  return {name, c, tc, skill, lines, tr: [trail(2500, 1.3, tc), trail(2500, 1.3, tc)], tag};
+  return {name, c, tc, skill, lines, tr: [trail(TRAIL_N / 2, 1.3, tc), trail(TRAIL_N / 2, 1.3, tc)], tag};
 });
 /* biker gang */
 function makeBike(jacket) {
@@ -4337,8 +4365,32 @@ function moveLabels(dt) {
       continue;
     }
     r.tag.style.opacity = clamp(1.3 - d / 60, 0, 1);
-    r.tag.style.transform = `translate(${p[0] - r.tag.offsetWidth / 2}px,${p[1] - 14}px)`;
+    if (!r.tagW) r.tagW = r.tag.offsetWidth || 80;
+    r.tag.style.transform = `translate(${(p[0] - r.tagW / 2) | 0}px,${(p[1] - 14) | 0}px)`;
   }
+}
+
+/* HUD writes only touch the DOM when the value changes */
+const HUD = {rev: -1, f: 0, last: {}};
+function setText(id, v) {
+  v = String(v);
+  if (HUD.last[id] !== v) {
+    HUD.last[id] = v;
+    $(id).textContent = v;
+  }
+}
+function setHTML(id, v) {
+  if (HUD.last[id] !== v) {
+    HUD.last[id] = v;
+    $(id).innerHTML = v;
+  }
+}
+/* one place decides how a frame is drawn: with bloom (composer) or straight to screen */
+function renderFrame(scene) {
+  if (bloom.enabled) {
+    rp.scene = scene;
+    comp.render();
+  } else ren.render(scene, cam);
 }
 
 /* ---------- game ---------- */
@@ -4458,6 +4510,7 @@ const LOST = MAP.city
   ];
 const fmt = t => (t == null ? '—' : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`),
   ord = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
+const _wp = new THREE.Vector3(); // reused scratch vector (avoids garbage every frame)
 const v3 = new THREE.Vector3(),
   camPos = new THREE.Vector3(),
   camLook = new THREE.Vector3();
@@ -5585,12 +5638,12 @@ function step(dt) {
   });
   const vd = v3.set(S.vx, 0, S.vz).normalize();
   for (let k = 0; k < 2; k++) {
-    const wp = car.wheels[2 + k].getWorldPosition(new THREE.Vector3());
+    const wp = car.wheels[2 + k].getWorldPosition(_wp);
     wp.y = y + 0.04;
     addTrail(trails[k], wp, vd, S.drift && spd > 8);
   }
   if (S.drift && spd > 10)
-    puff(car.wheels[2 + (Math.random() < 0.5 ? 0 : 1)].getWorldPosition(new THREE.Vector3()), {x: -S.vx, z: -S.vz}, 2);
+    puff(car.wheels[2 + (Math.random() < 0.5 ? 0 : 1)].getWorldPosition(_wp), {x: -S.vx, z: -S.vz}, 2);
   car.g.updateMatrixWorld();
   tails.forEach((tr, k) => {
     const p = new THREE.Vector3((k ? -1 : 1) * (car.tx || 0.62), car.ty || 0.72, car.tz || -2.3).applyMatrix4(
@@ -5692,12 +5745,11 @@ function stepRivals(dt, go) {
     const dir = v3.set(a.t.x, 0, a.t.z);
     c.g.updateMatrixWorld();
     for (let j = 0; j < 2; j++) {
-      const wp = c.wheels[2 + j].getWorldPosition(new THREE.Vector3());
+      const wp = c.wheels[2 + j].getWorldPosition(_wp);
       wp.y = c.g.position.y + 0.04;
       addTrail(r.tr[j], wp, dir, drifting);
     }
-    if (drifting && Math.random() < 0.5)
-      puff(c.wheels[2].getWorldPosition(new THREE.Vector3()), {x: -dir.x * r.v, z: -dir.z * r.v}, 1);
+    if (drifting && Math.random() < 0.5) puff(c.wheels[2].getWorldPosition(_wp), {x: -dir.x * r.v, z: -dir.z * r.v}, 1);
     /* bump with player */
     const dx = S.x - x,
       dz = S.z - z,
@@ -6126,7 +6178,7 @@ function drawGarage(dt, nr) {
   cam.updateProjectionMatrix();
   rp.scene = gsc;
   bloom.strength = 0.3;
-  if (!nr) comp.render();
+  if (!nr) renderFrame(gsc);
 }
 
 /* 15-camera-hud.js — Race camera (chase, occlusion, finish photo), HUD, minimap, steering arrows */
@@ -6227,7 +6279,7 @@ function draw(dt, nr) {
   spG.attributes.position.needsUpdate = true;
   if (mode !== 'race') stepCrowds(dt);
   if (!nr) {
-    comp.render();
+    renderFrame(sc);
     if (photo && photo.cap) {
       photo.cap = 0;
       try {
@@ -6238,28 +6290,31 @@ function draw(dt, nr) {
   }
   moveLabels(dt);
   if (mode !== 'race' || nr) return;
-  $('spdn').textContent = Math.round(spd * 3.6);
-  $('gear').textContent = S.gear || 1;
-  $('lapn').textContent = `Lap ${Math.min(S.lap, LAPS)}/${LAPS}`;
-  $('lapt').textContent = fmt(S.lapT);
-  $('tot').textContent = `${Math.round(S.dm).toLocaleString('en-IN')} m drifted`;
-  $('pos').innerHTML = `${S.done ? S.finalPlace : S.place}<small>/4</small>`;
+  setText('spdn', Math.round(spd * 3.6));
+  setText('gear', S.gear || 1);
+  setText('lapn', `Lap ${Math.min(S.lap, LAPS)}/${LAPS}`);
+  setText('lapt', fmt(S.lapT));
+  setText('tot', `${Math.round(S.dm).toLocaleString('en-IN')} m drifted`);
+  setHTML('pos', `${S.done ? S.finalPlace : S.place}<small>/4</small>`);
   const on = Math.round((S.rpm || 0) * 12);
-  revEls.forEach((e, i) => {
-    e.className = i < on ? (i >= 10 ? 'hot' : 'on') : '';
-  });
+  if (on !== HUD.rev) {
+    HUD.rev = on;
+    revEls.forEach((e, i) => {
+      e.className = i < on ? (i >= 10 ? 'hot' : 'on') : '';
+    });
+  }
   const pe = $('pts');
   if (S.drift && S.dScore > 8) {
     pe.style.opacity = 1;
-    $('ptsn').textContent = Math.round(S.dScore);
-    $('mult').textContent = 'x' + S.mult;
+    setText('ptsn', Math.round(S.dScore));
+    setText('mult', 'x' + S.mult);
     $('mult').style.display = S.mult > 1 ? '' : 'none';
   } else pe.style.opacity = 0;
   if (S.msgT > 0) {
     S.msgT -= dt;
     if (S.msgT <= 0) $('msg').classList.remove('on');
   }
-  drawMap();
+  if ((HUD.f = (HUD.f + 1) % 3) === 0) drawMap();
 }
 const revEls = [];
 for (let i = 0; i < 12; i++) {
@@ -6273,21 +6328,29 @@ const MB = (() => {
   return {k, ox: (240 - (BX.b - BX.a) * k) / 2, oz: (240 - (BX.d - BX.c) * k) / 2};
 })();
 const mp = (x, z) => [MB.ox + (x - BX.a) * MB.k, 240 - (MB.oz + (z - BX.c) * MB.k)];
+/* the track outline is drawn once; each frame only the dots move */
+const mapBg = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 240;
+  const x = c.getContext('2d');
+  x.lineJoin = 'round';
+  x.beginPath();
+  T.forEach((s, i) => {
+    const [px, py] = mp(s.p.x, s.p.z);
+    i ? x.lineTo(px, py) : x.moveTo(px, py);
+  });
+  x.closePath();
+  x.strokeStyle = '#0008';
+  x.lineWidth = 18;
+  x.stroke();
+  x.strokeStyle = '#fff';
+  x.lineWidth = 8;
+  x.stroke();
+  return c;
+})();
 function drawMap() {
   mx.clearRect(0, 0, 240, 240);
-  mx.lineJoin = 'round';
-  mx.beginPath();
-  T.forEach((s, i) => {
-    const [x, y] = mp(s.p.x, s.p.z);
-    i ? mx.lineTo(x, y) : mx.moveTo(x, y);
-  });
-  mx.closePath();
-  mx.strokeStyle = '#0008';
-  mx.lineWidth = 18;
-  mx.stroke();
-  mx.strokeStyle = '#fff';
-  mx.lineWidth = 8;
-  mx.stroke();
+  mx.drawImage(mapBg, 0, 0);
   for (const r of riv) {
     const [x, y] = mp(r.c.g.position.x, r.c.g.position.z);
     mx.fillStyle = r.tc;
@@ -7113,7 +7176,7 @@ if (auto === 'race') {
   setTimeout(() => ($('loader').hidden = true), auto ? 500 : 700);
 }
 let last = performance.now();
-const QA = {t: 0, n: 0, lvl: 0};
+const QA = {t: 0, n: 0, lvl: touch ? 1 : 0};
 function autoQuality(rdt) {
   if (mode !== 'race' || !$('loader').hidden) {
     QA.t = 0;

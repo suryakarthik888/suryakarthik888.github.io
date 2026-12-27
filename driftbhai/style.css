@@ -552,7 +552,12 @@ canvas#c {
   text-shadow: 0 1px 4px #000;
 }
 #pwb.ready {
-  animation: pwp 1s ease-in-out infinite;
+  animation: pwp2 1s ease-in-out infinite;
+}
+@keyframes pwp2 {
+  50% {
+    transform: translateX(-50%) scale(1.08);
+  }
 }
 @keyframes pwp {
   50% {
@@ -1577,4 +1582,33 @@ canvas#c {
 }
 .row2 .ghost {
   flex: 0.8;
+}
+
+/* phones: no live blur over the 3D view, lighter title effects during races */
+@media (pointer: coarse) {
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .arw {
+    background: rgba(30, 42, 54, 0.62) !important;
+  }
+  .toast {
+    background: rgba(16, 26, 36, 0.92) !important;
+  }
+  #pos {
+    filter: none !important;
+    background: none !important;
+    color: #3ef0ff !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow:
+      0 2px 0 #0b0d24,
+      0 -1px 0 #0b0d24,
+      2px 0 0 #0b0d24,
+      -2px 0 0 #0b0d24,
+      0 4px 6px #0008 !important;
+  }
+  #msg {
+    filter: drop-shadow(0 0 2px #0b0d24) drop-shadow(0 3px 0 #0b0d24) !important;
+  }
 }

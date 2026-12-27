@@ -234,10 +234,32 @@ const makeByCar = (id, paint) => {
 };
 var lcar;
 let car;
+/* soft blob shadow under a car (phones skip real-time shadows) */
+const blobTex = canvasTex(
+  64,
+  64,
+  (x, w, h) => {
+    const g = x.createRadialGradient(32, 32, 4, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,.75)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+  },
+  false
+);
+const blobMat = new THREE.MeshBasicMaterial({map: blobTex, transparent: true, depthWrite: false, opacity: 0.75});
+function addBlob(g, k = 1) {
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(2.6 * k, 5 * k), blobMat);
+  b.rotation.x = -Math.PI / 2;
+  b.position.y = 0.04;
+  b.renderOrder = -1;
+  g.add(b);
+}
 function buildPlayer() {
   if (car) sc.remove(car.g);
   if (lcar) rebuildLoaderCar();
   car = makeByCar(SAVE.car, PAINTS[SAVE.paint][1]);
+  if (touch) addBlob(car.g, 1.25);
   sc.add(car.g);
   const hl = new THREE.SpotLight('#fff3dc', MAP.lamps ? (touch ? 40 : 70) : 0, 60, 0.42, 0.5, 1.6);
   hl.position.set(0, 0.8, 2.1);
@@ -397,19 +419,23 @@ function addTrail(tr, p, dir, on) {
       tr.pos[o + j * 3 + 2] = v.z;
     });
     tr.k++;
-    tr.g.attributes.position.needsUpdate = true;
+    const at = tr.g.attributes.position;
+    at.addUpdateRange(o, 12);
+    at.needsUpdate = true;
     tr.g.setDrawRange(0, Math.min(tr.k, tr.n) * 6);
     tr.last = {p: p.clone(), a, b};
   } else if (!tr.last) tr.last = {p: p.clone(), a, b};
 }
 function clearTrail(t) {
+  t.g.attributes.position.clearUpdateRanges();
   t.pos.fill(0);
   t.k = 0;
   t.last = null;
   t.g.setDrawRange(0, 0);
   t.g.attributes.position.needsUpdate = true;
 }
-const trails = [trail(5000, 1.5, '#ffd21f'), trail(5000, 1.5, '#ffd21f')];
+const TRAIL_N = touch ? 1600 : 5000;
+const trails = [trail(TRAIL_N, 1.5, '#ffd21f'), trail(TRAIL_N, 1.5, '#ffd21f')];
 const redMat = new THREE.MeshBasicMaterial({
   color: new THREE.Color(2.2, 0.1, 0.15),
   toneMapped: false,
@@ -487,6 +513,7 @@ const riv = RIV.map(([name, paint, tc, skill, lines0], k) => {
   const lines = (MAP.riv && MAP.riv[k]) || lines0;
   const c = k === 1 ? makeOmni(paint) : makeChotu(paint);
   bake(c.body);
+  if (touch) addBlob(c.g, k === 1 ? 1.2 : 1.05);
   c.wheels.forEach(w => bake(w));
   c.g.traverse(o => {
     if (o.isMesh) o.castShadow = true;
@@ -497,7 +524,7 @@ const riv = RIV.map(([name, paint, tc, skill, lines0], k) => {
   tag.textContent = name;
   tag.style.color = tc;
   $('labels').append(tag);
-  return {name, c, tc, skill, lines, tr: [trail(2500, 1.3, tc), trail(2500, 1.3, tc)], tag};
+  return {name, c, tc, skill, lines, tr: [trail(TRAIL_N / 2, 1.3, tc), trail(TRAIL_N / 2, 1.3, tc)], tag};
 });
 /* biker gang */
 function makeBike(jacket) {

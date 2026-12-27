@@ -311,7 +311,7 @@ if (MAP.city) {
 /* terrain */
 {
   const S = 1500,
-    G = touch ? 130 : 180;
+    G = touch ? 90 : 180;
   const g = new THREE.PlaneGeometry(S, S, G, G);
   g.rotateX(-Math.PI / 2);
   const pa = g.attributes.position;
@@ -389,7 +389,7 @@ if (MAP.peaks) {
 }
 /* trees */
 if (!MAP.city) {
-  const n = touch ? 850 : 1500,
+  const n = touch ? 420 : 1500,
     trunk = new THREE.CylinderGeometry(0.25, 0.35, 2, 6),
     c1 = new THREE.ConeGeometry(2.6, 4.2, 7),
     c2 = new THREE.ConeGeometry(2, 3.6, 7),
@@ -635,7 +635,7 @@ if (!MAP.city) {
     }
 }
 /* snowfall */
-const SNOWN = Math.round((touch ? 1400 : 2600) * MAP.snow);
+const SNOWN = Math.round((touch ? 600 : 2600) * MAP.snow);
 const snowG = new THREE.BufferGeometry(),
   snowP = new Float32Array(SNOWN * 3);
 for (let i = 0; i < SNOWN; i++) {

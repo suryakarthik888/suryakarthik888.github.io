@@ -96,7 +96,7 @@ function draw(dt, nr) {
   spG.attributes.position.needsUpdate = true;
   if (mode !== 'race') stepCrowds(dt);
   if (!nr) {
-    comp.render();
+    renderFrame(sc);
     if (photo && photo.cap) {
       photo.cap = 0;
       try {
@@ -107,28 +107,31 @@ function draw(dt, nr) {
   }
   moveLabels(dt);
   if (mode !== 'race' || nr) return;
-  $('spdn').textContent = Math.round(spd * 3.6);
-  $('gear').textContent = S.gear || 1;
-  $('lapn').textContent = `Lap ${Math.min(S.lap, LAPS)}/${LAPS}`;
-  $('lapt').textContent = fmt(S.lapT);
-  $('tot').textContent = `${Math.round(S.dm).toLocaleString('en-IN')} m drifted`;
-  $('pos').innerHTML = `${S.done ? S.finalPlace : S.place}<small>/4</small>`;
+  setText('spdn', Math.round(spd * 3.6));
+  setText('gear', S.gear || 1);
+  setText('lapn', `Lap ${Math.min(S.lap, LAPS)}/${LAPS}`);
+  setText('lapt', fmt(S.lapT));
+  setText('tot', `${Math.round(S.dm).toLocaleString('en-IN')} m drifted`);
+  setHTML('pos', `${S.done ? S.finalPlace : S.place}<small>/4</small>`);
   const on = Math.round((S.rpm || 0) * 12);
-  revEls.forEach((e, i) => {
-    e.className = i < on ? (i >= 10 ? 'hot' : 'on') : '';
-  });
+  if (on !== HUD.rev) {
+    HUD.rev = on;
+    revEls.forEach((e, i) => {
+      e.className = i < on ? (i >= 10 ? 'hot' : 'on') : '';
+    });
+  }
   const pe = $('pts');
   if (S.drift && S.dScore > 8) {
     pe.style.opacity = 1;
-    $('ptsn').textContent = Math.round(S.dScore);
-    $('mult').textContent = 'x' + S.mult;
+    setText('ptsn', Math.round(S.dScore));
+    setText('mult', 'x' + S.mult);
     $('mult').style.display = S.mult > 1 ? '' : 'none';
   } else pe.style.opacity = 0;
   if (S.msgT > 0) {
     S.msgT -= dt;
     if (S.msgT <= 0) $('msg').classList.remove('on');
   }
-  drawMap();
+  if ((HUD.f = (HUD.f + 1) % 3) === 0) drawMap();
 }
 const revEls = [];
 for (let i = 0; i < 12; i++) {
@@ -142,21 +145,29 @@ const MB = (() => {
   return {k, ox: (240 - (BX.b - BX.a) * k) / 2, oz: (240 - (BX.d - BX.c) * k) / 2};
 })();
 const mp = (x, z) => [MB.ox + (x - BX.a) * MB.k, 240 - (MB.oz + (z - BX.c) * MB.k)];
+/* the track outline is drawn once; each frame only the dots move */
+const mapBg = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 240;
+  const x = c.getContext('2d');
+  x.lineJoin = 'round';
+  x.beginPath();
+  T.forEach((s, i) => {
+    const [px, py] = mp(s.p.x, s.p.z);
+    i ? x.lineTo(px, py) : x.moveTo(px, py);
+  });
+  x.closePath();
+  x.strokeStyle = '#0008';
+  x.lineWidth = 18;
+  x.stroke();
+  x.strokeStyle = '#fff';
+  x.lineWidth = 8;
+  x.stroke();
+  return c;
+})();
 function drawMap() {
   mx.clearRect(0, 0, 240, 240);
-  mx.lineJoin = 'round';
-  mx.beginPath();
-  T.forEach((s, i) => {
-    const [x, y] = mp(s.p.x, s.p.z);
-    i ? mx.lineTo(x, y) : mx.moveTo(x, y);
-  });
-  mx.closePath();
-  mx.strokeStyle = '#0008';
-  mx.lineWidth = 18;
-  mx.stroke();
-  mx.strokeStyle = '#fff';
-  mx.lineWidth = 8;
-  mx.stroke();
+  mx.drawImage(mapBg, 0, 0);
   for (const r of riv) {
     const [x, y] = mp(r.c.g.position.x, r.c.g.position.z);
     mx.fillStyle = r.tc;

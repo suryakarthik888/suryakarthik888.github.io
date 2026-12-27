@@ -143,7 +143,7 @@ if (MAP.city) {
       roughness: 0.85
     });
   });
-  const tot = touch ? (MAP.city === 'blr' ? 300 : 220) : MAP.city === 'blr' ? 520 : 380,
+  const tot = touch ? (MAP.city === 'blr' ? 220 : 160) : MAP.city === 'blr' ? 520 : 380,
     ims = mats.map(m => {
       const im = new THREE.InstancedMesh(box, m, tot);
       im.castShadow = true;
