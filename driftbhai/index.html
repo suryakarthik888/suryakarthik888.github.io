@@ -31,31 +31,32 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 .ghost{border:0;background:linear-gradient(180deg,#334453,#243240);font:italic 900 19px Inter;padding:17px 0 16px;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff26,0 7px 0 var(--edge),0 12px 18px #0006;transition:transform .07s,box-shadow .07s}
 .ghost:active{transform:translateY(6px);box-shadow:inset 0 1px 0 #ffffff1a,0 1px 0 var(--edge)}
 
-@font-face{font-family:'Bungee';src:url(bungee.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Unbounded';src:url(unbounded-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:'Unbounded';src:url(unbounded-700.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:'Unbounded';src:url(unbounded-900.woff2) format('woff2');font-weight:900;font-style:normal;font-display:swap}
-*{font-family:Unbounded,Inter,sans-serif!important;font-style:normal!important;letter-spacing:-.02em}
-.go,.ghost,.res h2,.medal b,.ltxt b,#msg,#pos,.sh b,.uh b,.etot b,.stats b,.ecoins b,.cpill,#lapn,.gname,.logo,.logo span,#spdn,#gear,.res .pl,.emap{font-family:Bungee,Unbounded,sans-serif!important;font-weight:400!important;letter-spacing:.01em}
-.fx,.gname,.res h2,#msg,.ltxt b #lname{background:linear-gradient(180deg,#fff7c2 0%,#ffd21f 45%,#ff8a1f 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #8a3d00) drop-shadow(0 4px 0 #3a1a00) drop-shadow(0 8px 10px #0009)}
-.gname{background:linear-gradient(180deg,#ffffff 0%,#ffd21f 55%,#ff4fa3 100%);-webkit-background-clip:text;background-clip:text;display:inline-block;transform:skewX(-9deg);font-size:38px!important}
-.res h2{display:inline-block;transform:skewX(-8deg);padding:0 6px}
-#msg{transform:translateX(-50%) skewX(-9deg);font-size:clamp(24px,7.4vw,46px)!important}
-#msg small{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;transform:none}
-#pos{color:#ffd21f;filter:drop-shadow(0 2px 0 #8a3d00) drop-shadow(0 4px 8px #0009);transform:skewX(-9deg);transform-origin:left}
-#pos small{color:#fff}
-.go,.ghost{transform:skewX(-8deg);border-radius:14px!important}.go:active{transform:skewX(-8deg) translateY(6px)!important}.ghost:active{transform:skewX(-8deg) translateY(6px)!important}
-.gsub,.emap,.stats span,.er span,.etot>span,.ibw,.utab b,.utab small,.unext,.how,.set,.toast,.ltxt small,#lapt,#tot,.tag,.bub{font-weight:700!important}
-.gsub{font-size:12px!important;opacity:.75}.stats span,.emap{letter-spacing:.08em}
-.bub{font-weight:900!important;font-size:12px!important}
-.tag{font-weight:900!important;font-size:11px!important}
-#spdn{font-size:46px!important;color:#fff;filter:drop-shadow(0 3px 0 #0008)}
-:root{--fun:Bungee,Inter,sans-serif}
-.go,.ghost,.res h2,.medal b,.ltxt b,#msg,#pos,.sh b,.uh b,.etot b,.stats b,.ecoins b,.cpill,#lapn{font-family:var(--fun)!important;font-style:normal!important;font-weight:400!important;letter-spacing:.01em}
-.go{font-size:20px}.ghost{font-size:17px}.res h2{font-size:clamp(22px,6.4vw,30px)!important;line-height:1.1!important}.stats b{font-size:clamp(22px,6vw,27px)!important}.etot b{font-size:28px!important}
-#msg{text-shadow:0 0 14px #ffd21f88,0 3px 0 #0008}.ltxt b{font-size:20px}
-.logo{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);font:400 20px/1 Bungee,Inter;letter-spacing:.03em;color:#fff;white-space:nowrap;text-shadow:0 0 8px #ff4fa3,0 0 22px #ff4fa388;pointer-events:none}
-.logo span{color:#ffd21f;text-shadow:0 0 8px #ffd21f,0 0 22px #ffb30088;margin-left:6px}
+@font-face{font-family:'KanitX';src:url(kanit-900i.woff2) format('woff2');font-weight:900;font-style:italic;font-display:swap}
+/* type system: body minimal (Inter), H2/H3 clean (Unbounded), H1 esports lockup (Kanit Black Italic + sticker outline) */
+*{font-family:Inter,sans-serif!important}
+.res .pl,.emap,.stats span,.etot>span,.sh b,.uh b,.utab b,.stats b,.er b,.etot b,.ecoins b,.cpill,#lapn,#spdn,#gear,.gsub,.ibw,.tag,.bub{font-family:Unbounded,Inter,sans-serif!important;font-style:normal!important}
+.stats span,.emap,.etot>span{font-weight:700!important;letter-spacing:.08em}.stats b,.etot b,.ecoins b,.cpill,#lapn{font-weight:900!important;letter-spacing:-.02em}.sh b,.uh b{font-weight:900!important;font-size:20px!important}
+.go,.ghost{font-family:KanitX,Inter,sans-serif!important;font-style:italic!important;font-weight:900!important;letter-spacing:.02em;text-transform:uppercase;font-size:22px!important;transform:skewX(-8deg);border-radius:14px!important}
+.go:active,.ghost:active{transform:skewX(-8deg) translateY(6px)!important}
+.h1,.gname,.res h2,#msg,#pos,.logo,.llogo{font-family:KanitX,Inter,sans-serif!important;font-style:italic!important;font-weight:900!important;text-transform:uppercase;letter-spacing:.01em;line-height:.92!important;
+  background:linear-gradient(180deg,#fffbe0 0%,#ffe066 42%,#ffb31a 43%,#ff7a1a 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:1.2px #fff9;text-shadow:none!important;filter:url(#stk)}
+.gname{display:inline-block;transform:rotate(-4deg) skewX(-8deg);font-size:44px!important;padding:8px 18px;background-image:linear-gradient(180deg,#ffffff 0%,#ffffff 40%,#d9dee6 41%,#ffffff 100%)}
+.res h2{display:inline-block;transform:rotate(-3deg) skewX(-8deg);font-size:clamp(26px,7.6vw,36px)!important;padding:8px 16px;margin-top:2px!important}
+#msg{transform:translateX(-50%) rotate(-4deg) skewX(-8deg);font-size:clamp(34px,11vw,62px)!important;padding:10px 20px}
+#msg small{-webkit-background-clip:border-box;background-clip:border-box;background:none;color:#fff!important;-webkit-text-stroke:0;filter:none;font-family:Inter,sans-serif!important;font-style:normal!important;font-weight:700!important;text-transform:none;line-height:1.3!important}
+#pos{font-size:52px!important;transform:skewX(-8deg);transform-origin:left;filter:url(#stks)}#pos small{-webkit-text-stroke:0;font-size:22px!important}
+.logo{font-size:23px!important;transform:translateX(-50%) rotate(-5deg) skewX(-8deg)!important;filter:url(#stks);padding:4px 10px;text-align:left}
+.logo span,.llogo span{display:block;margin-left:22px!important;background:linear-gradient(180deg,#ffe0f0 0%,#ff7ab8 42%,#ff3d96 43%,#c8176c 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none!important}
+.logo i,.llogo i{display:block;width:70%;height:6px;margin:3px 0 0 26px;background:linear-gradient(90deg,#ffd21f,#ff4fa3);clip-path:polygon(0 60%,55% 0,52% 45%,100% 20%,40% 100%,44% 60%);-webkit-text-stroke:0}
+.llogo{position:absolute;left:50%;top:max(9vh,40px);transform:translateX(-50%) rotate(-5deg) skewX(-8deg);font-size:clamp(46px,13vw,84px)!important;padding:12px 26px;text-align:left;z-index:1}
+.gsub{font-size:11px!important;font-weight:700!important;opacity:.75}
+#spdn{font-size:44px!important;font-weight:900!important;color:#fff;filter:drop-shadow(0 3px 0 #0008)}
+.medal b{font-family:KanitX,Inter,sans-serif!important;font-style:italic!important;font-weight:900!important}.ltxt b{font-family:Unbounded,Inter,sans-serif!important;font-weight:900!important}
+.stats b{font-size:clamp(22px,6vw,27px)!important}.etot b{font-size:28px!important}
+.ltxt b{font-size:18px}
+.logo{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));white-space:nowrap;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -72,6 +73,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 </style>
 <div id="loader">
   <canvas id="lcv"></canvas>
+  <div class="llogo">Drift<span>Bhai</span><i></i></div>
   <div class="ltxt"><b><span class="lspin"></span><span id="lname">Loading Drift Bhai</span></b><small id="ltip">Tip: tap and hold the arrows to steer</small></div>
   <div class="lbar"><i id="lbari"></i></div>
 </div>
@@ -167,7 +169,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 .toast.on{opacity:1}
 </style>
 <section id="garage" hidden>
-  <div class="logo">DRIFT<span>BHAI</span></div>
+  <div class="logo">Drift<span>Bhai</span><i></i></div>
   <div class="gtop">
     <div class="cpill b3" id="gcoins" role="status"><span class="coin"></span>0</div>
     <button class="b3 ib" id="bset" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -261,6 +263,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
     <div class="row2"><button class="ghost" id="togarage">Garage</button><button class="go" id="again">Next race</button></div>
   </div>
 </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="stk" x="-25%" y="-40%" width="150%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d1"/><feFlood flood-color="#0b0f14"/><feComposite in2="d1" operator="in" result="dark"/><feMorphology in="SourceAlpha" operator="dilate" radius="6.5" result="d2"/><feFlood flood-color="#eef2f6"/><feComposite in2="d2" operator="in" result="light"/><feOffset in="light" dy="5" result="lo"/><feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="lo" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="light"/><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="stks" x="-25%" y="-40%" width="150%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="d1"/><feFlood flood-color="#0b0f14"/><feComposite in2="d1" operator="in" result="dark"/><feMorphology in="SourceAlpha" operator="dilate" radius="3.8" result="d2"/><feFlood flood-color="#eef2f6"/><feComposite in2="d2" operator="in" result="light"/><feOffset in="light" dy="3" result="lo"/><feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="lo" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="light"/><feMergeNode in="dark"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 <div class="toast" id="toast"></div><div id="flash"></div>
 
 <script type="module">
@@ -968,8 +971,8 @@ function reset(){pwReset();const st=N-34,p0=place(st,-3.4);const U=SAVE.up;
   const grid=[[N-34,4.2],[N-44,-4.2],[N-56,4.2]];
   riv.forEach((r,k)=>{const[i,l]=grid[k];Object.assign(r,{s:i,prog:i-N,v:0,lane:l,laneT:l,ang:0,done:0,talk:4+k*5,lapsDone:0});r.tr.forEach(clearTrail);const p=place(i,l);r.c.g.position.set(p.x,roadY(i),p.z);r.c.g.rotation.y=p.h});
   bikes.forEach(b=>{b.s=(N*.12+b.k*7)%N;b.lane=-5+(b.k%2)*1.6;b.told=0});crowds.forEach(c=>c.told=0)}
-function say(t,d=1.2,sub=''){const m=$('msg');m.replaceChildren(t);if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}m.classList.add('on');S.msgT=d}
-const LOST=['Slide lost','Slide lost, bhai','Arre yaar, slide lost','Snow ne dhokha diya'],NICE=['Clean drift','Kya drift hai!','Maggi earned','Himachal approves','Smooth like ghee'];
+function say(t,d=1.2,sub=''){const m=$('msg');m.replaceChildren(t);m.style.fontSize=Math.round(Math.max(22,Math.min(62,innerWidth*.86/(String(t).length*.66+.6))))+'px';if(sub){const s=document.createElement('small');s.textContent=sub;m.append(s)}m.classList.add('on');S.msgT=d}
+const LOST=MAP.city?['Slide lost','Slide lost, bhai','Arre yaar!','Road ne dhokha diya']:['Slide lost','Slide lost, bhai','Arre yaar!','Snow ne dhokha diya'],NICE=['Clean drift','Kya drift!','Bhai level','Smooth like ghee',MAP.city==='blr'?'Sakkath!':MAP.city==='vzg'?'Keka!':MAP.city==='mum'?'Jhakaas!':'Pahadi king'];
 const fmt=t=>t==null?'—':`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`,ord=n=>n+(['th','st','nd','rd'][n]||'th');
 const v3=new THREE.Vector3(),camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let shake=0,camOc=0,photo=null;
 function ghost(r,ro){r.go=lerp(r.go||0,ro,.15);const on=r.go>.04;if(!r.mats){r.mats=[];r.c.g.traverse(o=>{if(o.isMesh&&o.material&&!r.mats.includes(o.material))r.mats.push(o.material)})}
@@ -1334,14 +1337,14 @@ function sheet(kind){const B=$('sbody');B.innerHTML='';$('sheet').hidden=false;$
   if(kind==='set'){$('stitle').textContent='Settings';const row=(label,on,fn)=>{const r=document.createElement('div');r.className='set';r.textContent=label;const t=document.createElement('button');t.className='tog'+(on?' on':'');t.setAttribute('aria-label',label);t.onclick=()=>{fn();sheet('set')};r.append(t);B.append(r)};
     row('Sound',!SAVE.mute,()=>{SAVE.mute=!SAVE.mute;persist();if(AC)AC.master.gain.value=SAVE.mute?0:.8});
     row('Music',!SAVE.nomusic,()=>{SAVE.nomusic=!SAVE.nomusic;persist();if(musG)musG.gain.value=SAVE.nomusic?0:.3});
-    const h=document.createElement('div');h.className='how';h.textContent='Hold the arrow buttons to steer. Hold a turn a little longer at speed to drift, let go to straighten up. Longer drifts climb the multiplier. Finish 1st to unlock the next race. Bhai buy paint, upgrades and cars.';B.append(h);const cr=document.createElement('div');cr.className='how';cr.style.cssText='opacity:.5;font-size:11px;padding-top:16px';cr.textContent='© 2026 Surya Karthik. Drift Bhai, its cars, maps and music are original work. All rights reserved. Built with three.js (MIT), Bungee and Unbounded fonts (OFL).';B.append(cr);
+    const h=document.createElement('div');h.className='how';h.textContent='Hold the arrow buttons to steer. Hold a turn a little longer at speed to drift, let go to straighten up. Longer drifts climb the multiplier. Finish 1st to unlock the next race. Bhai buy paint, upgrades and cars.';B.append(h);const cr=document.createElement('div');cr.className='how';cr.style.cssText='opacity:.5;font-size:11px;padding-top:16px';cr.textContent='© 2026 Surya Karthik. Drift Bhai, its cars, maps and music are original work. All rights reserved. Built with three.js (MIT), Kanit, Unbounded and Inter fonts (OFL).';B.append(cr);
     const r=document.createElement('button');r.className='ghost';r.style.cssText='width:100%;margin-top:16px;font-size:15px;padding:13px 0';r.textContent=resetArm?'Tap again to erase all progress':'Reset progress';r.onclick=()=>{if(!resetArm){resetArm=1;sheet('set');setTimeout(()=>resetArm=0,3000);return}localStorage.removeItem('md-save');location.reload()};B.append(r)}}
 $('bup').onclick=()=>openUpg('engine');$('bpaint').onclick=()=>sheet('paint');$('bmaps').onclick=()=>sheet('maps');$('bset').onclick=()=>sheet('set');
 
 function openGarage(){{const k=CARS.findIndex(c=>c.id===SAVE.car&&c.own);if(k>=0)gi=k}mode='garage';reset();$('end').hidden=true;$('hud').hidden=true;$('garage').hidden=false;riv.forEach(r=>r.tag.style.opacity=0);coinsUI();carUI();if(AC)engG.gain.setTargetAtTime(.02,AC.currentTime,.3)}
 function startRace(){reset();mode='race';$('garage').hidden=true;$('end').hidden=true;$('hud').hidden=false;closeSheet();camPos.copy(car.g.position).add(new THREE.Vector3(-Math.sin(S.h)*9,3.4,-Math.cos(S.h)*9));
   ['hl','hr'].forEach(i=>$(i).hidden=false);['al','ar'].forEach(i=>$(i).classList.add('pulse'))}
-const TIPS=['Tip: tap and hold the arrows to steer','Tip: hold a turn longer to drift','Tip: let go to straighten up','Tip: longer drifts climb the multiplier','Tip: grab the ? bubbles for power-ups','Tip: don\'t hit the Bullet gang'];
+const TIPS=['Tip: tap and hold the arrows to steer','Tip: hold a turn longer to drift','Tip: let go to straighten up','Tip: longer drifts climb the multiplier','Tip: grab the ? bubbles for power-ups','Tip: Nimbu-Mirchi blocks rockets'];
 let loading=0;
 function showLoader(name){$('lname').textContent='Loading '+name;$('ltip').textContent=pick(TIPS);const bar=$('lbari');bar.style.transition='none';bar.style.width='0';$('loader').hidden=false;$('garage').hidden=true;$('end').hidden=true;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 3s linear';bar.style.width='100%'}))}
