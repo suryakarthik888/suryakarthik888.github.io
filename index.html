@@ -41,6 +41,13 @@ nav.pill .who{margin-left:12px;font-weight:700;font-size:15px;color:#fff;white-s
 nav.pill .sp{flex:1}
 nav.pill .lk{color:rgba(255,255,255,.75);text-decoration:none;font-weight:600;font-size:14px;margin:0 14px;white-space:nowrap}
 nav.pill .lk:hover{color:#fff}
+nav.pill .hb{display:none;flex:0 0 40px;height:40px;margin:0 8px 0 10px;border:0;border-radius:999px;background:#fff;cursor:pointer;position:relative}
+nav.pill .hb i{position:absolute;left:12px;width:16px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+nav.pill .hb i:nth-child(1){top:14px}nav.pill .hb i:nth-child(2){top:19px}nav.pill .hb i:nth-child(3){top:24px}
+nav.pill .hb[aria-expanded="true"] i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+nav.pill .hb[aria-expanded="true"] i:nth-child(2){opacity:0}
+nav.pill .hb[aria-expanded="true"] i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+#mmenu{display:none}
 nav.pill .cv{flex:0 0 auto;margin:0 8px 0 10px;height:40px;padding:0 18px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;display:inline-flex;align-items:center;white-space:nowrap}
 
 /* hero */
@@ -198,7 +205,14 @@ footer.f{max-width:1180px;margin:90px auto 0;padding:26px 40px 36px;border-top:2
   .wrap{padding:0 20px}
   nav.pill.open{width:calc(100vw - 32px);max-width:420px}
   nav.pill .lk{display:none}
-  nav.pill .lk.gm{display:inline-block;margin:0 10px}
+  nav.pill .cv{display:none}
+  nav.pill .hb{display:block}
+  #mmenu{display:flex;flex-direction:column;gap:2px;position:fixed;top:84px;left:50%;width:calc(100vw - 32px);max-width:420px;padding:10px;border-radius:24px;background:var(--ink);box-shadow:0 18px 30px -12px rgba(31,29,38,.5);z-index:49;opacity:0;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .2s,transform .2s}
+  #mmenu.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  #mmenu a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+  #mmenu a span{opacity:.5}
+  #mmenu a:active{background:rgba(255,255,255,.08)}
+  #mmenu a.mres{justify-content:center;margin-top:6px;background:#fff;color:var(--ink);border-radius:999px}
   .hero{min-height:auto;padding-top:110px}
   .hero .wrap{flex-direction:column;align-items:flex-start}
   .hero .cta{gap:18px;flex-wrap:wrap}
@@ -253,11 +267,19 @@ footer.f{max-width:1180px;margin:90px auto 0;padding:26px 40px 36px;border-top:2
   <span class="who">Surya</span>
   <span class="sp"></span>
   <a class="lk" href="#work">Work</a>
-  <a class="lk gm" href="games/">Games</a>
+  <a class="lk" href="games/">Games</a>
   <a class="lk" href="#about">About</a>
   <a class="lk" href="#contact">Contact</a>
   <a class="cv" href="https://drive.google.com/file/d/1Qa9bWIZ3qiVNyTfRc2nbVvtYRTR9qzdO/view?usp=sharing" target="_blank" rel="noopener">Resume</a>
+  <button class="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu"><i></i><i></i><i></i></button>
 </nav>
+<div id="mmenu" aria-hidden="true">
+  <a href="#work">Work <span aria-hidden="true">→</span></a>
+  <a href="games/">Games <span aria-hidden="true">→</span></a>
+  <a href="#about">About <span aria-hidden="true">→</span></a>
+  <a href="#contact">Contact <span aria-hidden="true">→</span></a>
+  <a class="mres" href="https://drive.google.com/file/d/1Qa9bWIZ3qiVNyTfRc2nbVvtYRTR9qzdO/view?usp=sharing" target="_blank" rel="noopener">Resume ↗</a>
+</div>
 
 <main id="top">
 <section class="hero">
@@ -1023,6 +1045,12 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 
 /* preloader */
 const pre = $('#pre'), ct = $('#pre .ct'), bar = $('#pre .bar'), nav = $('nav.pill');
+/* phone menu */
+{const hb = document.querySelector('nav.pill .hb'), mm = document.getElementById('mmenu');
+ const setMenu = on => {mm.classList.toggle('on', on); hb.setAttribute('aria-expanded', on); hb.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); mm.setAttribute('aria-hidden', !on)};
+ hb.addEventListener('click', e => {e.stopPropagation(); setMenu(!mm.classList.contains('on'))});
+ mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+ document.addEventListener('click', e => {if (mm.classList.contains('on') && !mm.contains(e.target)) setMenu(false)});}
 function ready(){ document.body.classList.remove('loading'); setTimeout(()=>nav.classList.add('open'), 150); startDrops($('.hero h1')); }
 if (reduce) { pre.remove(); ready(); }
 else {
