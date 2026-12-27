@@ -75,6 +75,8 @@ nav.pill .hb[aria-expanded="true"] i:nth-child(3){transform:translateY(-5px) rot
 .feat .title{font-size:44px;letter-spacing:-.04em}
 .feat .story{font-size:17px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.media{aspect-ratio:16/10;background:var(--mbg,#eee);border-bottom:1px solid rgba(31,29,38,.06);overflow:hidden}
+.media video{display:block;width:100%;height:100%}
 .post[hidden]{display:none}
 .foot{margin:64px 0 48px;text-align:center;color:var(--muted);font-size:15px}
 .foot a{color:var(--ink);font-weight:700;text-underline-offset:4px}
@@ -162,6 +164,15 @@ nav.pill .hb[aria-expanded="true"] i:nth-child(3){transform:translateY(-5px) rot
       </div>
     </article>
 
+    <article style="--t:#FFF8DD" class="post" data-tags="toy">
+      <div class="media" style="--mbg:#F3EFE6"><video src="clips/chai.mp4" poster="clips/chai.jpg" muted loop playsinline preload="none" aria-label="Inbox pull-to-refresh that pours a cutting chai" style="object-fit:contain"></video></div>
+      <div class="body">
+        <div class="meta"><time datetime="2026-12-23">23 Dec 2026</time><span class="tag">Component · Micro-interaction</span></div>
+        <h2 class="title">Cutting Chai Refresh</h2>
+        <p class="story">Pull down the inbox and a cutting chai fills up while it refreshes.</p>
+      </div>
+    </article>
+
     <article style="--t:#EAF7F0" class="post" data-tags="arcade">
       <img src="thumbs/jingle.jpg" alt="Jingle Dash title screen" loading="lazy" width="720" height="450">
       <div class="body">
@@ -169,6 +180,15 @@ nav.pill .hb[aria-expanded="true"] i:nth-child(3){transform:translateY(-5px) rot
         <h2 class="title">Jingle Dash</h2>
         <p class="story">Christmas week special. Steer Santa's sleigh downhill and outrun the snow wave.</p>
         <a class="btn" href="../jingle/">Play</a>
+      </div>
+    </article>
+
+    <article style="--t:#EEF4FF" class="post" data-tags="toy">
+      <div class="media" style="--mbg:#F8F8F8"><video src="clips/lock.mp4" poster="clips/lock.jpg" muted loop playsinline preload="none" aria-label="Password field with a lock that changes colour with strength" style="object-fit:contain"></video></div>
+      <div class="body">
+        <div class="meta"><time datetime="2026-12-22">22 Dec 2026</time><span class="tag">Component · Micro-interaction</span></div>
+        <h2 class="title">Password Lock</h2>
+        <p class="story">The lock goes red to green as your password gets stronger, then snaps shut.</p>
       </div>
     </article>
 
@@ -236,6 +256,15 @@ nav.pill .hb[aria-expanded="true"] i:nth-child(3){transform:translateY(-5px) rot
       </div>
     </article>
 
+    <article style="--t:#F6F0FE" class="post" data-tags="toy">
+      <div class="media" style="--mbg:#1F1D26"><video src="clips/toggle.mp4" poster="clips/toggle.jpg" muted loop playsinline preload="none" aria-label="Glass day and night toggle switching the silk background" style="object-fit:cover"></video></div>
+      <div class="body">
+        <div class="meta"><time datetime="2026-12-15">15 Dec 2026</time><span class="tag">Component · Micro-interaction</span></div>
+        <h2 class="title">Day/Night Toggle</h2>
+        <p class="story">A glass toggle on silk. Flip it and the whole scene turns from day to night.</p>
+      </div>
+    </article>
+
     <article style="--t:#EEF4FF" class="post" data-tags="toy desi">
       <img src="thumbs/khaana.jpg" alt="Khaana Kya Khaun food wheel" loading="lazy" width="720" height="450">
       <div class="body">
@@ -258,6 +287,13 @@ btns.forEach(b => b.addEventListener('click', () => {
   const f = b.dataset.f;
   posts.forEach(p => (p.hidden = f !== 'all' && !p.dataset.tags.split(' ').includes(f)));
 }));
+/* component clips play only while on screen (saves battery and data) */
+const clips = document.querySelectorAll('.media video');
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+}), {threshold: .35});
+clips.forEach(v => io.observe(v));
 /* phone menu (same as homepage) */
 {const hb = document.querySelector('nav.pill .hb'), mm = document.getElementById('mmenu');
   const setMenu = on => {mm.classList.toggle('on', on); hb.setAttribute('aria-expanded', on); hb.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); mm.setAttribute('aria-hidden', !on)};
