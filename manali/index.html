@@ -153,7 +153,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
   <div id="upg" hidden>
     <div class="uh"><div><b>Upgrades</b><small id="ucar">Chotu</small></div><button class="b3 x" id="ux" aria-label="Close upgrades"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="utabs"><button class="utab on" data-k="engine"><span class="uico" id="uie"></span><div><b>Engine</b><small id="ul-engine">Level 0/5</small><div class="pips" id="up-engine"></div></div></button>
-      <button class="utab" data-k="tyres"><span class="uico" id="uit"></span><div><b>Snow tyres</b><small id="ul-tyres">Level 0/5</small><div class="pips" id="up-tyres"></div></div></button></div>
+      <button class="utab" data-k="tyres"><span class="uico" id="uit"></span><div><b>Tyres</b><small id="ul-tyres">Level 0/5</small><div class="pips" id="up-tyres"></div></div></button></div>
     <div class="unext"><span id="udesc"></span><em id="unx"></em></div>
     <button class="go" id="ubuy">Upgrade</button>
   </div>
@@ -244,7 +244,7 @@ function noise(x,z){return Math.sin(x*.013+1.3)*Math.cos(z*.011)*.6+Math.sin(x*.
 
 /* ---------- save + catalogue ---------- */
 const PAINTS=[['Snow White','#e9edf1',0],['Himalayan Blue','#2f6fe0',250],['Maggi Yellow','#ffc61a',300],['Chilli Red','#d9262e',300],['Pine Green','#1f7a4d',350],['Midnight Black','#15181d',400],['Saffron','#ff7a1a',450],['Rani Pink','#e83e8c',500]];
-const UPS=[['engine','Engine','More top speed and pickup'],['tyres','Snow tyres','Less speed lost when sliding']];
+const UPS=[['engine','Engine','More top speed and pickup'],['tyres','Tyres','Less speed lost when sliding']];
 const COST=[150,300,550,850,1250];
 const MAPS={
  manali:{name:'Midnight Manali',desc:'Pine forest, lamps, prayer flags',sky:['#04121d','#0d3442','#2a6b77','#1d5462'],fog:'#1d5462',fd:.0042,hemi:['#8fd3e0','#1a2c3a',.9],sun:['#bfe3ff',1.25,[30,60,-20]],exp:1.05,stars:1,lamps:1,snow:1,peaks:'#9fc3d0',
@@ -253,14 +253,14 @@ const MAPS={
   cp:[[0,0],[110,-10],[200,30],[210,110],[150,150],[90,120],[40,170],[80,240],[190,250],[240,320],[170,380],[60,360],[-20,300],[-90,330],[-150,270],[-130,190],[-60,150],[-110,80],[-90,10]]},
  rohtang:{name:'Rohtang Pass',desc:'Bright day, heavy snow, long sweepers',sky:['#4f86b3','#8fbbd8','#dbeaf3','#e6f0f5'],fog:'#d9e6ee',fd:.0058,hemi:['#ffffff','#9fb0c0',1.25],sun:['#fff6e8',2.1,[40,70,30]],exp:.92,stars:0,lamps:0,snow:1.7,peaks:'#e9f3f8',
   cp:[[0,0],[150,0],[260,40],[300,130],[250,200],[160,190],[120,250],[180,320],[300,330],[340,420],[240,480],[100,460],[20,390],[-80,420],[-160,350],[-170,250],[-90,200],[-150,110],[-110,30]]},
- bangalore:{name:'Bangalore Nights',desc:'Traffic, autos, flyovers',city:'blr',win:'Namma Bengaluru king!',riv:[['SWALPA ADJUST MAADI!','NAANU MUNDE, NEENU HINDE!','TRAFFIC ALLI DRIFT? SAKKATH!'],['BETA, SILK BOARD SE AAYA HOON!','HORN HAAKI, GURU!','YEN GURU, SPEED!'],['BANGALORE MEIN BHI MAIN HI KING!','ORR MERA HAI!','AUTO SE BHI SLOW HAI TU!']],bike:['NANDI HILLS JA RAHE!','DHAK DHAK MAGA!','SUNDAY RIDE, GURU!'],cheers:['SAKKATH MAGA!','GO GO GO!','SUPER DRIFT GURU!','PHEEEET!','DRIFT MAADI!','ONE MORE GURU!'],night:1,sky:['#07061a','#221a44','#9c4a74','#2e2440'],fog:'#2b2440',fd:.0042,hemi:['#b8a6ff','#1d1830',.8],sun:['#ffc89a',.9,[40,60,-30]],exp:1.05,stars:0,lamps:1,snow:0,ground:'#3a4234',tints:['#ffffff','#e6e9ef','#d6dbe4','#efe4d2','#c9d3df','#f3d9c4'],
+ bangalore:{name:'Bangalore Nights',desc:'Traffic, autos, flyovers',city:'blr',win:'Namma Bengaluru king!',riv:[['SWALPA ADJUST MAADI!','NAANU MUNDE, NEENU HINDE!','TRAFFIC ALLI DRIFT? SAKKATH!'],['BETA, SILK BOARD SE AAYA HOON!','HORN HAAKI, GURU!','YEN GURU, SPEED!'],['BANGALORE MEIN BHI MAIN HI KING!','ORR MERA HAI!','AUTO SE BHI SLOW HAI TU!']],bike:['NANDI HILLS JA RAHE!','DHAK DHAK MAGA!','SUNDAY RIDE, GURU!'],cheers:['SAKKATH MAGA!','GO GO GO!','SUPER DRIFT GURU!','DRIFT MAADI!','ONE MORE GURU!'],night:1,sky:['#07061a','#221a44','#9c4a74','#2e2440'],fog:'#2b2440',fd:.0042,hemi:['#b8a6ff','#1d1830',.8],sun:['#ffc89a',.9,[40,60,-30]],exp:1.05,stars:0,lamps:1,snow:0,ground:'#3a4234',tints:['#ffffff','#e6e9ef','#d6dbe4','#efe4d2','#c9d3df','#f3d9c4'],
   signs:[[['SILK BOARD','2 HRS AHEAD'],'#0f5a3c'],[['HONK','IF LATE FOR STANDUP'],'#c0392b'],[['FILTER COFFEE ₹25','DOSA ₹40'],'#7a3b0c'],[['KORAMANGALA','5TH BLOCK →'],'#1a4fa0'],[['ORR','DRIFT AT OWN RISK'],'#111827','#ffd21f'],[['NAMMA ROAD','NAMMA DRIFT'],'#0f5a3c']],
   cp:[[0,0],[150,0],[220,40],[230,150],[160,190],[160,280],[250,320],[260,420],[150,450],[40,420],[0,330],[-90,330],[-160,400],[-260,370],[-270,250],[-180,200],[-200,100],[-120,40]]},
- vizag:{name:'Vizag Beach Road',desc:'Sea on your side, hills behind',city:'vzg',win:'Vizag lo keka king!',riv:[['EM CHESTHUNNAV?','BEACH ROAD NAADI!','BABOI, SPEED!'],['ABBA, KEKA DRIFT!','PUNUGULU TINU, THARVATHA RACE!','CHALA SPEED BABU!'],['VIZAG MEIN BHI DILLI WALA!','SEA DEKH, ROAD NAHI!','ARAKU TAK RACE KAREGA?']],bike:['ARAKU RIDE KI VELTHUNNAM!','BEACH ROAD MANADE!','DHAK DHAK BABOI!'],cheers:['KEKA!','GO GO GO!','SUPER BABU!','PHEEEET!','INKA SPEED!','ADIRINDI!'],night:0,sky:['#3b3470','#c9708f','#ffb36b','#f4c59b'],fog:'#e3a98f',fd:.0028,hemi:['#ffe4c8','#4a3a4a',1.05],sun:['#ffb37a',1.6,[-60,30,90]],exp:1.0,stars:0,lamps:1,snow:0,ground:'#6f8a52',sea:'#2f6f86',peaks:'#4f6e48',facade:'#d9d2c4',tints:['#ffffff','#fff3e0','#e8f1f7','#f7e1d4','#e3efe1'],
+ vizag:{name:'Vizag Beach Road',desc:'Sea on your side, hills behind',city:'vzg',win:'Vizag lo keka king!',riv:[['EM CHESTHUNNAV?','BEACH ROAD NAADI!','BABOI, SPEED!'],['ABBA, KEKA DRIFT!','PUNUGULU TINU, THARVATHA RACE!','CHALA SPEED BABU!'],['VIZAG MEIN BHI DILLI WALA!','SEA DEKH, ROAD NAHI!','ARAKU TAK RACE KAREGA?']],bike:['ARAKU RIDE KI VELTHUNNAM!','BEACH ROAD MANADE!','DHAK DHAK BABOI!'],cheers:['KEKA!','GO GO GO!','SUPER BABU!','INKA SPEED!','ADIRINDI!'],night:0,sky:['#3b3470','#c9708f','#ffb36b','#f4c59b'],fog:'#e3a98f',fd:.0028,hemi:['#ffe4c8','#4a3a4a',1.05],sun:['#ffb37a',1.6,[-60,30,90]],exp:1.0,stars:0,lamps:1,snow:0,ground:'#6f8a52',sea:'#2f6f86',peaks:'#4f6e48',facade:'#d9d2c4',tints:['#ffffff','#fff3e0','#e8f1f7','#f7e1d4','#e3efe1'],
   coastZ:x=>446+.00016*(x-50)*(x-50),
   signs:[[['RK BEACH','→'],'#1a4fa0'],[['KAILASAGIRI','UPHILL VIBES'],'#0f5a3c'],[['PUNUGULU ₹30','CORN ₹20'],'#7a3b0c'],[['CITY OF DESTINY','VIZAG'],'#111827','#ffd21f'],[['BEACH ROAD','WAVES ONLY ON LEFT'],'#1a4fa0'],[['SUBMARINE','MUSEUM →'],'#0f5a3c']],
   cp:[[0,0],[140,-20],[250,30],[290,140],[260,260],[290,360],[250,410],[150,425],[50,430],[-50,425],[-150,410],[-220,350],[-200,250],[-120,200],[-160,110],[-110,30]]},
- marine:{name:'Marine Drive',desc:"Queen's Necklace by the sea",city:'mum',win:'Mumbai ka asli hero!',riv:[['AYE, SIDE DE NA!','APUN KA ROAD HAI!','KYA RE, DARR GAYA?'],['BHIDU, VADA PAV KHAKE AAYA!','TAXI SE TEZ, SAMJHA?','EKDUM KADAK!'],['MUMBAI MEIN BHI DILLI KA SWAG!','SEA FACE MERA HAI!','LOCAL TRAIN SE TEZ!']],bike:['LONAVALA JA RAHE!','DHAK DHAK BHIDU!','CHAI PE MILTE!'],cheers:['EKDUM JHAKAAS!','GO GO GO!','BHIDU, AAG HAI!','PHEEEET!','KYA BAAT HAI!','APUN KA HERO!'],night:1,sky:['#040817','#101c3d','#33416b','#1b2645'],fog:'#1b2541',fd:.0034,hemi:['#a9b8ff','#151a2a',.75],sun:['#ffd9b0',.8,[-50,60,40]],exp:1.05,stars:1,lamps:1,snow:0,ground:'#7c8086',sea:'#12263f',facade:'#3a3530',tints:['#fff3dc','#f5e6c8','#efe2cf','#e8d6b8','#fdf0e0'],
+ marine:{name:'Marine Drive',desc:"Queen's Necklace by the sea",city:'mum',win:'Mumbai ka asli hero!',riv:[['AYE, SIDE DE NA!','APUN KA ROAD HAI!','KYA RE, DARR GAYA?'],['BHIDU, VADA PAV KHAKE AAYA!','TAXI SE TEZ, SAMJHA?','EKDUM KADAK!'],['MUMBAI MEIN BHI DILLI KA SWAG!','SEA FACE MERA HAI!','LOCAL TRAIN SE TEZ!']],bike:['LONAVALA JA RAHE!','DHAK DHAK BHIDU!','CHAI PE MILTE!'],cheers:['EKDUM JHAKAAS!','GO GO GO!','BHIDU, AAG HAI!','KYA BAAT HAI!','APUN KA HERO!'],night:1,sky:['#040817','#101c3d','#33416b','#1b2645'],fog:'#1b2541',fd:.0034,hemi:['#a9b8ff','#151a2a',.75],sun:['#ffd9b0',.8,[-50,60,40]],exp:1.05,stars:1,lamps:1,snow:0,ground:'#7c8086',sea:'#12263f',facade:'#3a3530',tints:['#fff3dc','#f5e6c8','#efe2cf','#e8d6b8','#fdf0e0'],
   coastZ:x=>394-.0012*x*x,
   signs:[[['MARINE DRIVE',"QUEEN'S NECKLACE"],'#1a4fa0'],[['VADA PAV ₹20','CUTTING ₹15'],'#7a3b0c'],[['NARIMAN POINT','→'],'#0f5a3c'],[['MUMBAI','NEVER SLEEPS'],'#111827','#ffd21f'],[['CHOWPATTY','2 KM'],'#1a4fa0'],[['HORN NOT OK','PLEASE'],'#c0392b']],
   cp:[[0,0],[120,30],[210,-20],[300,40],[320,170],[300,272],[230,322],[150,359],[70,380],[0,386],[-70,380],[-150,359],[-230,322],[-300,272],[-330,170],[-260,90],[-180,120],[-100,40]]}};
@@ -819,7 +819,7 @@ function makeBike(jacket){const g=new THREE.Group();const blk=new THREE.MeshStan
   for(const s of[-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.45,2,6),jm);arm.position.set(.22*s,1.38,.32);arm.rotation.x=1.1;rider.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.5,2,6),new THREE.MeshStandardMaterial({color:'#1e2a44'}));leg.position.set(.2*s,.85,.05);leg.rotation.x=1.3;rider.add(leg)}
   g.add(rider);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 const BIKE_LINES=['OYE DRIFT KING!','BULLET KI AWAAZ SUNO!','LADAKH JA RAHE HAI BHAI!','CHAINS LAGAO, CHAINS!','DHAK DHAK DHAK!','BHAI, PICHE DEKH!'];
-const bikes=['#1d1d1d','#5b3a1e','#2b3f5c'].map((j,k)=>{const g=makeBike(j);sc.add(g);return{g,k}});
+const bikes=[];
 
 /* ---------- audio ---------- */
 let AC=null,muted=false,eng,engG,eng2,lp,scrG,musG,sqO,sqO2,sqG,scG,scL1,scL2;
@@ -844,15 +844,29 @@ function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudi
    AC.crowdG=AC.createGain();AC.crowdG.gain.value=0;cs.connect(b1);cs.connect(b2);b1.connect(am);b2.connect(am);am.connect(AC.crowdG);AC.crowdG.connect(master);cs.start()}
   sqG=AC.createGain();sqG.gain.value=0;sqO.connect(sqBP);sqO2.connect(g2b);g2b.connect(sqBP);sqBP.connect(grain);grain.connect(sqG);sqG.connect(master);sqO.start();sqO2.start();
   musG=AC.createGain();musG.gain.value=SAVE.nomusic?0:.3;musG.connect(master);startMusic()}
-function startMusic(){const bpm=136,sp=60/bpm/4;let step=0,next=AC.currentTime+.1;const notes=[45,45,57,45,48,45,55,52,43,43,55,43,47,43,52,50];const chords=[[57,60,64],[55,59,62],[53,57,60],[52,55,59]];
-  const hit=(t,f0,f1,dur,vol,type='sine')=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(musG);o.start(t);o.stop(t+dur+.02)};
-  const hat=(t,vol,len)=>{const s=AC.createBufferSource();s.buffer=AC.noise;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(musG);s.start(t,Math.random());s.stop(t+len)};
-  const mtof=m=>440*Math.pow(2,(m-69)/12);
-  (function tick(){while(next<AC.currentTime+.2){const s=step%16,bar=(step>>4)%4;
-    if(s%4===0)hit(next,140,45,.32,.9);if(s%4===2)hat(next,.18,.12);else hat(next,.06,.04);if(s===4||s===12)hat(next,.22,.18);
-    const n=notes[(s+bar*4)%16]+(bar===2?-2:bar===3?-4:0);hit(next,mtof(n),mtof(n)*.99,sp*.9,.16,'sawtooth');
-    if(s%8===0)for(const c of chords[bar])hit(next,mtof(c),mtof(c),sp*7,.035,'triangle');
-    if(s%2===1)hit(next,mtof(chords[bar][(s>>1)%3]+12),mtof(chords[bar][(s>>1)%3]+12),sp*.8,.03,'square');
+function startMusic(){const bpm=152,sp=60/bpm/4;let step=0,next=AC.currentTime+.15;const mtof=m=>440*Math.pow(2,(m-69)/12);
+  /* distorted guitar bus: shaper -> cab */
+  const curve=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;curve[i]=Math.tanh(x*18)*.9}
+  const sh=AC.createWaveShaper();sh.curve=curve;sh.oversample='2x';const pre=AC.createBiquadFilter();pre.type='highpass';pre.frequency.value=110;const cab=AC.createBiquadFilter();cab.type='lowpass';cab.frequency.value=4200;cab.Q.value=.8;
+  const mid=AC.createBiquadFilter();mid.type='peaking';mid.frequency.value=1700;mid.gain.value=4;const gOut=AC.createGain();gOut.gain.value=.22;const gtrBus=AC.createGain();gtrBus.gain.value=1;
+  gtrBus.connect(pre);pre.connect(sh);sh.connect(mid);mid.connect(cab);cab.connect(gOut);gOut.connect(musG);
+  const gtr=(t,root,dur,vol,mute)=>{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=mute?900:3200;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur*.8);g.gain.linearRampToValueAtTime(0,t+dur);lp.connect(g);g.connect(gtrBus);
+    for(const iv of[0,7,12])for(const dt of[-7,7]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mtof(root+iv);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+dur+.02)}};
+  const lead=(t,n,dur)=>{const o=AC.createOscillator(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain(),lp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=mtof(n);v.frequency.value=6;vg.gain.value=mtof(n)*.012;v.connect(vg);vg.connect(o.frequency);lp.type='lowpass';lp.frequency.value=5200;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.1,t+dur*.85);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(lp);lp.connect(g);g.connect(gtrBus);o.start(t);v.start(t);o.stop(t+dur+.02);v.stop(t+dur+.02)};
+  const bass=(t,n,dur)=>{const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=mtof(n);lp.type='lowpass';lp.frequency.value=420;g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.01,t+dur);o.connect(lp);lp.connect(g);g.connect(musG);o.start(t);o.stop(t+dur+.02)};
+  const kick=t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(1.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(musG);o.start(t);o.stop(t+.3)};
+  const noise=(t,type,f,q,vol,len,off)=>{const s=AC.createBufferSource();s.buffer=AC.noise;const bf=AC.createBiquadFilter();bf.type=type;bf.frequency.value=f;bf.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(bf);bf.connect(g);g.connect(musG);s.start(t,off??Math.random());s.stop(t+len)};
+  const snare=t=>{noise(t,'bandpass',1900,.7,.75,.2);const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(160,t+.08);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g);g.connect(musG);o.start(t);o.stop(t+.12)};
+  /* E minor riff: E E G A | E E C D, lead lick on the B section */
+  const prog=[40,40,43,45,40,40,36,38],LICK=[[0,76],[2,79],[4,81],[6,79],[8,76],[10,74],[12,76],[14,71]],LICK2=[[0,83],[3,81],[6,79],[8,81],[10,79],[12,76],[14,74]];
+  (function tick(){while(next<AC.currentTime+.25){const s=step%16,bar=(step>>4)%8,root=prog[bar],secB=bar>=4,t=next;
+    if(s===0&&bar===0)noise(t,'highpass',5000,.5,.5,1.4,.2);
+    if(s===0||s===6||s===8||s===11)kick(t);if(s===4||s===12)snare(t);if(secB&&s===14&&bar%2)snare(t);
+    noise(t,'highpass',8000,.6,s%2?.05:.12,s%2?.04:.08);
+    if(s%2===0){const acc=s===0||s===6||s===12;gtr(t,root,acc?sp*2.2:sp*.9,acc?.07:.05,!acc);bass(t,root-12,sp*1.8)}
+    if(s===14&&bar%2===1)gtr(t,root+2,sp*2,.06,false);
+    if(secB){const L=bar%2?LICK2:LICK;for(const[k,n]of L)if(k===s)lead(t,n,sp*1.9)}
     step++;next+=sp}setTimeout(tick,50)})()}
 function whistle(){if(!AC||muted)return;const t=AC.currentTime,wolf=R()<.5;
   const shape=wolf?[[0,1500],[.22,2650],[.32,2500],[.5,0],[.62,1400],[.86,2750],[1.15,1750]]:[[0,1900],[.06,2700],[.5,2620],[.62,2300]];
@@ -981,7 +995,7 @@ function stepBikes(dt){for(const b of bikes){b.s=(b.s+19*dt/SEG)%N;const i=Math.
   if(b.k===0&&dd<16&&(b.told-=dt)<=0&&mode==='race'){b.told=7;bubble(b.g,pick(MAP.bike||BIKE_LINES),1.8,2.4)}}}
 function stepCrowds(dt){const now=performance.now()*.001;for(const c of crowds){let d=S.idx-c.i;if(d>N/2)d-=N;if(d<-N/2)d+=N;const near=Math.abs(d)<60;
   c.people.forEach(p=>{const u=p.userData;const e=near?1:.25;p.position.y=(u.by||p.position.y)+Math.max(0,Math.sin(now*9+u.ph))*.14*e;u.arm.rotation.z=-2.6+Math.sin(now*10+u.ph)*.5*e;if(u.flag)u.flag.rotation.y=Math.sin(now*6+u.ph)*.6});
-  if(mode==='race'&&d>-34&&d<-10&&!c.told){c.told=1;cheer();whistle();const L=MAP.cheers||(S.drift?['WAAH! KYA DRIFT!','ONE MORE TIME!','DRIFT KING!','GO GO GO!','PHEEEET!']:['CHALO CHALO!','GO GO GO!','JALDI KARO!','PHEEEET!']);bubble(c.people[3],pick(L),1.6,2.4);setTimeout(()=>{if(mode==='race')bubble(c.people[c.people.length-2],pick(L.concat(['GO GO GO!'])),1.4,2.2)},380)}
+  if(mode==='race'&&d>-34&&d<-10&&!c.told){c.told=1;cheer();const L=MAP.cheers||(S.drift?['WAAH! KYA DRIFT!','ONE MORE TIME!','DRIFT KING!','GO GO GO!']:['CHALO CHALO!','GO GO GO!','JALDI KARO!']);bubble(c.people[3],pick(L),1.6,2.4);setTimeout(()=>{if(mode==='race')bubble(c.people[c.people.length-2],pick(L.concat(['GO GO GO!'])),1.4,2.2)},380)}
   if(d>200)c.told=0}}
 function bank(){if(!S.drift&&!S.dScore)return;const pts=Math.round(S.dScore*S.mult);S.drift=0;if(pts>20){S.total+=pts;S.bestDrift=Math.max(S.bestDrift,pts);say(`${pick(NICE)} +${pts}`,1.1)}S.dScore=0;S.mult=1}
 crowds.forEach(c=>c.people.forEach(p=>p.userData.by=p.position.y));
@@ -1019,10 +1033,10 @@ const gKing=makeByCar(3,PAINTS[SAVE.paint][1]);gKing.g.traverse(o=>{if(o.isMesh)
 const CARS=[{id:1,name:'Chotu',blurb:'Small car, big drifts',own:1,obj:gChotu.g,mk:gChotu},{id:2,name:'Knapper',blurb:'Lifted van · snow doesn\'t slow it',own:SAVE.cars.includes(2)?1:0,price:OMNI_COST,obj:gOmni.g,mk:gOmni},{id:3,name:'King',blurb:'Lowered classic · fastest of the lot',own:SAVE.cars.includes(3)?1:0,price:KING_COST,obj:gKing.g,mk:gKing}];
 $('dots').innerHTML=CARS.map(()=>'<i></i>').join('');
 CARS.forEach((c,i)=>{const p=pad(i*12);c.obj.position.y=.16;p.add(c.obj);c.pad=p;if(!c.own&&!c.price){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:qTex,transparent:true}));q.scale.set(1.6,1.6,1);q.position.y=3.3;p.add(q);c.q=q}});
-let gi=0,gx=0,gfocus=null,gspin=0;const gfill=new THREE.PointLight('#fff6ea',0,14,1.4);gsc.add(gfill);const gCP=new THREE.Vector3(0,2.3,9.2),gCL=new THREE.Vector3();
+let gi=0,gx=0,gfocus=null,gspin=0,gDrag=null,gVel=0,gIdle=9;const gfill=new THREE.PointLight('#fff6ea',0,14,1.4);gsc.add(gfill);const gCP=new THREE.Vector3(0,2.3,9.2),gCL=new THREE.Vector3();
 function drawGarage(dt,nr){gx=lerp(gx,gi*12,1-Math.exp(-dt*7));turn.position.x=-gx;const now=performance.now()*.001;
   const port=innerHeight>innerWidth,cs=CARS[gi];if(gspin>0)gspin-=dt;
-  CARS.forEach((c,i)=>{if(i===gi&&gfocus){let r=Math.atan2(Math.sin(c.obj.rotation.y),Math.cos(c.obj.rotation.y));c.obj.rotation.y=lerp(r,gfocus==='engine'?.35:0,1-Math.exp(-dt*4))}else c.obj.rotation.y+=dt*(i===gi?.35:.1);if(c.q)c.q.position.y=3.3+Math.sin(now*2+i)*.12;
+  CARS.forEach((c,i)=>{if(i===gi&&gfocus){let r=Math.atan2(Math.sin(c.obj.rotation.y),Math.cos(c.obj.rotation.y));c.obj.rotation.y=lerp(r,gfocus==='engine'?.35:0,1-Math.exp(-dt*4))}else if(i===gi){if(gDrag)gIdle=0;else{gIdle+=dt;c.obj.rotation.y+=gVel*dt;gVel*=Math.exp(-dt*3);if(gIdle>2.5)c.obj.rotation.y+=dt*.35*Math.min(1,(gIdle-2.5))}}else c.obj.rotation.y+=dt*.1;if(c.q)c.q.position.y=3.3+Math.sin(now*2+i)*.12;
     if(c.mk&&gspin>0)c.mk.wheels.forEach(w=>w.rotation.x+=dt*gspin*30)});
   if(gfocus&&cs.mk){cs.obj.updateMatrixWorld();let T,P;
     if(gfocus==='tyres'){T=cs.mk.wheels[0].getWorldPosition(new THREE.Vector3());const R=cs.mk.wheels[0].children[0].geometry.parameters.radiusTop;P=T.clone().add(v3.set(R*(port?8.5:6.5)+Math.sin(now*.5)*.25,R*1.4,R*(port?4.5:3.4)));T.y-=port?R*2.4:R*.2}
@@ -1127,7 +1141,7 @@ function upgUI(){const c=CARS[gi];$('ucar').textContent=c.name;
   for(const k of['engine','tyres']){const lv=SAVE.up[k];$('ul-'+k).textContent=lv>=5?'Maxed':`Level ${lv}/5`;$('up-'+k).innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<lv?'on':''}"></i>`).join('')}
   document.querySelectorAll('.utab').forEach(b=>b.classList.toggle('on',b.dataset.k===uk));const lv=SAVE.up[uk],b=$('ubuy');
   if(uk==='engine'){$('udesc').textContent='Top speed and pickup';$('unx').textContent=lv>=5?'Full power':`+${Math.round(3.2*3.6)} km/h top speed`}
-  else{$('udesc').textContent=`Grip in snow · ${c.mk&&c.mk.rimName||'Stock rims'}`;$('unx').textContent=lv>=5?'Best set fitted':`Next: ${RIMS[CAR_RIMS[c.id][lv]].n}`}
+  else{$('udesc').textContent=`Grip · ${c.mk&&c.mk.rimName||'Stock rims'}`;$('unx').textContent=lv>=5?'Best set fitted':`Next: ${RIMS[CAR_RIMS[c.id][lv]].n}`}
   b.disabled=lv>=5;b.innerHTML=lv>=5?'Maxed out':`Upgrade · <span class="coin"></span>${COST[lv].toLocaleString('en-IN')}`}
 function openUpg(k){if(mode!=='garage')return;uk=k||uk;gfocus=uk;$('upg').hidden=false;$('garage').classList.add('upmode');upgUI()}
 function closeUpg(){$('upg').hidden=true;$('garage').classList.remove('upmode');gfocus=null}
@@ -1135,6 +1149,10 @@ document.querySelectorAll('.utab').forEach(b=>b.onclick=()=>{uk=gfocus=b.dataset
 $('ux').onclick=closeUpg;
 $('ubuy').onclick=()=>{const lv=SAVE.up[uk];if(lv>=5||!spend(COST[lv]))return;SAVE.up[uk]++;persist();CARS.forEach(c=>c.mk&&dressCar(c.mk,c.id));buildPlayer();if(uk==='tyres')gspin=1.2;
   const bb=$('ubuy');bb.classList.add('down');setTimeout(()=>bb.classList.remove('down'),120);toast(uk==='tyres'?`${CARS[gi].mk.rimName} fitted!`:`Engine level ${SAVE.up.engine}. Vroom!`);if(uk==='engine'&&AC)vroom&&vroom();upgUI()};
+/* drag the showroom car to spin it 360 */
+{const cvs=$('c');cvs.addEventListener('pointerdown',e=>{if(mode!=='garage'||gfocus)return;gDrag={x:e.clientX,t:performance.now()};gVel=0;try{cvs.setPointerCapture(e.pointerId)}catch{}});
+ cvs.addEventListener('pointermove',e=>{if(!gDrag)return;const dx=e.clientX-gDrag.x,now=performance.now(),dt=Math.max(1,now-gDrag.t)/1000,da=dx*.012;CARS[gi].obj.rotation.y+=da;gVel=lerp(gVel,da/dt,.5);gDrag.x=e.clientX;gDrag.t=now});
+ const up=()=>{if(gDrag){gDrag=null;gIdle=0}};['pointerup','pointercancel','pointerleave'].forEach(ev=>cvs.addEventListener(ev,up));cvs.style.touchAction='none'}
 /* ---------- garage ui ---------- */
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1700)}
 function spend(c){if(SAVE.coins<c){toast(`Need ${(c-SAVE.coins).toLocaleString('en-IN')} more bhai. Go drift!`);return false}SAVE.coins-=c;coinSnd();persist();coinsUI();return true}
