@@ -15,7 +15,9 @@ function step(dt) {
             ? '← → steer · hold a turn to drift · ↓ brake'
             : tiltActive()
               ? 'Tilt to steer · tilt more to drift'
-              : ''
+              : (SAVE.tips || 0) < 3
+                ? 'Hold an arrow to turn · hold longer to drift'
+                : ''
           : ''
       );
       if (n <= 0)
@@ -32,7 +34,29 @@ function step(dt) {
   let st = 0;
   if (keys.ArrowLeft || keys.KeyA || tch.l || tch.al) st += 1;
   if (keys.ArrowRight || keys.KeyD || tch.r || tch.ar) st -= 1;
+  const assist = !SAVE.pro;
+  /* gentle arrows: a tap nudges, holding ramps up to full lock */
+  if (assist && st) {
+    S.inT = Math.sign(st) === Math.sign(S.inD || 0) ? (S.inT || 0) + dt : 0;
+    S.inD = st;
+    st *= lerp(0.35, 1, sstep(0, 0.4, S.inT));
+  } else if (!st) S.inT = 0;
   st = clamp(st + tiltSteer(), -1, 1);
+  const stIn = st;
+  /* steering assist: aim at a point ahead on the road, keep your lane */
+  if (assist && go && !S.done) {
+    const sp0 = Math.hypot(S.vx, S.vz),
+      ahead = Math.round(clamp(6 + sp0 * 0.32, 6, 20)),
+      ta = T[(S.idx + ahead) % N],
+      tn = T[S.idx],
+      myLat = clamp((S.x - tn.p.x) * tn.r.x + (S.z - tn.p.z) * tn.r.z, -TW / 2 + 2, TW / 2 - 2),
+      tx = ta.p.x + ta.r.x * myLat * 0.7,
+      tz = ta.p.z + ta.r.z * myLat * 0.7;
+    let err = Math.atan2(tx - S.x, tz - S.z) - S.h;
+    err = Math.atan2(Math.sin(err), Math.cos(err));
+    const auto = clamp(err * 2.4, -0.9, 0.9);
+    st = st ? clamp(st + auto * 0.4, -1, 1) : auto;
+  }
   const ta = tiltActive();
   if (ta !== S.tiltShown) {
     S.tiltShown = ta;
@@ -58,17 +82,24 @@ function step(dt) {
     if (brake) vF -= 30 * dt * Math.sign(vF || 1);
     else vF += (S.acc + (S.boost > 0 ? 26 : 0)) * (1 - clamp(vF / (S.vmax + (S.boost > 0 ? 18 : 0)), 0, 1)) * dt;
   } else vF *= Math.exp(-2 * dt);
+  /* hands-off assist lifts in corners: safe but slower than steering yourself */
+  if (assist && !stIn && go && !S.done && !(S.boost > 0)) {
+    let kmax = 0;
+    for (let j = 2; j < 26; j += 3) kmax = Math.max(kmax, Math.abs(T[(S.idx + j) % N].k));
+    const cap = lerp(S.vmax * 0.76, 20, clamp(kmax / 0.7, 0, 1));
+    if (vF > cap) vF -= (vF - cap) * Math.min(1, dt * 1.6);
+  }
   const slip = Math.atan2(vL, Math.max(Math.abs(vF), 1));
   vF -= vF * (inSnow ? (S.offroad ? 0.12 : lerp(0.9, 0.55, S.tyre / 4)) : 0.05) * dt;
   if (S.drift) vF -= vF * lerp(0.1, 0.02, S.tyre / 4) * dt;
   /* NFS-style: planted by default, drift only when you hold a turn at speed */
-  const want = Math.abs(S.steer) > 0.55 && spd > 15;
+  const want = (assist ? Math.abs(stIn) > 0.55 : Math.abs(S.steer) > 0.55) && spd > 15;
   S.hold = want ? S.hold + dt : 0;
-  const engaged = S.hold > lerp(0.28, 0.18, hand) || (S.drift && Math.abs(S.steer) > 0.2);
+  const engaged = S.hold > lerp(0.28, 0.18, hand) || (S.drift && Math.abs(assist ? stIn : S.steer) > 0.2);
   const counter = Math.sign(S.steer) !== 0 && Math.sign(S.steer) === -Math.sign(slip);
   let grip = engaged ? lerp(1.7, 2.6, hand) : lerp(9, 12, hand);
   if (counter) grip += 3;
-  if (!st) grip = Math.max(grip, lerp(6, 9, hand));
+  if (!stIn) grip = Math.max(grip, lerp(6, 9, hand));
   if (brake && spd > 18) grip *= 0.7;
   if (inSnow) grip = 5;
   vL *= Math.exp(-grip * dt);
@@ -79,7 +110,7 @@ function step(dt) {
   const yawT =
     S.steer * turn * (0.4 + 0.6 * sstep(0, 8, spd)) * (vF < 0 ? -1 : 1) +
     (engaged ? slip * 0.55 : 0) -
-    (st ? 0 : slip * lerp(1.2, 2.2, hand));
+    (stIn ? 0 : slip * lerp(1.2, 2.2, hand));
   S.w = lerp(S.w, yawT, 1 - Math.exp(-dt * lerp(6, 9, hand)));
   S.h += S.w * dt;
   S.vx = fx * vF + rx * vL;
@@ -94,7 +125,21 @@ function step(dt) {
   S.idx = ni;
   const t = T[ni];
   const la = (S.x - t.p.x) * t.r.x + (S.z - t.p.z) * t.r.z,
-    lim = TW / 2 + 3.2;
+    lim = TW / 2 + (assist ? 0.6 : 3.2);
+  /* soft bumper: ease back onto the road instead of a hard hit */
+  const soft = TW / 2 - 1.2;
+  if (assist && Math.abs(la) > soft) {
+    const sg = Math.sign(la),
+      ex = Math.abs(la) - soft,
+      k = Math.min(1, dt * 5);
+    S.x -= t.r.x * ex * sg * k;
+    S.z -= t.r.z * ex * sg * k;
+    const vn = S.vx * t.r.x + S.vz * t.r.z;
+    if (vn * sg > 0) {
+      S.vx -= t.r.x * vn * Math.min(1, dt * 8);
+      S.vz -= t.r.z * vn * Math.min(1, dt * 8);
+    }
+  }
   if (Math.abs(la) > lim) {
     const sg = Math.sign(la);
     S.x -= t.r.x * (Math.abs(la) - lim) * sg;
@@ -142,6 +187,7 @@ function step(dt) {
     if (!S.best || S.lapT < S.best) S.best = S.lapT;
     if (S.lap >= LAPS) {
       S.done = 1;
+      SAVE.tips = (SAVE.tips || 0) + 1;
       S.finalPlace = S.place;
       bank();
       photo = null;
@@ -255,8 +301,14 @@ function stepRivals(dt, go) {
       ak = Math.abs(k);
     let target = lerp(39 * r.skill + SAVE.up.engine * 1.5, 19, clamp(ak / 0.8, 0, 1));
     const gap = r.prog - S.prog;
-    if (gap > 35) target *= lerp(0.92, 0.78, clamp((gap - 35) / 120, 0, 1));
-    else if (gap < -60) target *= 1.12;
+    if (SAVE.pro) {
+      if (gap > 35) target *= lerp(0.92, 0.78, clamp((gap - 35) / 120, 0, 1));
+      else if (gap < -60) target *= 1.12;
+    } else {
+      /* assist: rivals wait if you fall behind, push if you lead, so it stays a race */
+      if (gap > 14) target *= lerp(0.9, 0.66, clamp((gap - 14) / 90, 0, 1));
+      else if (gap < -6) target *= lerp(1.08, 1.32, clamp((-gap - 6) / 60, 0, 1));
+    }
     if (r.done) target = 14;
     if (r.spin > 0) {
       r.spin -= dt;

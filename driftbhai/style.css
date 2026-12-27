@@ -1612,3 +1612,86 @@ canvas#c {
     filter: drop-shadow(0 0 2px #0b0d24) drop-shadow(0 3px 0 #0b0d24) !important;
   }
 }
+
+/* Pro steering switch (garage home) */
+.prow {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: -4px 0 14px;
+}
+.pro {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 7px 8px 7px 14px;
+  border-radius: 999px;
+  background: rgba(10, 14, 30, 0.72);
+  box-shadow: inset 0 0 0 1px #ffffff22;
+  color: #fff;
+  font: 700 13px Inter;
+}
+.pro .sw {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 99px;
+  background: #3a4458;
+  transition: background 0.2s;
+}
+.pro .sw i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px #0006;
+  transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.pro[aria-checked='true'] .sw {
+  background: #5dff2e;
+}
+.pro[aria-checked='true'] .sw i {
+  transform: translateX(16px);
+}
+.ptip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  width: max-content;
+  max-width: min(300px, 86vw);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 13px/1.35 Inter;
+  text-align: left;
+  box-shadow: 0 8px 20px #0008;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+.ptip b {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+.ptip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: #fff;
+}
+.ptip.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

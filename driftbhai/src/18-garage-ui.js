@@ -369,3 +369,20 @@ $('pwb').addEventListener('pointerdown', e => {
   firePower();
 });
 if (SAVE.mute) muted = true;
+
+/* Pro steering switch: off = assist (default), on = full manual control */
+const proBtn = $('pro'),
+  ptip = $('ptip');
+let ptipT = 0;
+proBtn.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
+proBtn.onclick = () => {
+  SAVE.pro = SAVE.pro ? 0 : 1;
+  persist();
+  proBtn.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
+  ptip.innerHTML = SAVE.pro
+    ? '<b>Pro steering on</b>Assist is off. Every turn is on you.'
+    : '<b>Assist on</b>The car follows the road. Just enjoy the ride.';
+  ptip.classList.add('on');
+  clearTimeout(ptipT);
+  ptipT = setTimeout(() => ptip.classList.remove('on'), 2600);
+};
