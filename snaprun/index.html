@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Snap Run · turn your room into a level</title>
+<meta name="description" content="Take a photo of your room. It becomes a platformer level. Free in your browser.">
+<meta name="theme-color" content="#0B0D18">
+<style>
+  :root { --ink:#0B0D18; --neon:#3EF0FF; --lime:#C8FF1A; --pink:#FF4FD8; --white:#fff; --muted:#9AA3B8; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; background:var(--ink); color:#fff; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
+  canvas#g { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 24px calc(28px + env(safe-area-inset-bottom)); text-align:center; z-index:5; }
+  .hidden { display:none !important; }
+  #home { background: radial-gradient(120% 80% at 50% 0%, #1B2140 0%, #0B0D18 60%); }
+  .logo { font-weight:900; font-style:italic; font-size:clamp(48px,14vw,84px); line-height:.9; letter-spacing:-2px; text-transform:uppercase; }
+  .logo span { display:block; background:linear-gradient(180deg,#e6feff 0%,#3ef0ff 45%,#00c8ff 50%,#0078ff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 0 #04122a); }
+  .logo span + span { background:linear-gradient(180deg,#f4ffd6 0%,#c8ff1a 45%,#5dff2e 50%,#16c94a 100%); -webkit-background-clip:text; background-clip:text; }
+  .tag { margin:18px 0 34px; font-size:18px; color:#cfd6e6; font-weight:600; }
+  .tag b { color:#fff; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:min(320px,100%); height:58px; border:0; border-radius:16px; font:800 18px Inter,system-ui,sans-serif; cursor:pointer; margin:6px 0; }
+  .btn.primary { background:var(--lime); color:#0B0D18; box-shadow:0 5px 0 #5f8a00; }
+  .btn.primary:active { transform:translateY(3px); box-shadow:0 2px 0 #5f8a00; }
+  .btn.ghost { background:#ffffff14; color:#fff; box-shadow:inset 0 0 0 1.5px #ffffff30; }
+  .link { background:none; border:0; color:var(--neon); font:700 15px Inter,system-ui,sans-serif; margin-top:14px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .note { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); font-size:12.5px; color:var(--muted); }
+  input[type=file] { display:none; }
+  /* HUD */
+  #hud { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:12px; right:12px; display:flex; justify-content:space-between; z-index:4; pointer-events:none; }
+  .pill { background:#0B0D18cc; border-radius:14px; padding:8px 14px; font-weight:900; font-size:20px; display:flex; align-items:center; gap:8px; box-shadow:inset 0 0 0 1.5px #ffffff22; }
+  .pill small { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:1px; }
+  #time.low { color:#ff6b6b; }
+  /* touch controls */
+  #pad { position:fixed; left:0; right:0; bottom:0; height:150px; z-index:4; display:flex; justify-content:space-between; align-items:flex-end; padding:0 16px calc(18px + env(safe-area-inset-bottom)); pointer-events:none; }
+  .ctl { pointer-events:auto; width:74px; height:74px; border-radius:50%; background:#0B0D18aa; box-shadow:inset 0 0 0 2px #ffffff40; display:flex; align-items:center; justify-content:center; font-size:30px; color:#fff; }
+  .ctl.on { background:#3EF0FF55; }
+  .dir { display:flex; gap:12px; }
+  #jump { width:92px; height:92px; background:#C8FF1Acc; color:#0B0D18; font:900 16px Inter,system-ui,sans-serif; box-shadow:0 5px 0 #5f8a00; }
+  #jump.on { transform:translateY(3px); box-shadow:0 2px 0 #5f8a00; }
+  #msg { position:fixed; left:0; right:0; top:42%; text-align:center; z-index:4; font-weight:900; font-style:italic; font-size:clamp(34px,10vw,60px); text-transform:uppercase; pointer-events:none; text-shadow:0 4px 0 #04122a, 0 0 24px #3ef0ff88; }
+  /* end */
+  #end { background:#0B0D18e6; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #end h2 { font-size:15px; letter-spacing:3px; color:var(--muted); font-weight:800; }
+  #score { font-weight:900; font-style:italic; font-size:clamp(72px,22vw,120px); line-height:1; margin:6px 0 2px; background:linear-gradient(180deg,#f4ffd6 0%,#c8ff1a 45%,#5dff2e 50%,#16c94a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #best { color:#cfd6e6; font-weight:700; margin-bottom:8px; }
+  #stats { color:var(--muted); font-size:14px; margin-bottom:26px; }
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+
+<div id="home" class="screen">
+  <div class="logo"><span>Snap</span><span>Run</span></div>
+  <p class="tag">Take a photo of any place.<br><b>It becomes the level.</b></p>
+  <button class="btn primary" id="bSnap">📸 Snap a photo</button>
+  <button class="btn ghost" id="bPick">Pick from gallery</button>
+  <button class="link" id="bSample">or try a sample room</button>
+  <p class="note">Your photo never leaves your phone.</p>
+  <input type="file" id="fSnap" accept="image/*" capture="environment">
+  <input type="file" id="fPick" accept="image/*">
+</div>
+
+<div id="hud" class="hidden">
+  <div class="pill"><small>SCORE</small><span id="sc">0</span></div>
+  <div class="pill"><small>TIME</small><span id="time">30</span></div>
+</div>
+<div id="pad" class="hidden">
+  <div class="dir"><div class="ctl" id="left">◀</div><div class="ctl" id="right">▶</div></div>
+  <div class="ctl" id="jump">JUMP</div>
+</div>
+<div id="msg"></div>
+
+<div id="end" class="screen hidden">
+  <h2>YOUR SCORE</h2>
+  <div id="score">0</div>
+  <div id="best"></div>
+  <div id="stats"></div>
+  <button class="btn primary" id="bShare">Share my level</button>
+  <button class="btn ghost" id="bAgain">Play this level again</button>
+  <button class="link" id="bNew">Try a new photo</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('g'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+/* ---------- sizing ---------- */
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (photo) buildLevel(false);
+}
+addEventListener('resize', resize);
+
+/* ---------- audio ---------- */
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+function blip(f1, f2, dur, type = 'square', vol = 0.12) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  jump: () => blip(320, 640, 0.12, 'square', 0.07),
+  coin: n => blip(880 + n * 60, 1760 + n * 60, 0.09, 'triangle', 0.12),
+  star: () => { blip(660, 1320, 0.15, 'triangle', 0.14); setTimeout(() => blip(990, 1980, 0.2, 'triangle', 0.12), 90); },
+  ping: i => blip(500 + i * 70, 520 + i * 70, 0.08, 'sine', 0.06),
+  wave: () => { [0, 80, 160].forEach((d, i) => setTimeout(() => blip(523 * (1 + i * 0.25), 523 * (1 + i * 0.25), 0.12, 'triangle', 0.1), d)); },
+  end: () => { blip(600, 200, 0.5, 'sawtooth', 0.08); },
+  tick: () => blip(1200, 1200, 0.03, 'square', 0.04),
+};
+
+/* ---------- photo in ---------- */
+let photo = null; // HTMLCanvasElement holding the source image
+function loadFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => { URL.revokeObjectURL(url); usePhoto(img); };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('Could not read that photo. Try another one.'); };
+  img.src = url;
+}
+function usePhoto(img) {
+  // keep a capped-size copy (respects EXIF orientation in modern browsers)
+  const s = Math.min(1, 1600 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round((img.naturalWidth || img.width) * s); c.height = Math.round((img.naturalHeight || img.height) * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  photo = c;
+  start();
+}
+$('bSnap').onclick = () => { audio(); $('fSnap').click(); };
+$('bPick').onclick = () => { audio(); $('fPick').click(); };
+$('fSnap').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+$('fPick').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+$('bSample').onclick = () => { audio(); photo = sampleRoom(); start(); };
+
+/* A simple drawn room for people trying it on a laptop */
+function sampleRoom() {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1600; const g = c.getContext('2d');
+  const wall = g.createLinearGradient(0, 0, 0, 1600); wall.addColorStop(0, '#d9c7b0'); wall.addColorStop(1, '#c4ad92');
+  g.fillStyle = wall; g.fillRect(0, 0, 900, 1600);
+  g.fillStyle = '#8a6a4a'; g.fillRect(0, 1380, 900, 220); // floor
+  g.fillStyle = '#9cc7e8'; g.fillRect(520, 180, 300, 360); g.fillStyle = '#f2efe8'; g.fillRect(500, 540, 340, 26); // window + sill
+  g.strokeStyle = '#f2efe8'; g.lineWidth = 14; g.strokeRect(520, 180, 300, 360); g.beginPath(); g.moveTo(670, 180); g.lineTo(670, 540); g.stroke();
+  g.fillStyle = '#6b4b32'; g.fillRect(60, 420, 320, 22); g.fillRect(60, 640, 320, 22); // shelves
+  ['#c0392b', '#2e86de', '#f6b93b', '#16a085', '#8e44ad'].forEach((col, i) => { g.fillStyle = col; g.fillRect(80 + i * 40, 330 + (i % 2) * 20, 32, 90 - (i % 2) * 20); g.fillRect(90 + i * 52, 560, 40, 80); });
+  g.fillStyle = '#5a3d27'; g.fillRect(420, 960, 420, 30); g.fillRect(440, 990, 26, 390); g.fillRect(794, 990, 26, 390); // desk
+  g.fillStyle = '#333'; g.fillRect(520, 820, 220, 140); g.fillStyle = '#6fd3ff'; g.fillRect(532, 832, 196, 116); // monitor
+  g.fillStyle = '#e1e5ee'; g.fillRect(40, 1120, 380, 60); g.fillStyle = '#4a69bd'; g.fillRect(40, 1180, 380, 200); g.fillStyle = '#fff'; g.fillRect(60, 1080, 120, 50); // bed
+  g.fillStyle = '#2d3436'; g.fillRect(300, 760, 12, 200); g.beginPath(); g.moveTo(250, 760); g.lineTo(362, 760); g.lineTo(330, 700); g.lineTo(282, 700); g.fill(); // lamp
+  g.fillStyle = '#5a3d27'; g.fillRect(60, 220, 260, 18); // top shelf
+  return c;
+}
+
+/* ---------- level from photo ---------- */
+let view = { x: 0, y: 0, w: 0, h: 0 }; // where the photo is drawn (cover)
+let platforms = [], coins = [], helpers = 0, dimPhoto = null;
+const FLOOR_PAD = 150; // room for the touch controls
+
+function buildLevel(fresh = true) {
+  // cover-fit photo into the screen
+  const s = Math.max(W / photo.width, H / photo.height);
+  view.w = photo.width * s; view.h = photo.height * s; view.x = (W - view.w) / 2; view.y = (H - view.h) / 2;
+
+  // pre-render a dimmed photo layer
+  dimPhoto = document.createElement('canvas'); dimPhoto.width = cv.width; dimPhoto.height = cv.height;
+  const d = dimPhoto.getContext('2d'); d.setTransform(DPR, 0, 0, DPR, 0, 0);
+  d.filter = 'saturate(1.15) brightness(0.62)'; d.drawImage(photo, view.x, view.y, view.w, view.h); d.filter = 'none';
+  const vg = d.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(11,13,24,0)'); vg.addColorStop(1, 'rgba(11,13,24,0.55)'); d.fillStyle = vg; d.fillRect(0, 0, W, H);
+
+  // analyse a small copy of exactly what's on screen
+  const AW = 200, AH = Math.round(AW * H / W);
+  const a = document.createElement('canvas'); a.width = AW; a.height = AH;
+  const ag = a.getContext('2d', { willReadFrequently: true });
+  ag.drawImage(photo, view.x * AW / W, view.y * AH / H, view.w * AW / W, view.h * AH / H);
+  const px = ag.getImageData(0, 0, AW, AH).data;
+  let L = new Float32Array(AW * AH);
+  for (let i = 0; i < AW * AH; i++) L[i] = px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114;
+  L = blur(blur(L, AW, AH), AW, AH);
+  // vertical gradient (horizontal edges)
+  const G = new Float32Array(AW * AH);
+  for (let y = 1; y < AH - 1; y++) for (let x = 1; x < AW - 1; x++) {
+    const i = y * AW + x;
+    G[i] = Math.abs((L[i + AW - 1] + 2 * L[i + AW] + L[i + AW + 1]) - (L[i - AW - 1] + 2 * L[i - AW] + L[i - AW + 1]));
+  }
+  // adaptive threshold: top ~7% of gradients, floor at 18
+  const sorted = Array.from(G).filter(v => v > 0).sort((p, q) => p - q);
+  const T = Math.max(18, sorted[Math.floor(sorted.length * 0.93)] || 40);
+  // binary map with vertical non-max suppression
+  const B = new Uint8Array(AW * AH);
+  for (let y = 2; y < AH - 2; y++) for (let x = 1; x < AW - 1; x++) {
+    const i = y * AW + x, v = G[i];
+    if (v > T && v >= G[i - AW] && v >= G[i + AW]) B[i] = 1;
+  }
+  // trace edge lines left to right, following them up/down one row at a time,
+  // so a slightly tilted table still becomes one (sloped) platform
+  const used = new Uint8Array(AW * AH);
+  const runs = [];
+  const topLimit = Math.round(AH * 0.13), botLimit = Math.round(AH * (1 - (FLOOR_PAD + 60) / H));
+  for (let y0 = topLimit; y0 < botLimit; y0++) for (let x0 = 1; x0 < AW - 1; x0++) {
+    const i0 = y0 * AW + x0;
+    if (!B[i0] || used[i0]) continue;
+    let y = y0, gap = 0, last = x0; const pts = [[x0, y0]];
+    for (let x = x0 + 1; x < AW - 1; x++) {
+      let ny = -1;
+      for (const dy of [0, -1, 1]) { const yy = y + dy; if (yy > 1 && yy < AH - 1 && B[yy * AW + x]) { ny = yy; break; } }
+      if (ny >= 0) { y = ny; gap = 0; last = x; pts.push([x, y]); used[y * AW + x] = 1; }
+      else if (++gap > 3) break;
+    }
+    if (last - x0 < AW * 0.11) continue;
+    // least-squares line through the traced points
+    let sx = 0, sy = 0, sxx = 0, sxy = 0; const n = pts.length;
+    for (const [px_, py_] of pts) { sx += px_; sy += py_; sxx += px_ * px_; sxy += px_ * py_; }
+    const m = (n * sxy - sx * sy) / Math.max(1e-6, n * sxx - sx * sx), c0 = (sy - m * sx) / n;
+    if (Math.abs(m) > 0.3) continue; // too steep to stand on
+    const ya = m * x0 + c0, yb = m * last + c0;
+    if (ya < topLimit || yb < topLimit || ya > botLimit || yb > botLimit) continue;
+    runs.push({ x0, x1: last, y0: ya, y1: yb, y: (ya + yb) / 2 });
+  }
+  // keep the longest, suppress near-duplicates
+  runs.sort((p, q) => (q.x1 - q.x0) - (p.x1 - p.x0));
+  const kept = [];
+  for (const r of runs) {
+    if (kept.length >= 12) break;
+    const clash = kept.some(k => Math.abs(k.y - r.y) < AH * 0.045 && r.x0 < k.x1 + 6 && r.x1 > k.x0 - 6);
+    if (!clash) kept.push(r);
+  }
+  const sx = W / AW, sy = H / AH;
+  platforms = kept.map(r => mk(r.x0 * sx, r.x1 * sx, r.y0 * sy, r.y1 * sy, { real: true }));
+  ensureReachable();
+  platforms.sort((p, q) => q.y - p.y);
+  // floor
+  platforms.unshift(mk(0, W, H - FLOOR_PAD, H - FLOOR_PAD, { floor: true }));
+  if (fresh) { spawnWave(true); }
+}
+
+function mk(x0, x1, y0, y1, extra) { return Object.assign({ x0, x1, y0, y1, y: (y0 + y1) / 2, rev: 0 }, extra || {}); }
+function yAt(p, x) { const k = Math.min(1, Math.max(0, (x - p.x0) / Math.max(1, p.x1 - p.x0))); return p.y0 + (p.y1 - p.y0) * k; }
+function blur(src, w, h) {
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0, n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < w && yy < h) { s += src[yy * w + xx]; n++; }
+    }
+    out[y * w + x] = s / n;
+  }
+  return out;
+}
+
+/* Make sure every platform can be reached from the floor; add small glowing
+   helper ledges where the jump would be too big. */
+function jumpH() { return H * 0.2; }
+function ensureReachable() {
+  helpers = 0;
+  const floorY = H - FLOOR_PAD;
+  const reach = jumpH() * 0.92, side = W * 0.38;
+  for (let pass = 0; pass < 24; pass++) {
+    const all = [{ x0: 0, x1: W, y: floorY }, ...platforms];
+    const ok = new Set([0]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      all.forEach((p, i) => {
+        if (ok.has(i)) return;
+        for (const j of ok) {
+          const q = all[j];
+          const dy = q.y - p.y; // positive if p above q
+          const gapX = Math.max(0, Math.max(p.x0, q.x0) - Math.min(p.x1, q.x1));
+          if ((dy > 0 && dy <= reach && gapX <= side) || (dy <= 0 && gapX <= side * 1.6)) { ok.add(i); changed = true; break; }
+        }
+      });
+    }
+    const bad = all.map((p, i) => i).filter(i => !ok.has(i));
+    if (!bad.length) return;
+    // lowest unreachable platform gets a helper under it
+    const p = all[bad.sort((i, j) => all[j].y - all[i].y)[0]];
+    let best = null, bd = 1e9;
+    for (const j of ok) { const q = all[j]; const dd = Math.abs(q.y - p.y) + Math.abs((q.x0 + q.x1) / 2 - (p.x0 + p.x1) / 2) * 0.5; if (q.y > p.y && dd < bd) { bd = dd; best = q; } }
+    if (!best) best = all[0];
+    const hy = Math.min(best.y - reach * 0.75, (best.y + p.y) / 2 + reach * 0.1);
+    const pcx = (p.x0 + p.x1) / 2, qcx = Math.min(Math.max(pcx, best.x0), best.x1);
+    const hx = (pcx + qcx) / 2, hw = W * 0.16;
+    const yy = Math.max(p.y + 20, hy); platforms.push(mk(Math.max(8, hx - hw / 2), Math.min(W - 8, hx + hw / 2), yy, yy, { helper: true }));
+    helpers++;
+  }
+}
+
+/* ---------- coins ---------- */
+let wave = 0;
+function spawnWave(first) {
+  wave = first ? 1 : wave + 1;
+  coins = [];
+  const plats = platforms.filter(p => !p.floor);
+  const pool = plats.length ? plats : platforms;
+  pool.forEach((p, i) => {
+    const len = p.x1 - p.x0, n = Math.max(1, Math.min(4, Math.floor(len / 70)));
+    for (let k = 0; k < n; k++) {
+      if (!first && Math.random() < 0.35) continue;
+      const xx = p.x0 + len * (k + 0.5) / n; coins.push({ x: xx, y: yAt(p, xx) - 26, r: 11, t: Math.random() * 6, got: 0 });
+    }
+  });
+  // a star on the highest ledge
+  const top = pool.reduce((m, p) => (p.y < m.y ? p : m), pool[0]);
+  coins.push({ x: (top.x0 + top.x1) / 2, y: yAt(top, (top.x0 + top.x1) / 2) - 34, r: 17, star: true, t: 0, got: 0 });
+  // floor coins so beginners score something
+  for (let k = 0; k < 3; k++) coins.push({ x: W * (0.2 + 0.3 * k), y: H - FLOOR_PAD - 26, r: 11, t: k, got: 0 });
+}
+
+/* ---------- player ---------- */
+const P = { x: 0, y: 0, vx: 0, vy: 0, r: 16, on: null, coyote: 0, buf: 0, jumps: 0, sq: 1, face: 1, trail: [] };
+const keys = { l: 0, r: 0, j: 0 };
+function resetPlayer() { Object.assign(P, { x: W * 0.15, y: H - FLOOR_PAD - 40, vx: 0, vy: 0, on: null, coyote: 0, buf: 0, jumps: 0, sq: 1, trail: [] }); P.r = Math.max(13, Math.min(20, W * 0.04)); }
+
+/* ---------- game state ---------- */
+let mode = 'home', tLeft = 30, score = 0, combo = 0, comboT = 0, scanT = 0, collected = 0, stars = 0, pops = [], lastTick = 0;
+const DUR = 30;
+function start() {
+  $('home').classList.add('hidden'); $('end').classList.add('hidden');
+  resize(); buildLevel(true); resetPlayer();
+  score = 0; combo = 0; collected = 0; stars = 0; tLeft = DUR; pops = []; scanT = 0;
+  mode = 'scan'; $('hud').classList.remove('hidden'); $('pad').classList.remove('hidden'); setHUD();
+  showMsg('');
+}
+function showMsg(t, ms) { $('msg').textContent = t; if (ms) setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, ms); }
+function setHUD() { $('sc').textContent = score; const tt = Math.ceil(tLeft); $('time').textContent = tt; $('time').classList.toggle('low', tt <= 5); }
+
+/* ---------- input ---------- */
+function bindHold(id, k) {
+  const el = $(id);
+  const on = e => { e.preventDefault(); audio(); keys[k] = 1; el.classList.add('on'); if (k === 'j') P.buf = 0.12; };
+  const off = e => { e.preventDefault(); keys[k] = 0; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+}
+bindHold('left', 'l'); bindHold('right', 'r'); bindHold('jump', 'j');
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = 1;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.r = 1;
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { keys.j = 1; P.buf = 0.12; e.preventDefault(); }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = 0;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.r = 0;
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.j = 0;
+});
+
+/* ---------- step ---------- */
+function step(dt) {
+  if (mode === 'scan') {
+    scanT += dt;
+    const line = scanT / 1.3 * H;
+    platforms.forEach((p, i) => { if (!p.rev && p.y < line) { p.rev = 0.001; if (!p.floor) sfx.ping(i % 8); } });
+    if (scanT > 1.45) { mode = 'ready'; scanT = 0; showMsg(platforms.length > 1 ? 'GO!' : 'GO!', 700); }
+  }
+  platforms.forEach(p => { if (p.rev) p.rev = Math.min(1, p.rev + dt * 3); });
+  coins.forEach(c => { c.t += dt; if (c.got) c.got += dt; });
+  pops = pops.filter(p => (p.t += dt) < 0.8);
+  if (mode === 'ready') { mode = 'play'; }
+  if (mode !== 'play') return;
+
+  tLeft -= dt;
+  if (Math.ceil(tLeft) !== lastTick) { lastTick = Math.ceil(tLeft); if (lastTick <= 5 && lastTick > 0) sfx.tick(); }
+  if (tLeft <= 0) { tLeft = 0; setHUD(); return endGame(); }
+  if ((comboT -= dt) <= 0) combo = 0;
+
+  // movement
+  const run = W * 0.62, acc = P.on ? 9 : 5;
+  const want = (keys.r - keys.l) * run;
+  P.vx += (want - P.vx) * Math.min(1, acc * dt);
+  if (want) P.face = Math.sign(want);
+  const g = H * 2.6;
+  const jv = Math.sqrt(2 * g * jumpH());
+  P.coyote = P.on ? 0.1 : P.coyote - dt;
+  P.buf -= dt;
+  if (P.buf > 0 && (P.coyote > 0 || P.jumps < 2)) {
+    P.vy = -jv * (P.coyote > 0 ? 1 : 0.85); P.jumps = P.coyote > 0 ? 1 : P.jumps + 1;
+    P.on = null; P.coyote = 0; P.buf = 0; P.sq = 1.35; sfx.jump();
+  }
+  if (!keys.j && P.vy < 0) P.vy += g * dt * 1.2; // short hop when released
+  P.vy += g * dt; P.vy = Math.min(P.vy, H * 1.6);
+  const oy = P.y;
+  P.x += P.vx * dt; P.y += P.vy * dt;
+  if (P.x < P.r) { P.x = P.r; P.vx = 0; } if (P.x > W - P.r) { P.x = W - P.r; P.vx = 0; }
+  // one-way platforms
+  P.on = null;
+  if (P.vy >= 0) {
+    for (const p of platforms) {
+      if (P.x + P.r * 0.6 < p.x0 || P.x - P.r * 0.6 > p.x1) continue;
+      const py = yAt(p, P.x), opy = yAt(p, P.x - P.vx * dt);
+      if (oy + P.r <= opy + 3 && P.y + P.r >= py) {
+        if (P.vy > H * 0.6) P.sq = 0.7;
+        P.y = py - P.r; P.vy = 0; P.on = p; P.jumps = 0; break;
+      }
+    }
+  }
+  if (P.on && Math.abs(P.on.y1 - P.on.y0) > 1) P.y = yAt(P.on, P.x) - P.r;
+  if (P.y > H + 60) { P.y = H - FLOOR_PAD - P.r; P.vy = 0; } // safety
+  P.sq += (1 - P.sq) * Math.min(1, dt * 12);
+  P.trail.push({ x: P.x, y: P.y }); if (P.trail.length > 10) P.trail.shift();
+
+  // coins
+  for (const c of coins) {
+    if (c.got) continue;
+    if (Math.hypot(c.x - P.x, c.y - P.y) < c.r + P.r) {
+      c.got = 0.001; combo++; comboT = 1.4; collected++;
+      const pts = c.star ? 100 : 10 * Math.min(5, combo);
+      if (c.star) { stars++; sfx.star(); } else sfx.coin(Math.min(8, combo));
+      score += pts; pops.push({ x: c.x, y: c.y, t: 0, txt: '+' + pts, star: c.star });
+    }
+  }
+  if (coins.every(c => c.got)) { tLeft = Math.min(DUR, tLeft + 5); sfx.wave(); showMsg('+5s', 700); spawnWave(false); }
+  setHUD();
+}
+
+function endGame() {
+  mode = 'end'; sfx.end();
+  let best = 0; try { best = +localStorage.getItem('snaprun-best') || 0; if (score > best) localStorage.setItem('snaprun-best', score); } catch (e) {}
+  $('score').textContent = score;
+  $('best').textContent = score > best ? 'New best! 🎉' : 'Best: ' + best;
+  const real = platforms.filter(p => p.real).length;
+  $('stats').textContent = `${real} ledges found in your photo · ${collected} coins · ${stars} ★`;
+  $('hud').classList.add('hidden'); $('pad').classList.add('hidden');
+  setTimeout(() => $('end').classList.remove('hidden'), 400);
+}
+$('bAgain').onclick = () => { audio(); start(); };
+$('bNew').onclick = () => { $('end').classList.add('hidden'); $('home').classList.remove('hidden'); mode = 'home'; };
+
+/* ---------- draw ---------- */
+const NEON = '#3EF0FF', LIME = '#C8FF1A', HELP = '#FF4FD8';
+function draw(t) {
+  cx.clearRect(0, 0, W, H);
+  if (!photo || mode === 'home') { cx.fillStyle = '#0B0D18'; cx.fillRect(0, 0, W, H); return; }
+  cx.drawImage(dimPhoto, 0, 0, W, H);
+
+  // scan line
+  if (mode === 'scan') {
+    const y = scanT / 1.3 * H;
+    const gr = cx.createLinearGradient(0, y - 80, 0, y);
+    gr.addColorStop(0, 'rgba(62,240,255,0)'); gr.addColorStop(1, 'rgba(62,240,255,0.28)');
+    cx.fillStyle = gr; cx.fillRect(0, y - 80, W, 80);
+    cx.fillStyle = NEON; cx.fillRect(0, y - 2, W, 3);
+  }
+
+  // platforms
+  for (const p of platforms) {
+    if (!p.rev) continue;
+    const k = easeOut(p.rev), mid = (p.x0 + p.x1) / 2, half = (p.x1 - p.x0) / 2 * k, ym = (p.y0 + p.y1) / 2, dyh = (p.y1 - p.y0) / 2 * k;
+    const col = p.floor ? '#ffffff' : p.helper ? HELP : NEON;
+    cx.save();
+    cx.shadowColor = col; cx.shadowBlur = p.floor ? 0 : 14;
+    cx.strokeStyle = col; cx.lineCap = 'round';
+    cx.lineWidth = p.floor ? 2 : 5;
+    cx.globalAlpha = p.floor ? 0.35 : 1;
+    cx.beginPath(); cx.moveTo(mid - half, ym - dyh); cx.lineTo(mid + half, ym + dyh); cx.stroke();
+    cx.restore();
+    if (!p.floor && k > 0.9) {
+      cx.fillStyle = col;
+      [[p.x0, p.y0], [p.x1, p.y1]].forEach(([x, y]) => { cx.beginPath(); cx.arc(x, y, 4.5, 0, 7); cx.fill(); });
+    }
+  }
+
+  // coins
+  for (const c of coins) {
+    if (c.got > 0.25) continue;
+    const s = c.got ? 1 + c.got * 3 : 1, a = c.got ? 1 - c.got * 4 : 1;
+    const bob = Math.sin(c.t * 4) * 3, w = Math.abs(Math.cos(c.t * 3));
+    cx.save(); cx.globalAlpha = Math.max(0, a); cx.translate(c.x, c.y + bob - (c.got ? c.got * 40 : 0)); cx.scale(s, s);
+    if (c.star) {
+      cx.shadowColor = LIME; cx.shadowBlur = 20; cx.fillStyle = LIME; starPath(c.r); cx.fill();
+      cx.shadowBlur = 0; cx.strokeStyle = '#0B0D18'; cx.lineWidth = 2.5; cx.stroke();
+    } else {
+      cx.shadowColor = '#FFC531'; cx.shadowBlur = 10;
+      cx.fillStyle = '#FFC531'; cx.beginPath(); cx.ellipse(0, 0, c.r * (0.35 + 0.65 * w), c.r, 0, 0, 7); cx.fill();
+      cx.shadowBlur = 0; cx.fillStyle = '#FFE38A'; cx.beginPath(); cx.ellipse(-c.r * 0.2 * w, -c.r * 0.25, c.r * 0.22 * w + 1, c.r * 0.35, 0, 0, 7); cx.fill();
+      cx.strokeStyle = '#B86E00'; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(0, 0, c.r * (0.35 + 0.65 * w), c.r, 0, 0, 7); cx.stroke();
+    }
+    cx.restore();
+  }
+
+  // player trail + body
+  if (mode !== 'scan') {
+    P.trail.forEach((q, i) => { cx.globalAlpha = (i / P.trail.length) * 0.25; cx.fillStyle = LIME; cx.beginPath(); cx.arc(q.x, q.y, P.r * (i / P.trail.length), 0, 7); cx.fill(); });
+    cx.globalAlpha = 1;
+    const sy = P.sq, sx = 1 / Math.sqrt(sy);
+    cx.save(); cx.translate(P.x, P.y + P.r * (1 - sy)); cx.scale(sx, sy);
+    cx.shadowColor = LIME; cx.shadowBlur = 18;
+    cx.fillStyle = LIME; cx.beginPath(); cx.arc(0, 0, P.r, 0, 7); cx.fill();
+    cx.shadowBlur = 0; cx.strokeStyle = '#0B0D18'; cx.lineWidth = 3; cx.stroke();
+    // eyes
+    const lx = P.face * P.r * 0.22;
+    cx.fillStyle = '#fff'; [-0.32, 0.32].forEach(o => { cx.beginPath(); cx.ellipse(lx + o * P.r, -P.r * 0.12, P.r * 0.22, P.r * 0.28, 0, 0, 7); cx.fill(); });
+    cx.fillStyle = '#0B0D18'; [-0.32, 0.32].forEach(o => { cx.beginPath(); cx.arc(lx + o * P.r + P.face * P.r * 0.08, -P.r * 0.1, P.r * 0.12, 0, 7); cx.fill(); });
+    cx.restore();
+  }
+
+  // score pops
+  cx.textAlign = 'center'; cx.font = '900 20px Inter,system-ui,sans-serif';
+  for (const p of pops) { cx.globalAlpha = 1 - p.t / 0.8; cx.fillStyle = p.star ? LIME : '#fff'; cx.fillText(p.txt, p.x, p.y - 20 - p.t * 50); }
+  cx.globalAlpha = 1;
+  if (combo >= 3 && mode === 'play') { cx.font = '900 italic 22px Inter,system-ui,sans-serif'; cx.fillStyle = LIME; cx.fillText(combo + 'x combo', P.x, P.y - P.r - 22); }
+}
+function easeOut(k) { return 1 - Math.pow(1 - k, 3); }
+function starPath(r) { cx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } cx.closePath(); }
+
+/* ---------- share card ---------- */
+$('bShare').onclick = async () => {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  g.fillStyle = '#0B0D18'; g.fillRect(0, 0, 1080, 1350);
+  // photo with its ledges, framed
+  const fx = 70, fy = 230, fw = 940, fh = 860;
+  g.save(); roundRect(g, fx, fy, fw, fh, 36); g.clip();
+  const s = Math.max(fw / W, fh / H), dw = W * s, dh = H * s, ox = fx + (fw - dw) / 2, oy = fy + (fh - dh) / 2;
+  g.drawImage(dimPhoto, ox, oy, dw, dh);
+  g.lineCap = 'round';
+  platforms.forEach(p => { if (p.floor) return; g.strokeStyle = p.helper ? HELP : NEON; g.shadowColor = g.strokeStyle; g.shadowBlur = 18; g.lineWidth = 9; g.beginPath(); g.moveTo(ox + p.x0 * s, oy + p.y0 * s); g.lineTo(ox + p.x1 * s, oy + p.y1 * s); g.stroke(); });
+  g.restore();
+  g.shadowBlur = 0;
+  g.textAlign = 'center';
+  g.fillStyle = '#fff'; g.font = '800 46px Inter,system-ui,sans-serif'; g.fillText('I turned my room into a level', 540, 120);
+  g.fillStyle = '#9AA3B8'; g.font = '700 30px Inter,system-ui,sans-serif'; g.fillText('SNAP RUN', 540, 180);
+  g.fillStyle = LIME; g.font = '900 italic 150px Inter,system-ui,sans-serif'; g.fillText(score, 540, 1250);
+  g.fillStyle = '#9AA3B8'; g.font = '700 30px Inter,system-ui,sans-serif'; g.fillText('suryakarthik888.github.io/snaprun', 540, 1310);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'snaprun.png', { type: 'image/png' });
+  const text = `I turned my room into a game level and scored ${score} 😂 try yours`;
+  const url = 'https://suryakarthik888.github.io/snaprun/';
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + ' ' + url }); return; }
+    if (navigator.share) { await navigator.share({ text, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'snaprun.png'; a.click();
+};
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (!window.__hold) step(dt);
+  draw(now / 1000);
+  requestAnimationFrame(loop);
+}
+resize(); requestAnimationFrame(loop);
+window.SR = { step, draw, get platforms() { return platforms; }, get coins() { return coins; }, P, keys, start, usePhoto, sampleRoom, get mode() { return mode; }, get score() { return score; }, set tLeft(v) { tLeft = v; }, get helpers() { return helpers; } };
+})();
+</script>
+</body>
+</html>
