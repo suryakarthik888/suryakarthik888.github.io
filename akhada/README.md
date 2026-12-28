@@ -6,4 +6,4 @@
 - `arena.js`: ring, mohalla, crowd. `audio.js`: generated sound.
 - `game.js`: combat (`MOVE` holds damage and timing), computer levels (`LV`), camera, menus.
 
-No build step. Fonts: Yatra One and Mukta (OFL).
+No build step. Fonts: Gajraj One and Mukta (OFL).

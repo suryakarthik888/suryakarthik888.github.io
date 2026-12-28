@@ -1,6 +1,7 @@
 /* Akhada (c) 2026 Surya Karthik. audio.js: every sound is generated in code */
 let AC, master, mus, noise, eng;
 export const snd = {muted: false};
+let musicOn = false; // the fighter picker is quiet, music starts with the rival spin
 try {
   snd.muted = localStorage.getItem('ak-mute') === '1';
 } catch {}
@@ -20,7 +21,7 @@ export function audio() {
   master.connect(c);
   c.connect(AC.destination);
   mus = AC.createGain();
-  mus.gain.value = 0.32;
+  mus.gain.value = musicOn ? 0.32 : 0;
   mus.connect(master);
   noise = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
   const d = noise.getChannelData(0);
@@ -33,6 +34,18 @@ export function setMute(m) {
     localStorage.setItem('ak-mute', m ? '1' : '0');
   } catch {}
   if (master) master.gain.setTargetAtTime(m ? 0 : 0.75, AC.currentTime, 0.02);
+}
+export function music(on) {
+  if (on === musicOn) return;
+  musicOn = on;
+  if (!AC) return;
+  const t = AC.currentTime;
+  mus.gain.cancelScheduledValues(t);
+  if (on) {
+    step_ = 0; // always come in on the first beat
+    next = t + 0.03;
+    mus.gain.setTargetAtTime(0.32, t, 0.005);
+  } else mus.gain.setTargetAtTime(0, t, 0.18);
 }
 export function suspend(p) {
   if (AC) p ? AC.suspend() : AC.resume();

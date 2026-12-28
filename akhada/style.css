@@ -1,5 +1,5 @@
-/* Akhada: painted dangal-poster look. Yatra One for signs, Mukta for reading. */
-@font-face{font-family:Yatra;src:url(yatra.woff2) format('woff2');font-display:swap}
+/* Akhada: painted dangal-poster look. Gajraj One, stretched tall, for signs, Mukta for reading. */
+@font-face{font-family:Gajraj;src:url(gajraj.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Mukta;src:url(mukta-600.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Mukta;src:url(mukta-800.woff2) format('woff2');font-weight:800;font-display:swap}
 :root{--maroon:#7d1f22;--deep:#4a1016;--cream:#fff0d2;--haldi:#ffbe2b;--red:#e0352e;--teal:#0f8f86;--ink:#2a1012;
@@ -13,7 +13,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-h1,h2,#big,.go,#time,#card b,.pop,#combo{font-family:Yatra,Mukta,serif;font-weight:400}
+h1,h2,#big,.go,#time,#card b,.pop,#combo{font-family:Gajraj,Mukta,serif;font-weight:400}
 h1{color:var(--haldi);font-size:clamp(44px,12.5vmin,84px);line-height:1;-webkit-text-stroke:8px var(--deep);paint-order:stroke fill;text-shadow:0 5px 0 var(--deep)}
 .rb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--maroon);border:3px solid var(--haldi);box-shadow:0 4px 0 var(--deep);transition:transform .07s,box-shadow .07s}
 .rb svg{width:22px;height:22px;stroke-width:3}
@@ -31,7 +31,7 @@ h1{color:var(--haldi);font-size:clamp(44px,12.5vmin,84px);line-height:1;-webkit-
 #bback{position:absolute;top:calc(var(--t) + 14px);left:calc(var(--l) + 14px)}
 .nav{position:absolute;top:35%;width:58px;height:58px}#prev{left:calc(var(--l) + 10px)}#next{right:calc(var(--r) + 10px)}
 #vsui{position:absolute;left:0;right:0;top:calc(var(--t) + 118px);height:calc(82% - 118px);pointer-events:none}
-#vsui b,#vsui i{position:absolute;font:400 clamp(27px,8vmin,56px)/1 Yatra,serif;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;max-width:47%}
+#vsui b,#vsui i{position:absolute;font:400 clamp(27px,8vmin,56px)/1 Gajraj,serif;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;max-width:47%}
 #va{left:14px;top:0;text-align:left}#vb{right:14px;bottom:0;text-align:right}
 #vsui i{left:50%;top:51%;font-size:clamp(66px,20vmin,170px);color:var(--haldi);-webkit-text-stroke-width:16px;transform:translate(-50%,-50%) rotate(-7deg)}
 #vsui i{opacity:0}#vsui.hit i{opacity:1;animation:vs .38s cubic-bezier(.2,1.6,.4,1)}
@@ -136,3 +136,27 @@ kbd{display:none}
 #load.off{opacity:0;pointer-events:none}
 @media(max-height:480px){.box{width:min(100%,560px);padding:12px 18px}.box img{display:none}.box h2{font-size:32px}.stats{margin-bottom:10px;padding:6px}.alt{margin-top:10px;min-height:44px}#moves{margin:4px 0 10px;columns:2;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.kb.s.full,.sp.full i{animation:none}}
+
+/* ---------- big type: tall blocky letters with a solid ink edge ---------- */
+.sheet h2,.box h2,#big,#vsui b,#vsui i,.pop,#card b,#combo,#load h1{text-transform:uppercase;letter-spacing:-.01em}
+#mhead{top:calc(var(--t) + 20px)}#msub{margin:0}
+.sheet h2{line-height:1;scale:1 1.35;margin:10px 0 14px;white-space:nowrap}
+.box h2{font-size:38px;scale:1 1.35;margin:12px 0}
+.go{text-transform:uppercase;font-size:clamp(17px,5.1vw,23px);letter-spacing:.01em}
+.go{padding-top:12px}
+#vsui b{line-height:.86;-webkit-text-stroke:11px var(--ink);scale:1 1.5;text-shadow:0 6px 0 var(--ink);max-width:none;white-space:pre}
+#va{transform-origin:0 0}#vb{transform-origin:100% 100%}
+#vsui i{top:63%;font-size:clamp(88px,25vmin,190px);scale:1 1.35;-webkit-text-stroke-width:20px;text-shadow:0 10px 0 var(--ink)}
+#big{font-size:clamp(62px,19.5vmin,150px);scale:1 1.45;-webkit-text-stroke-width:16px;text-shadow:0 8px 0 var(--ink)}
+.pop{font-size:28px;-webkit-text-stroke-width:8px;scale:1 1.3;text-shadow:0 4px 0 var(--ink)}.pop.f{font-size:39px;-webkit-text-stroke-width:10px}.pop.q{font-size:22px}
+#card{height:158px}#card b{font-size:clamp(32px,9.6vmin,66px);line-height:.92;scale:1 1.4;margin:10px 0 14px;-webkit-text-stroke-width:9px;text-shadow:0 5px 0 var(--ink)}#card img{width:138px;height:138px}
+#combo{font-size:38px;-webkit-text-stroke-width:9px;scale:1 1.3}#time{font-size:32px;line-height:44px}
+#load h1{font-size:clamp(64px,19vmin,130px);scale:1 1.5;margin-bottom:22px;-webkit-text-stroke-width:12px}
+@media(max-height:480px){#vsui i{top:68%}.sheet h2{margin:6px 0 9px}#mhead{top:6px}.go{font-size:18px}.box h2{font-size:30px;margin:6px 0}#card{height:138px}}
+
+/* laptop: fighter and title take the left, card sits on the right */
+@media(min-width:900px) and (min-height:481px) and (orientation:landscape){
+.sheet{left:auto;right:5vw;bottom:auto;top:50%;translate:0 -50%;width:420px;border-bottom:4px solid var(--haldi);border-radius:26px;padding:24px 24px 28px}
+.nav{top:58%;width:66px;height:66px}#prev{left:3vw}#next{right:calc(5vw + 420px + 3vw)}
+#mhead{left:0;right:calc(5vw + 420px)}
+}

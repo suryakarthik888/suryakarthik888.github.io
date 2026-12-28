@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {FIGHTERS, POSE, REST, applyPose, newPose, chappal, autoRickshaw, gossipAunty, ink} from './fighters.js';
 import {buildArena, RING} from './arena.js';
 import {makeSupers} from './supers.js';
-import {audio, hype, sfx, setMute, snd, engine, suspend} from './audio.js';
+import {audio, music, hype, sfx, setMute, snd, engine, suspend} from './audio.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
@@ -911,9 +911,14 @@ function camera(dt, raw) {
     const z = land ? 6.6 : 8.7;
     tp.set(Math.sin(T * 0.25) * 0.35, 2.15, z);
     if (short) ox = 0.2;
-    else if (land) oy = 0.17;
-    else {
-      const top = HH - sheetH - 34, z2 = 8.7 * Math.max(1, (0.4 * HH) / (top - 92));
+    else if (wide()) {
+      // laptop: big fighter on the left, card on the right
+      const z2 = 6.1;
+      tp.z = z2;
+      ox = 0.5 - stageW() / 2;
+      oy = 0.5 + (0.17 * 8.7) / z2 - 0.93;
+    } else {
+      const top = HH - sheetH - 34, z2 = 8.7 * Math.max(1, (0.4 * HH) / Math.max(120, top - 126));
       tp.z = z2;
       oy = 0.5 + (0.17 * 8.7) / z2 - top / HH;
     }
@@ -958,6 +963,15 @@ function camera(dt, raw) {
     cam.position.y += Math.sin(T * 77 + 1) * shake * 0.3;
   }
   cam.lookAt(ct);
+  poster.visible = mode === 'menu' && mstep === 'me';
+  if (poster.visible) {
+    // placed in camera space, so it fills the stage on any screen
+    const q = cp.z + 1.1, h = 2 * Math.tan((cam.fov * Math.PI) / 360) * q, w = h * cam.aspect;
+    const tw = (short ? 0.36 : wide() ? Math.min(stageW() * 0.9, (0.4 * HH) / poster.userData.r / W) : land ? Math.min(0.62, (0.19 * HH) / poster.userData.r / W) : 0.95) * w;
+    const sy = (short ? 44 : 62) / HH + (tw * poster.userData.r) / h / 2;
+    poster.position.set(0, (0.5 - oy - sy) * h, -q);
+    poster.scale.set(tw, tw * poster.userData.r, 1);
+  }
   if (vsCard.visible) {
     const q = cp.z + 1.7, h = 2 * Math.tan((cam.fov * Math.PI) / 360) * q;
     vsCard.position.set(0, 0, -q);
@@ -1143,6 +1157,7 @@ function dropMenu() {
 function toStep(st) {
   dropMenu();
   mstep = st;
+  music(st === 'vs');
   stage3d.forEach(o => (o.visible = st !== 'vs'));
   snap = true;
   const vs = st === 'vs';
@@ -1150,8 +1165,7 @@ function toStep(st) {
   $('bback').hidden = st === 'me';
   $('prev').hidden = $('next').hidden = $('pick').hidden = vs;
   $('vsui').hidden = !vs;
-  $('mtitle').textContent = vs ? '' : 'Akhada';
-  $('msub').textContent = vs ? '' : 'Choose your fighter';
+    $('msub').textContent = vs ? '' : 'Choose your fighter';
   if (vs) return showVs();
   show(0);
 }
@@ -1176,6 +1190,7 @@ function show(dir, id) {
   shown.set('show');
   const d = shown.d;
   $('mname').textContent = d.name;
+  fit($('mname'), $('pick').clientWidth - 44, HH <= 480 ? 38 : 60);
   $('mline').textContent = d.line;
   $('msup').children[1].textContent = d.sup;
   $('msup').children[2].textContent = d.supSub;
@@ -1184,6 +1199,51 @@ function show(dir, id) {
   sheetH = $('pick').offsetHeight;
   document.querySelectorAll('#roster button').forEach(b => b.setAttribute('aria-checked', b.dataset.id === to));
   save();
+}
+/* poster title: the word stands in the scene, behind the fighter's head */
+const poster = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({transparent: true, fog: false, toneMapped: false}));
+poster.visible = false;
+cam.add(poster);
+function paintPoster() {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), F = 300, TALL = 1.62;
+  x.font = `${F}px Gajraj`;
+  const word = 'AKHADA', w = x.measureText(word).width, pad = 46;
+  c.width = Math.ceil(w + pad * 2);
+  c.height = Math.ceil(F * 0.72 * TALL + pad * 2 + 34);
+  x.font = `${F}px Gajraj`;
+  x.lineJoin = 'round';
+  const m = x.measureText(word), base = pad + m.actualBoundingBoxAscent * TALL;
+  c.height = Math.ceil(base + pad + 34);
+  x.font = `${F}px Gajraj`;
+  x.lineJoin = 'round';
+  const put = (dy, f) => {
+    x.save();
+    x.translate(pad, base + dy);
+    x.scale(1, TALL);
+    f();
+    x.restore();
+  };
+  for (let i = 34; i >= 0; i -= 2) put(i, () => ((x.lineWidth = 34), (x.strokeStyle = '#2a1012'), x.strokeText(word, 0, 0)));
+  for (let i = 20; i > 0; i -= 2) put(i, () => ((x.fillStyle = '#e0352e'), x.fillText(word, 0, 0)));
+  const g = x.createLinearGradient(0, -m.actualBoundingBoxAscent, 0, 0);
+  g.addColorStop(0, '#ffe27a');
+  g.addColorStop(0.5, '#ffc531');
+  g.addColorStop(0.5, '#ffab1c');
+  g.addColorStop(1, '#ff9a14');
+  put(0, () => ((x.fillStyle = g), x.fillText(word, 0, 0)));
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  poster.material.map = t;
+  poster.material.needsUpdate = true;
+  poster.userData.r = c.height / c.width;
+}
+/* biggest size that still fits a box */
+const ruler = document.createElement('canvas').getContext('2d');
+function fit(el, w, max) {
+  ruler.font = '100px Gajraj';
+  const long = Math.max(...el.textContent.toUpperCase().split('\n').map(t => ruler.measureText(t).width));
+  el.style.fontSize = Math.min(max, (w / long) * 100).toFixed(1) + 'px';
 }
 /* VS card: two painted halves behind two floating fighters */
 const vsCv = document.createElement('canvas');
@@ -1255,7 +1315,8 @@ function showVs() {
   };
   paintVs(pair[0].d.color, '#8a4a3c');
   vsCard.visible = true;
-  $('va').textContent = pair[0].d.name;
+  $('va').textContent = pair[0].d.name.replace(' ', '\n');
+  fit($('va'), vsW(), vsMax());
   $('vb').textContent = '';
   $('vsui').className = '';
   void $('vsui').offsetWidth;
@@ -1290,7 +1351,8 @@ function land() {
   pair[1] = w;
   Object.assign(w, {x: vsX(), y: 0.3, t: 0, flash: 0.12});
   paintVs(pair[0].d.color, w.d.color);
-  $('vb').textContent = w.d.name;
+  $('vb').textContent = w.d.name.replace(' ', '\n');
+  fit($('vb'), vsW(), vsMax());
   $('vsui').classList.add('hit');
   // enough time to read the card, then straight into the ring
   later(1.8, () => mode === 'menu' && pair && pair[1] === w && startMatch());
@@ -1299,7 +1361,10 @@ function land() {
   buzz(40);
   shake = 0.4;
 }
-const vsX = () => (W > HH ? 1.55 : 0.98);
+/* laptop layout: matches the 900px rule in style.css */
+const wide = () => W >= 900 && HH > 480 && W > HH, stageW = () => (W * 0.95 - 420) / W;
+const vsW = () => W * (W > HH ? 0.2 : 0.43), vsMax = () => (W > HH ? HH * 0.18 : 84);
+const vsX = () => (W > HH ? 1.75 : 1);
 function stepMenu(dt) {
   if (pair) {
     if (reel) stepReel(dt);
@@ -1357,6 +1422,7 @@ function roster() {
 function startMatch() {
   clearMatch();
   stage3d.forEach(o => (o.visible = true));
+  music(true);
   audio();
   $('menu').hidden = $('over').hidden = $('pause').hidden = true;
   $('hud').hidden = false;
@@ -1675,9 +1741,10 @@ function loop(now) {
 }
 async function boot() {
   try {
-    await Promise.race([Promise.all([document.fonts.load('800 40px Mukta'), document.fonts.load('40px Yatra')]), new Promise(r => setTimeout(r, 2500))]);
+    await Promise.race([Promise.all([document.fonts.load('800 40px Mukta'), document.fonts.load('40px Gajraj')]), new Promise(r => setTimeout(r, 2500))]);
   } catch {}
   makeBubbles();
+  paintPoster();
   shootFaces();
   roster();
   mute();

@@ -13,7 +13,7 @@
     <meta property="og:description" content="Auto Anna, Society Aunty, Dadi and more. A 3D desi fighting game in your browser." />
     <meta property="og:image" content="https://suryakarthik888.github.io/akhada/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="yatra.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="gajraj.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <script type="importmap">
       {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -46,12 +46,12 @@
 
     <section id="menu" hidden>
       <div id="stage"></div>
-      <div id="mhead"><h1 id="mtitle"></h1><p id="msub"></p></div>
+      <div id="mhead"><p id="msub"></p></div>
       <button class="rb" id="bback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" /></svg></button>
       <button class="rb" id="bmute" aria-label="Sound"></button>
       <button class="rb nav" id="prev" aria-label="Previous fighter"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
       <button class="rb nav" id="next" aria-label="Next fighter"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
-      <div id="vsui" hidden><b id="va"></b><i>VS</i><b id="vb"></b></div>
+      <div id="vsui" hidden><b id="va" data-stack="1"></b><i>VS</i><b id="vb" data-stack="1"></b></div>
       <div class="sheet" id="pick">
         <div class="seg" role="radiogroup" aria-label="Difficulty">
           <button role="radio" data-d="0">Easy</button><button role="radio" data-d="1">Medium</button><button role="radio" data-d="2">Hard</button>
