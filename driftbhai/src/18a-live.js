@@ -41,27 +41,48 @@ async function liveConnect() {
     return;
   }
   setStatus('Connecting…');
+  for (let tryN = 0; tryN < 3 && LIVE.on; tryN++) {
+    if (tryN) await new Promise(r => setTimeout(r, 2000 * tryN));
+    if (await liveJoin()) return;
+  }
+  if (LIVE.on) setStatus('Could not connect. Check your internet and try again.');
+}
+async function liveJoin() {
   try {
     const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    const sb = createClient(SB_URL, SB_KEY, {realtime: {params: {eventsPerSecond: 40}}});
+    LIVE.sb = LIVE.sb || createClient(SB_URL, SB_KEY, {realtime: {params: {eventsPerSecond: 20}}});
+    const sb = LIVE.sb;
+    if (LIVE.rch) sb.removeChannel(LIVE.rch);
     const ch = sb.channel('drift-' + LIVE.room, {config: {broadcast: {self: false}}});
     ch.on('broadcast', {event: 'm'}, ({payload}) => liveRx(payload));
     await new Promise((res, rej) => {
       const to = setTimeout(() => rej(new Error('timeout')), 9000);
+      let up = 0;
       ch.subscribe(st => {
         if (st === 'SUBSCRIBED') {
           clearTimeout(to);
+          if (LIVE.down && mode === 'race') say('Back online', 0.9);
+          LIVE.down = 0;
+          up = 1;
           res();
-        } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') {
+        } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
           clearTimeout(to);
-          rej(new Error(st));
+          if (!up) return rej(new Error(st));
+          // dropped mid-session: supabase rejoins by itself; friends' cars hold still meanwhile
+          if (LIVE.on && !LIVE.down) {
+            LIVE.down = 1;
+            if (mode === 'race') say('Reconnecting…', 1.2);
+            else setStatus('Reconnecting…');
+          }
         }
       });
     });
-    LIVE.ch = {send: p => ch.send({type: 'broadcast', event: 'm', payload: p})};
+    LIVE.rch = ch;
+    LIVE.ch = {send: p => !LIVE.down && ch.send({type: 'broadcast', event: 'm', payload: p})};
     liveStatus();
+    return true;
   } catch (e) {
-    setStatus('Could not connect. Check your internet and try again.');
+    return false;
   }
 }
 function tx(p) {
@@ -240,6 +261,8 @@ function liveLeave() {
   tx({t: 'bye'});
   LIVE.on = 0;
   LIVE.ch = null;
+  if (LIVE.sb && LIVE.rch) LIVE.sb.removeChannel(LIVE.rch);
+  LIVE.rch = null;
   LIVE.peers.clear();
   $('lobby').hidden = true;
   lobbyLock(0);
@@ -368,7 +391,7 @@ function liveRival(r, dt) {
   const g = r.c.g,
     k = 1 - Math.exp(-dt * 16);
   // predict where they are *now*: time since the packet arrived plus their network delay
-  const ahead = Math.min(0.45, (performance.now() - r.netT) / 1000 + (r.peer ? r.peer.lat : 0.08));
+  const ahead = Math.min(0.4, (performance.now() - r.netT) / 1000 + Math.min(0.25, r.peer ? r.peer.lat : 0.08));
   g.position.x = lerp(g.position.x, n.x + n.vx * ahead, k);
   g.position.z = lerp(g.position.z, n.z + n.vz * ahead, k);
   g.position.y = lerp(g.position.y, n.y, k);
@@ -402,11 +425,18 @@ function liveRival(r, dt) {
     r.tagW = 0;
   }
 }
-// send my car ~15 times a second; ping everyone every 2s to measure delay
-let _lastH = 0;
+// send my car 10 times a second (1 a second once I've finished): keeps a room well under
+// the free realtime quota while the prediction in liveRival keeps friends' cars smooth
+let _lastH = 0,
+  _lastT = 0,
+  _tick = 0;
 setInterval(() => {
   if (!LIVE.on || !LIVE.peers.size || mode !== 'race' || !S) return;
-  const w = Math.atan2(Math.sin(S.h - _lastH), Math.cos(S.h - _lastH)) / 0.066;
+  if (S.done && _tick++ % 10) return;
+  const now = performance.now(),
+    gap = Math.max(0.05, (now - _lastT) / 1000);
+  _lastT = now;
+  const w = Math.atan2(Math.sin(S.h - _lastH), Math.cos(S.h - _lastH)) / gap;
   _lastH = S.h;
   if (S.done && !LIVE.myFt) LIVE.myFt = +S.t.toFixed(2);
   tx({
@@ -424,8 +454,8 @@ setInterval(() => {
     st: +S.steer.toFixed(2),
     ft: LIVE.myFt
   });
-}, 66);
-setInterval(() => LIVE.on && LIVE.peers.size && tx({t: 'ping', ts: performance.now()}), 2000);
+}, 100);
+setInterval(() => LIVE.on && LIVE.peers.size && tx({t: 'ping', ts: performance.now()}), 5000);
 
 /* hooks called by the power-up code */
 function liveFireRocket(tg) {
