@@ -97,6 +97,21 @@ label.f input:focus{border-color:var(--acc)}
 <script>
 const $ = s => document.querySelector(s);
 const clips = []; // {set, i, ref, wav(Blob), who}
+const DB = (() => {
+  let db;
+  const open = () => db || (db = new Promise((res, rej) => {
+    const r = indexedDB.open('bol-rec', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clips');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction('clips', mode), q = fn(t.objectStore('clips')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return {
+    put: c => tx('readwrite', s => s.put(c, c.set + '#' + c.i)).catch(() => {}),
+    all: () => tx('readonly', s => s.getAll()).catch(() => []),
+    clear: () => tx('readwrite', s => s.clear()).catch(() => {})
+  };
+})();
 let roman = true, cur = null, idx = 0, rec = null, chunks = [], stream = null, lastUrl = null;
 try { $('#who').value = localStorage.getItem('bol-who') || ''; } catch {}
 $('#who').oninput = e => { try { localStorage.setItem('bol-who', e.target.value); } catch {} };
@@ -144,6 +159,7 @@ $('#ref').oninput = () => {
   if (!c) return;
   if (c.read !== undefined) (c.read = $('#ref').value.trim()), (c.edited = true);
   else c.ref = $('#ref').value.trim();
+  DB.put(c);
 };
 $('#abc').onclick = () => { roman = !roman; show(); };
 $('#back').onclick = () => { stopRec(true); $('#rec-view').hidden = true; $('#home').hidden = false; drawLangs(); };
@@ -179,6 +195,7 @@ async function save() {
       ? {set: cur, i: idx, ref: SETS[cur].lines[idx], read: $('#ref').value.trim(), edited: $('#ref').value.trim() !== R[idx], wav, who: $('#who').value.trim()}
       : {set: cur, i: idx, ref: $('#ref').value.trim(), wav, who: $('#who').value.trim()};
     if (old >= 0) clips[old] = c; else clips.push(c);
+    DB.put(c);
     $('#total').textContent = clips.length + (clips.length === 1 ? ' clip' : ' clips');
     show();
   } catch { $('#hint').textContent = 'Could not save that one. Try again'; }
@@ -210,7 +227,9 @@ $('#dl').onclick = async () => {
   a.href = URL.createObjectURL(out);
   a.download = `bol-${who}.zip`;
   a.click();
+
 };
+DB.all().then(list => { (list || []).forEach(c => clips.push(c)); drawLangs(); });
 drawLangs();
 </script>
 </body>
