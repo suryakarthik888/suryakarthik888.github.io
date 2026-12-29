@@ -27,8 +27,22 @@ deadline leave holiday weekend party movie song music game match cricket news up
 shop shopping mall discount offer free cheap car bike auto petrol traffic road problem issue solution help please sorry
 thanks okay right wrong correct easy hard difficult important urgent idea friend family birthday gift password login
 feature design product startup interview word words sentence question answer sir madam full half double single
-super nice good bad best"""
-LEX = sorted(set(FIN.split()) | set(COMPANIES.split()) | set(EVERYDAY.split()))
+super nice good bad best safe free trial trials slow fast battery charge charging network signal data recharge
+job station drop pickup coffee tea ticket booking cancel refund delivery address location village city
+weekend weekday morning evening night daily weekly lunch dinner breakfast gym walk exercise diet health
+sugar fees tuition marks rank result exams laptop charger screen camera photo selfie video reel post like share comment
+follow follower followers subscribe channel youtube instagram whatsapp twitter group call missed reply message
+traffic signal bus metro auto cab driver parking petrol diesel bike car scooter helmet license
+rent owner flat apartment room bed fan light current power cut water tank
+salary hike bonus increment promotion manager boss client company startup interview resume offer letter joining
+notice period wfh remote hybrid shift"""
+CURATED = set(FIN.split()) | set(COMPANIES.split()) | set(EVERYDAY.split())
+try:
+    from wordfreq import top_n_list as _top
+    BIG = set()   # the full English dictionary caused wrong swaps on real Telugu/Hindi words
+except Exception:
+    BIG = set()
+LEX = sorted(CURATED | BIG)
 UPPER = {"sip","sips","emi","nav","aum","ipo","ipos","fd","fds","rd","ppf","epf","nps","elss","upi","tcs","hdfc",
          "icici","sbi","itc","hul","lic","ongc","ntpc","pe"}
 NAMES = set(COMPANIES.split()) - {"steel","power","finance","ports","enterprises","paints","coal"}
@@ -56,8 +70,9 @@ try:
 except Exception:
     HI_STOP = set()
 TE_STOP = set("""అని కాని కానీ కూడా ఇది అది ఏమి ఏంటి ఎంత ఉంది లేదు చేయి నేను నాకు నువ్వు మీరు మీకు వాళ్ళు అంటే పని మనం
-ఇక్కడ అక్కడ ఇప్పుడు అప్పుడు బాగా చాలా కొంచెం ఎక్కడ ఎప్పుడు ఎందుకు ఎవరు రా రండి వెళ్ళు వచ్చు ప్రతి ప్రతీ కింద కిందకి పైకి""".split())
-HI_KEEP = {"शेयर","फंड","मार्केट","बैंक","प्राइस","ऑफिस","फोन","टाइम","पार्टी","न्यूज़","मीटिंग"}
+ఇక్కడ అక్కడ ఇప్పుడు అప్పుడు బాగా చాలా కొంచెం ఎక్కడ ఎప్పుడు ఎందుకు ఎవరు రా రండి వెళ్ళు వచ్చు ప్రతి ప్రతీ కింద కిందకి పైకి
+ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది వంద వందలు వేలు వేల వెయ్యి లక్ష లక్షలు కోటి కోట్లు""".split())
+HI_KEEP = {"स्कूल","फ्री","बैटरी","कॉफी","कॉफ़ी","जॉब","स्लो","शेयर","फंड","मार्केट","बैंक","प्राइस","ऑफिस","फोन","टाइम","पार्टी","न्यूज़","मीटिंग"}
 
 def _script(w):
     if re.search(r"[\u0C00-\u0C7F]", w): return S.TELUGU
@@ -66,6 +81,7 @@ def _script(w):
 
 def _key_native(w, sc):
     r = S.transliterate(w, sc, S.ITRANS).replace("è", "e").replace("ò", "o")
+    r = re.sub(r"M$", "m", r)                             # word-final ం / ं sounds like m
     if sc == S.DEVANAGARI and r.endswith("a") and len(r) > 2: r = r[:-1]   # spoken Hindi drops the last 'a'
     for a, b in [("kSh","ks"),("GY","gy"),("Ch","c"),("ch","c"),("Sh","s"),("sh","s"),("ph","f"),("Th","t"),("th","t"),
                  ("Dh","d"),("dh","d"),("bh","b"),("gh","g"),("kh","k"),("jh","j"),(".N","n"),("~N","n"),("T","t"),("D","d"),
@@ -77,22 +93,38 @@ def _key_native(w, sc):
 
 def _key_en(w):
     r = w.lower()
-    for a, b in [("tion","shan"),("tio","shio"),("sion","shan"),("tu","chu"),("ph","f"),("ck","k"),("qu","kv"),("x","ks"),("sh","s"),
-                 ("ch","c"),("th","t"),("w","v"),("z","j"),("q","k")]:
+    for a, b in [("tion","shan"),("tio","shio"),("sch","sk"),("sion","shan"),("tu","chu"),("ph","f"),("ck","k"),("qu","kv"),("x","ks"),("sh","s"),
+                 ("ch","C"),("th","t"),("w","v"),("z","j"),("q","k")]:
         r = r.replace(a, b)
     r = re.sub(r"ge$", "j", r)
     r = re.sub(r"c(?=[eiy])", "s", r).replace("c", "k").replace("k", "k")
-    r = r.replace("s", "s").replace("chu", "cu").replace("y", "i")
+    r = r.replace("C", "c").replace("y", "i")
     return r
 
 def _skel(k):
     k = re.sub(r"[aeiouy]", "", k)
     return re.sub(r"(.)\1+", r"\1", k.replace("c", "c"))
 
+def _variants(w):
+    k = _key_en(w)
+    out = {k}
+    m = re.sub(r"a([^aeiou])e$", r"e\1", k)            # safe -> sef, rate -> ret
+    out.add(m)
+    out.add(re.sub(r"i([^aeiou])e$", r"ai\1", k))      # time -> taim, price -> prais
+    out.add(re.sub(r"o([^aeiou])e$", r"o\1", k))       # phone -> fon
+    out.add(re.sub(r"([^aeiou])i([aeo])", r"\1ay\2", k))   # trials -> trayals
+    out.add(re.sub(r"e$", "", k))
+    out.add(k.replace("ee", "i").replace("oo", "u").replace("ea", "i"))
+    out.add(re.sub(r"ov$", "o", k))                      # slow -> slo
+    for v in list(out):
+        out.add(v.replace("o", "a", 1))                   # job -> jab, coffee -> kafi
+        out.add(re.sub(r"^([^aeiou]+)a", r"\1e", v))     # battery -> betari
+    return out
+
 EN_KEYS = {}
 for w in LEX:
-    k = _key_en(w)
-    EN_KEYS.setdefault(_skel(k), []).append((w, k))
+    for k in _variants(w):
+        EN_KEYS.setdefault(_skel(k), []).append((w, k))
 SKELS = list(EN_KEYS)
 
 def _fmt(w):
@@ -112,20 +144,22 @@ def english_for(word):
     best = process.extractOne(sk, SKELS, scorer=fuzz.ratio, score_cutoff=86)
     if not best: return None
     cands = EN_KEYS[best[0]]
-    w, ek = max(cands, key=lambda c: (fuzz.ratio(k, c[1]), -abs(len(c[1]) - len(k))))
+    w, ek = max(cands, key=lambda c: (fuzz.ratio(k, c[1]), c[0] in CURATED, -abs(len(c[1]) - len(k))))
     need = 80 if len(sk) < 3 else 62               # short words must sound almost the same
     if word in HI_STOP and word not in HI_KEEP:    # common Hindi words: only long ones, near-perfect match
         if len(sk) < 3: return None
         need = 88
     if (k[:1] in "aeiou") != (ek[:1] in "aeiou"): return None   # must start the same way
+    if w not in CURATED: need = max(need, 88)      # rarer English words must sound almost exactly the same
     if fuzz.ratio(k, ek) < need: return None
     return _fmt(w)
 
 def _word(tok):
     if _script(tok) == S.TELUGU and tok not in ALIAS:   # English word + glued Telugu ending: ఫండ్లో = fund లో
         for suf in TE_SUFFIX:
-            if tok.endswith(suf) and len(tok) > len(suf) + 1:
-                e = english_for(tok[: -len(suf)])
+            base = tok[: -len(suf)]
+            if tok.endswith(suf) and len(base) > 1 and (base in ALIAS or len(_skel(_key_native(base, S.TELUGU))) >= 3):
+                e = english_for(base)
                 if e: return f"{e} {suf}"
     return english_for(tok) or tok
 
