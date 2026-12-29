@@ -4403,15 +4403,14 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => (keys[e.code] = 0));
-const tch = {l: 0, r: 0, brk: 0, gas: 0};
+const tch = {l: 0, r: 0};
 function tz(e) {
   tch.l = tch.r = 0;
   if (mode !== 'race') return;
   for (const t of e.touches) {
     if (t.target.closest && t.target.closest('button,.sheet')) continue;
-    // left half is the steering side (pedals live on the right thumb)
-    if (t.clientX < innerWidth / 4) tch.l = 1;
-    else if (t.clientX < innerWidth / 2) tch.r = 1;
+    if (t.clientX < innerWidth / 2) tch.l = 1;
+    else tch.r = 1;
   }
 }
 ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(ev => addEventListener(ev, tz, {passive: true}));
@@ -5577,9 +5576,7 @@ function step(dt) {
         n > 0 ? 1 : 0.8,
         n === 3
           ? !touch
-            ? SAVE.pro
-              ? '↑ gas · ↓ brake · ← → steer · hold a turn to drift'
-              : '← → steer · ↓ brake · hold a turn to drift'
+            ? '← → steer · hold a turn to drift · ↓ brake'
             : tiltActive()
               ? 'Tilt to steer · tilt more to drift'
               : (SAVE.tips || 0) < 3
@@ -5634,10 +5631,7 @@ function step(dt) {
   $('ar').classList.toggle('on', !!(tch.ar || tch.r || keys.ArrowRight));
   const hand = S.hand / 4;
   S.steer = lerp(S.steer, st, 1 - Math.exp(-dt * (st ? lerp(5, 8, hand) : 9)));
-  const brake = keys.ArrowDown || keys.KeyS || tch.brk,
-    gas = !SAVE.pro || keys.ArrowUp || keys.KeyW || tch.gas;
-  $('pbr').classList.toggle('on', !!brake);
-  $('pgas').classList.toggle('on', !!(SAVE.pro && gas));
+  const brake = keys.ArrowDown || keys.KeyS;
   const fx = Math.sin(S.h),
     fz = Math.cos(S.h),
     rx = fz,
@@ -5649,8 +5643,7 @@ function step(dt) {
   const lat = (S.x - t0.p.x) * t0.r.x + (S.z - t0.p.z) * t0.r.z,
     inSnow = Math.abs(lat) > TW / 2;
   if (go && !S.done) {
-    if (brake) vF = Math.max(-7, vF - (vF > 0 ? 34 : 12) * dt);
-    else if (!gas) vF *= Math.exp(-0.45 * dt);
+    if (brake) vF -= 30 * dt * Math.sign(vF || 1);
     else vF += (S.acc + (S.boost > 0 ? 26 : 0)) * (1 - clamp(vF / (S.vmax + (S.boost > 0 ? 18 : 0)), 0, 1)) * dt;
   } else vF *= Math.exp(-2 * dt);
   /* hands-off assist lifts in corners: safe but slower than steering yourself */
@@ -6550,9 +6543,7 @@ function drawMap() {
 /* arrows */
 for (const [id, k] of [
   ['al', 'al'],
-  ['ar', 'ar'],
-  ['pbr', 'brk'],
-  ['pgas', 'gas']
+  ['ar', 'ar']
 ]) {
   const b = $(id);
   const on = e => {
@@ -7318,7 +7309,7 @@ addEventListener('keydown', e => {
   launch(mode === 'end' ? $('again') : $('start'));
 });
 addEventListener('keydown', e => {
-  if (mode === 'race' && e.code === 'Space') firePower();
+  if (mode === 'race' && ['Space', 'ArrowUp', 'KeyW'].includes(e.code)) firePower();
 });
 $('pwb').addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -7331,23 +7322,14 @@ if (SAVE.mute) muted = true;
 const proBtn = $('pro'),
   ptip = $('ptip');
 let ptipT = 0;
-function setPro(v) {
-  SAVE.pro = v ? 1 : 0;
-  persist();
-  for (const b of [proBtn, $('mpro')]) b.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
-  document.body.classList.toggle('pro', !!SAVE.pro);
-}
-setPro(SAVE.pro);
-$('mpro').onclick = e => {
-  e.stopPropagation();
-  setPro(!SAVE.pro);
-  say(SAVE.pro ? 'Pro on' : 'Assist on', 0.9, SAVE.pro ? 'Gas, brake and steering are all yours' : 'Auto gas, the car helps you turn');
-};
+proBtn.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
 proBtn.onclick = () => {
-  setPro(!SAVE.pro);
+  SAVE.pro = SAVE.pro ? 0 : 1;
+  persist();
+  proBtn.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
   ptip.innerHTML = SAVE.pro
-    ? '<b>Pro on</b>Gas, brake and steering are all yours.'
-    : '<b>Assist on</b>Auto gas. The car helps you turn.';
+    ? '<b>Pro steering on</b>Assist is off. Every turn is on you.'
+    : '<b>Assist on</b>The car follows the road. Just enjoy the ride.';
   ptip.classList.add('on');
   clearTimeout(ptipT);
   ptipT = setTimeout(() => ptip.classList.remove('on'), 2600);

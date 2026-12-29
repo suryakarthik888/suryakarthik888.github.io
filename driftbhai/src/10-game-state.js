@@ -82,15 +82,14 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => (keys[e.code] = 0));
-const tch = {l: 0, r: 0, brk: 0, gas: 0};
+const tch = {l: 0, r: 0};
 function tz(e) {
   tch.l = tch.r = 0;
   if (mode !== 'race') return;
   for (const t of e.touches) {
     if (t.target.closest && t.target.closest('button,.sheet')) continue;
-    // left half is the steering side (pedals live on the right thumb)
-    if (t.clientX < innerWidth / 4) tch.l = 1;
-    else if (t.clientX < innerWidth / 2) tch.r = 1;
+    if (t.clientX < innerWidth / 2) tch.l = 1;
+    else tch.r = 1;
   }
 }
 ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(ev => addEventListener(ev, tz, {passive: true}));
