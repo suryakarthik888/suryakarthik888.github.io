@@ -92,3 +92,47 @@ window.SETS = {
     'PE ratio ಅಂದ್ರೆ simple ಆಗಿ ಹೇಳು'
   ]}
 };
+// Same lines in English letters, for people who speak the language but don't read its script.
+// The native line above stays the answer key for scoring; the speaker reads this one.
+window.ROMAN = {
+  ta: [
+    'Indru Tata Motors pangu vilai enna?',
+    'Indha maadham en mudhaleedu evvalavu uyarndhadhu?',
+    'Ovvoru maadhamum aindhaayiram roobaai semikka vendum',
+    'Thangaththil mudhaleedu seivadhu nalladhaa?',
+    'En kanakkil evvalavu panam ulladhu?',
+    'Indru sandhai eriyadhaa irangiyadhaa?',
+    'Vari semikka endha fund nalladhu?',
+    'En ellaa mudhaleedugalaiyum kaattu'
+  ],
+  'ta-en': [
+    'Tata Motors share price innaikku evvalavu?',
+    'En portfolio indha month evvalavu grow aachu?',
+    'Index fund-la aindhaayiram SIP start pannu',
+    'Large cap-kkum mid cap fund-kkum enna difference?',
+    'Infosys and TCS-ai last one year compare pannu',
+    'Reliance moonaayiram cross aanaa alert anuppu',
+    'Low expense ratio irukkira mutual funds edhu?',
+    'PE ratio-nnaa simple-aa sollu'
+  ],
+  kn: [
+    'Indu Tata Motors sheru bele eshtu?',
+    'Ee tingalu nanna hoodike eshtu hechchaayitu?',
+    'Prati tingalu aidu saavira roopaayi ulisabeku',
+    'Chinnadalli hoodike maaduvudu olleyade?',
+    'Nanna khaateyalli eshtu hana ulidide?',
+    'Indu maarukatte mele hoyitaa kelage hoyitaa?',
+    'Terige ulisalu yaava fund olleyadu?',
+    'Nanna ellaa hoodikegalannu torisu'
+  ],
+  'kn-en': [
+    'Tata Motors share price ivattu eshtu?',
+    'Nanna portfolio ee month eshtu grow aaytu?',
+    'Index fund alli aidu saavira SIP start maadu',
+    'Large cap goo mid cap fund goo enu difference?',
+    'Infosys and TCS na last one year compare maadu',
+    'Reliance mooru saavira cross aadre alert kalisu',
+    'Low expense ratio iro mutual funds yaavuvu?',
+    'PE ratio andre simple aagi helu'
+  ]
+};

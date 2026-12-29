@@ -31,6 +31,11 @@ label.f input:focus{border-color:var(--acc)}
 .say{font-size:13px;color:var(--dim);margin-bottom:6px}
 .line{font-size:24px;line-height:1.35;font-weight:500;min-height:3em}
 .edit{margin-top:14px}
+.native{font-size:14px;color:var(--dim);margin-top:6px}
+.abc{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;color:var(--dim)}
+.abc i{width:30px;height:18px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}
+.abc i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.abc[aria-checked=true] i{background:var(--acc)}.abc[aria-checked=true] i::after{transform:translateX(12px)}
 .edit textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d1117;color:var(--ink);font:inherit;font-size:15px;resize:vertical;min-height:54px;outline:none}
 .edit textarea:focus{border-color:var(--acc)}
 .recrow{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
@@ -71,7 +76,9 @@ label.f input:focus{border-color:var(--acc)}
     <div class="card">
       <div class="prog" id="prog"></div>
       <p class="say" id="setname"></p>
+      <button class="abc" id="abc" role="switch" aria-checked="false" hidden><i></i>Show in English letters</button>
       <p class="line" id="line"></p>
+      <p class="native" id="native"></p>
       <label class="edit say">Said it a bit differently? Fix the text to match exactly.
         <textarea id="ref" rows="2"></textarea>
       </label>
@@ -90,7 +97,7 @@ label.f input:focus{border-color:var(--acc)}
 <script>
 const $ = s => document.querySelector(s);
 const clips = []; // {set, i, ref, wav(Blob), who}
-let cur = null, idx = 0, rec = null, chunks = [], stream = null, lastUrl = null;
+let roman = true, cur = null, idx = 0, rec = null, chunks = [], stream = null, lastUrl = null;
 try { $('#who').value = localStorage.getItem('bol-who') || ''; } catch {}
 $('#who').oninput = e => { try { localStorage.setItem('bol-who', e.target.value); } catch {} };
 
@@ -119,14 +126,26 @@ function openSet(k) {
 function show() {
   const s = SETS[cur], have = clips.find(c => c.set === cur && c.i === idx);
   $('#setname').textContent = `${s.name} · ${idx + 1} of ${s.lines.length}`;
-  $('#line').textContent = s.lines[idx];
-  $('#ref').value = have ? have.ref : s.lines[idx];
+  const R = ROMAN[cur], useR = !!R && roman;
+  $('#abc').hidden = !R;
+  $('#abc').setAttribute('aria-checked', useR);
+  $('#line').textContent = useR ? R[idx] : s.lines[idx];
+  $('#native').textContent = useR ? s.lines[idx] : '';
+  $('#native').hidden = !useR;
+  // when reading English letters, the box edits the reading; the native line stays the answer key
+  $('#ref').value = have ? (useR ? have.read || R[idx] : have.ref) : useR ? R[idx] : s.lines[idx];
   $('#prog').innerHTML = s.lines.map((_, i) => `<i class="${i === idx ? 'now' : clips.some(c => c.set === cur && c.i === i) ? 'ok' : ''}"></i>`).join('');
   $('#play').disabled = !have;
   $('#next').disabled = !have;
   $('#hint').textContent = have ? 'Saved. Tap → for the next line, or record again' : 'Tap the red button, read the line, tap again';
 }
-$('#ref').oninput = () => { const c = clips.find(c => c.set === cur && c.i === idx); if (c) c.ref = $('#ref').value.trim(); };
+$('#ref').oninput = () => {
+  const c = clips.find(c => c.set === cur && c.i === idx);
+  if (!c) return;
+  if (c.read !== undefined) (c.read = $('#ref').value.trim()), (c.edited = true);
+  else c.ref = $('#ref').value.trim();
+};
+$('#abc').onclick = () => { roman = !roman; show(); };
 $('#back').onclick = () => { stopRec(true); $('#rec-view').hidden = true; $('#home').hidden = false; drawLangs(); };
 $('#next').onclick = () => { const s = SETS[cur]; if (idx < s.lines.length - 1) { idx++; show(); } else $('#back').onclick(); };
 $('#play').onclick = () => { const c = clips.find(c => c.set === cur && c.i === idx); if (!c) return; if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(c.wav); new Audio(lastUrl).play(); };
@@ -155,7 +174,10 @@ async function save() {
   try {
     const wav = await toWav16k(new Blob(chunks, {type: rec.mimeType}));
     const old = clips.findIndex(c => c.set === cur && c.i === idx);
-    const c = {set: cur, i: idx, ref: $('#ref').value.trim(), wav, who: $('#who').value.trim()};
+    const R = ROMAN[cur], useR = !!R && roman;
+    const c = useR
+      ? {set: cur, i: idx, ref: SETS[cur].lines[idx], read: $('#ref').value.trim(), edited: $('#ref').value.trim() !== R[idx], wav, who: $('#who').value.trim()}
+      : {set: cur, i: idx, ref: $('#ref').value.trim(), wav, who: $('#who').value.trim()};
     if (old >= 0) clips[old] = c; else clips.push(c);
     $('#total').textContent = clips.length + (clips.length === 1 ? ' clip' : ' clips');
     show();
@@ -181,7 +203,7 @@ $('#dl').onclick = async () => {
   for (const c of clips) {
     const f = `${who}_${c.set}_${String(c.i + 1).padStart(2, '0')}.wav`;
     zip.file('clips/' + f, c.wav);
-    man.push({file: 'clips/' + f, set: c.set, lang: SETS[c.set].code, mixed: c.set.endsWith('-en'), ref: c.ref, speaker: c.who});
+    man.push({file: 'clips/' + f, set: c.set, lang: SETS[c.set].code, mixed: c.set.endsWith('-en'), ref: c.ref, speaker: c.who, ...(c.read !== undefined ? {read: c.read, read_edited: !!c.edited} : {})});
   }
   zip.file('manifest.json', JSON.stringify(man, null, 1));
   const out = await zip.generateAsync({type: 'blob'}), a = document.createElement('a');
