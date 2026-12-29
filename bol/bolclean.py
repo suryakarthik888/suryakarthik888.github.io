@@ -1,0 +1,137 @@
+# Bol cleanup: write English words in English letters inside Indian-language text.
+# Turns words like మ్యూచువల్ ఫండ్ / म्यूचुअल फंड into "mutual fund", and leaves real Telugu/Hindi words alone.
+import re
+from functools import lru_cache
+from indic_transliteration import sanscript as S
+from rapidfuzz import fuzz, process
+
+# English words people use inside Indian-language speech (finance first, then everyday)
+FIN = """invest investment investments investor fund funds mutual portfolio stock stocks share shares market markets
+price prices return returns profit profits loss losses loan loans emi account accounts balance bank banking
+sip sips nifty sensex index equity equities debt bond bonds gold silver crypto bitcoin dividend dividends
+interest rate rates tax taxes insurance premium policy policies trading trade trader demat broker brokerage
+large mid small cap caps midcap smallcap largecap expense ratio ratios nav aum ipo ipos fd fds rd ppf epf nps elss
+credit card debit upi payment payments transfer transaction transactions wallet amount salary budget savings saving
+growth value hybrid liquid direct regular plan plans scheme schemes option options future futures margin
+order orders buy sell hold target stoploss stop limit alert alerts watchlist chart charts report reports
+risk risky safe high low average performance compare comparison difference simple total annual monthly yearly
+month months year years week weeks day days today tomorrow yesterday last next one two three
+start stop cancel check show open close cross update app online offline phone mobile number list
+company companies business office meeting money cash price-to-earnings"""
+COMPANIES = """tata motors steel power reliance infosys tcs wipro hdfc icici sbi axis kotak bajaj finance finserv
+adani ports enterprises maruti suzuki mahindra airtel bharti itc hul hindustan unilever asian paints titan
+nestle zomato swiggy paytm nykaa lic ongc ntpc coal india vedanta jio groww zerodha upstox"""
+EVERYDAY = """office meeting phone mobile laptop computer internet email message video photo time late early bus train
+ticket flight hotel room rent bill doctor hospital medicine school college class exam result job work boss team project
+deadline leave holiday weekend party movie song music game match cricket news update order delivery food restaurant coffee
+shop shopping mall discount offer free cheap car bike auto petrol traffic road problem issue solution help please sorry
+thanks okay right wrong correct easy hard difficult important urgent idea friend family birthday gift password login
+feature design product startup interview word words sentence question answer sir madam full half double single
+super nice good bad best"""
+LEX = sorted(set(FIN.split()) | set(COMPANIES.split()) | set(EVERYDAY.split()))
+UPPER = {"sip","sips","emi","nav","aum","ipo","ipos","fd","fds","rd","ppf","epf","nps","elss","upi","tcs","hdfc",
+         "icici","sbi","itc","hul","lic","ongc","ntpc","pe"}
+NAMES = set(COMPANIES.split()) - {"steel","power","finance","ports","enterprises","paints","coal"}
+
+# Exact spellings the model writes for very short words (fuzzy matching is unsafe for these)
+ALIAS = {
+ # Telugu
+ "లో_": None, "ఆఫీస్": "office", "ऑफिस": "office", "కంపేర్": "compare", "स्टार्ट": "start", "रिलायंस": "reliance", "టాటా": "tata", "मोटर्स": "motors", "మ్యూచువల్": "mutual", "रेशियो": "ratio", "रेश्यो": "ratio",
+ "రేషియో": "ratio", "ప్రైస్": "price", "टाटा": "tata", "म्यूचुअल": "mutual", "म्यूचुअल_": None, "షేర్": "share", "షేర్స్": "shares", "ఫండ్": "fund", "ఫండ్స్": "funds", "మంత్": "month",
+ "వన్": "one", "టూ": "two", "క్యాప్": "cap", "మిడ్": "mid", "ఎస్ఐపి": "SIP", "ఎస్ఐపీ": "SIP", "పీఈ": "PE",
+ "టీసీఎస్": "TCS", "గ్రో": "grow", "అండ్": "and", "ఇయర్": "year", "డే": "day", "లాస్": "loss",
+ "లాస్ట్": "last", "రేట్": "rate", "టాక్స్": "tax", "గోల్డ్": "gold", "బ్యాంక్": "bank", "యాప్": "app",
+ # Hindi
+ "शेयर": "share", "शेयर्स": "shares", "फंड": "fund", "फंड्स": "funds", "मंथ": "month", "वन": "one",
+ "कैप": "cap", "मिड": "mid", "ग्रो": "grow", "ईयर": "year", "एस आई पी": "SIP", "पी ई": "PE", "टी सी एस": "TCS",
+ "लास्ट": "last", "रेट": "rate", "टैक्स": "tax", "गोल्ड": "gold", "बैंक": "bank", "ऐप": "app", "प्राइस": "price",
+ "लो": None,
+}
+# Telugu endings glued onto English words: ఫండ్లో = fund + లో
+TE_SUFFIX = ["లో", "కి", "కు", "ని", "ను", "గా", "తో", "ది", "లు"]
+
+try:
+    from wordfreq import top_n_list
+    HI_STOP = set(top_n_list("hi", 6000))
+except Exception:
+    HI_STOP = set()
+TE_STOP = set("""అని కాని కానీ కూడా ఇది అది ఏమి ఏంటి ఎంత ఉంది లేదు చేయి నేను నాకు నువ్వు మీరు మీకు వాళ్ళు అంటే పని మనం
+ఇక్కడ అక్కడ ఇప్పుడు అప్పుడు బాగా చాలా కొంచెం ఎక్కడ ఎప్పుడు ఎందుకు ఎవరు రా రండి వెళ్ళు వచ్చు ప్రతి ప్రతీ కింద కిందకి పైకి""".split())
+HI_KEEP = {"शेयर","फंड","मार्केट","बैंक","प्राइस","ऑफिस","फोन","टाइम","पार्टी","न्यूज़","मीटिंग"}
+
+def _script(w):
+    if re.search(r"[\u0C00-\u0C7F]", w): return S.TELUGU
+    if re.search(r"[\u0900-\u097F]", w): return S.DEVANAGARI
+    return None
+
+def _key_native(w, sc):
+    r = S.transliterate(w, sc, S.ITRANS).replace("è", "e").replace("ò", "o")
+    if sc == S.DEVANAGARI and r.endswith("a") and len(r) > 2: r = r[:-1]   # spoken Hindi drops the last 'a'
+    for a, b in [("kSh","ks"),("GY","gy"),("Ch","c"),("ch","c"),("Sh","s"),("sh","s"),("ph","f"),("Th","t"),("th","t"),
+                 ("Dh","d"),("dh","d"),("bh","b"),("gh","g"),("kh","k"),("jh","j"),(".N","n"),("~N","n"),("T","t"),("D","d"),
+                 ("N","n"),("M","n"),("L","l"),("R^i","ri"),("A","a"),("I","i"),("U","u"),("E","e"),("O","o"),
+                 ("ai","e"),("au","o"),("w","v"),("z","j"),(".h",""),("H","")]:
+        r = r.replace(a, b)
+    r = re.sub(r"n(?=[pb])", "m", r)
+    return re.sub(r"[^a-z]", "", r.lower())
+
+def _key_en(w):
+    r = w.lower()
+    for a, b in [("tion","shan"),("tio","shio"),("sion","shan"),("tu","chu"),("ph","f"),("ck","k"),("qu","kv"),("x","ks"),("sh","s"),
+                 ("ch","c"),("th","t"),("w","v"),("z","j"),("q","k")]:
+        r = r.replace(a, b)
+    r = re.sub(r"ge$", "j", r)
+    r = re.sub(r"c(?=[eiy])", "s", r).replace("c", "k").replace("k", "k")
+    r = r.replace("s", "s").replace("chu", "cu").replace("y", "i")
+    return r
+
+def _skel(k):
+    k = re.sub(r"[aeiouy]", "", k)
+    return re.sub(r"(.)\1+", r"\1", k.replace("c", "c"))
+
+EN_KEYS = {}
+for w in LEX:
+    k = _key_en(w)
+    EN_KEYS.setdefault(_skel(k), []).append((w, k))
+SKELS = list(EN_KEYS)
+
+def _fmt(w):
+    if w.lower() in UPPER: return w.upper()
+    if w.lower() in NAMES: return w.capitalize()
+    return w
+
+@lru_cache(maxsize=20000)
+def english_for(word):
+    """English spelling if this native-script word is an English word, else None."""
+    if word in ALIAS: return _fmt(ALIAS[word]) if ALIAS[word] else None
+    sc = _script(word)
+    if not sc: return None
+    if word in TE_STOP: return None                # common native words stay
+    k = _key_native(word, sc); sk = _skel(k)
+    if len(sk) < 2: return None
+    best = process.extractOne(sk, SKELS, scorer=fuzz.ratio, score_cutoff=86)
+    if not best: return None
+    cands = EN_KEYS[best[0]]
+    w, ek = max(cands, key=lambda c: (fuzz.ratio(k, c[1]), -abs(len(c[1]) - len(k))))
+    need = 80 if len(sk) < 3 else 62               # short words must sound almost the same
+    if word in HI_STOP and word not in HI_KEEP:    # common Hindi words: only long ones, near-perfect match
+        if len(sk) < 3: return None
+        need = 88
+    if (k[:1] in "aeiou") != (ek[:1] in "aeiou"): return None   # must start the same way
+    if fuzz.ratio(k, ek) < need: return None
+    return _fmt(w)
+
+def _word(tok):
+    if _script(tok) == S.TELUGU and tok not in ALIAS:   # English word + glued Telugu ending: ఫండ్లో = fund లో
+        for suf in TE_SUFFIX:
+            if tok.endswith(suf) and len(tok) > len(suf) + 1:
+                e = english_for(tok[: -len(suf)])
+                if e: return f"{e} {suf}"
+    return english_for(tok) or tok
+
+def clean(text):
+    for k, v in ALIAS.items():                     # multi-word aliases (एस आई पी → SIP)
+        if v and " " in k: text = text.replace(k, v)
+    out = [_word(t) if _script(t) else t for t in re.findall(r"\S+|\s+", text)]
+    s = "".join(out)
+    return re.sub(r"\b([a-z])", lambda m: m.group(1), s)
