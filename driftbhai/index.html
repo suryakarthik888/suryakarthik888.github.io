@@ -251,12 +251,8 @@
       <div class="lv">
         <button class="b3 x" id="lvx" aria-label="Leave race">✕</button>
         <div class="h1 lvh">Race a friend</div>
-        <div class="lvcode">Room <b id="lvroom">-----</b></div>
-        <div class="lvvs">
-          <div class="lvp"><small>You</small><span id="lvme"></span></div>
-          <div class="lvx2">VS</div>
-          <div class="lvp"><small>Friend</small><span id="lvpeer" class="wait">Waiting…</span></div>
-        </div>
+        <div class="lvcode">Room <b id="lvroom">-----</b> · <span id="lvcount">1/4</span></div>
+        <ol class="lvlist" id="lvlist"></ol>
         <label class="lvn">Your name <input id="lvname" maxlength="16" autocomplete="off" /></label>
         <p class="lvst" id="lvst" role="status" aria-live="polite"></p>
         <button class="go" id="lvshare">Send invite link</button>
@@ -287,6 +283,7 @@
             ><b><span class="coin" id="esrc"></span><em id="ec" style="font-style: inherit">+0</em></b>
           </div>
         </div>
+        <div class="lvboard" id="lvboard" hidden></div>
         <div class="row2">
           <button class="ghost" id="togarage">Garage</button><button class="go" id="again">Next race</button>
         </div>

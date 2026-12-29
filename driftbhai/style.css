@@ -1812,3 +1812,90 @@ canvas#c {
 #lobby .go + .go {
   margin-top: 0;
 }
+.lvcode span {
+  color: #fff;
+}
+.lvlist {
+  list-style: none;
+  margin: 18px 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lvlist li {
+  background: #ffffff10;
+  border-radius: 14px;
+  padding: 11px 10px;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+  text-align: left;
+}
+.lvlist li.me {
+  box-shadow: inset 0 0 0 2px #c8ff1a;
+}
+.lvlist b {
+  display: block;
+  font: 800 14px Inter;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lvlist small {
+  font: 600 11px Inter;
+  color: #9aa6b8;
+}
+.lvlist li.wait b {
+  color: #9aa6b8;
+  animation: lvpulse 1.2s ease-in-out infinite;
+}
+.lvboard {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff0f;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+  text-align: left;
+}
+.lvboard .lbh {
+  display: block;
+  font: 700 11px Inter;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #9aa6b8;
+  margin-bottom: 6px;
+}
+.lbr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font: 700 15px Inter;
+}
+.lbr span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff1a;
+  font: 900 12px Inter;
+}
+.lbr:first-of-type span {
+  background: #ffd21f;
+  color: #0b0d24;
+}
+.lbr em {
+  flex: 1;
+  font-style: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lbr i {
+  font-style: normal;
+  color: #cfd6e6;
+  font-variant-numeric: tabular-nums;
+}
+.lbr.me em {
+  color: #c8ff1a;
+}

@@ -5220,12 +5220,14 @@ function firePower() {
   }
   if (k === 'kachra') {
     dropPile(S.x - Math.sin(S.h) * 3.5, S.z - Math.cos(S.h) * 3.5, 'p');
+    liveDropPile(S.x - Math.sin(S.h) * 3.5, S.z - Math.cos(S.h) * 3.5);
     say('Kachra dumped!', 1);
   }
   if (k === 'rocket') {
     const tg = rivalAhead();
     if (tg) {
       launch2(car.g.position, tg, 'p');
+      liveFireRocket(tg);
       say('DIWALI ROCKET!', 1);
     }
   }
@@ -5396,6 +5398,7 @@ function stepPower(dt) {
       }
     }
     for (const r of riv) {
+      if (r.off || r.live) continue;
       const rp = r.c.g.position;
       if (b.g.visible && Math.hypot(b.g.position.x - rp.x, b.g.position.z - rp.z) < 2) {
         b.off = 5;
@@ -5470,6 +5473,8 @@ function stepPower(dt) {
         );
       if (r.tg === car) {
         hitPlayer('BOOM! Rocket lagi!');
+      } else if (r.tg.live) {
+        shake = Math.max(shake, 0.2); // the hit itself happens on their phone
       } else {
         r.tg.spin = 1.3;
         r.tg.v *= 0.4;
@@ -5495,7 +5500,7 @@ function stepPower(dt) {
     }
     if (!gone && p.owner !== 'r')
       for (const r of riv)
-        if (Math.hypot(p.x - r.c.g.position.x, p.z - r.c.g.position.z) < 2.5) {
+        if (!r.off && !r.live && Math.hypot(p.x - r.c.g.position.x, p.z - r.c.g.position.z) < 2.5) {
           gone = true;
           r.spin = 0.8;
           r.v *= 0.5;
@@ -6459,7 +6464,10 @@ function draw(dt, nr) {
   setText('lapn', `Lap ${Math.min(S.lap, LAPS)}/${LAPS}`);
   setText('lapt', fmt(S.lapT));
   setText('tot', `${Math.round(S.dm).toLocaleString('en-IN')} m drifted`);
-  setHTML('pos', `${S.done ? S.finalPlace : S.place}<small>/${LIVE.on ? 2 : 4}</small>`);
+  setHTML(
+    'pos',
+    `${S.done ? S.finalPlace : S.place}<small>/${LIVE.on ? 1 + riv.filter(r => r.live).length : 4}</small>`
+  );
   const on = Math.round((S.rpm || 0) * 12);
   if (on !== HUD.rev) {
     HUD.rev = on;
@@ -7325,43 +7333,42 @@ proBtn.onclick = () => {
   ptipT = setTimeout(() => ptip.classList.remove('on'), 2600);
 };
 
-/* 18a-live.js — Race a friend live: room link, lobby, real-time car sync (Supabase Realtime broadcast) */
-const LIVE = {
-  on: 0,
-  room: null,
-  host: 0,
-  me: null,
-  name: '',
-  peer: null,
-  peerName: '',
-  ch: null,
-  ready: 0,
-  lastRx: 0,
-  sendT: 0,
-  map: null,
-  started: 0
-};
+/* 18a-live.js — Race friends live (up to 4): room link, lobby, real-time car sync over Supabase Realtime
+   broadcast, latency prediction, shared power-ups, room leaderboard */
+const MAXP = 4;
+const LIVE = {on: 0, room: null, host: 0, me: null, name: '', ch: null, peers: new Map(), roster: [], fin: {}, myFt: 0};
 const SB_URL = 'https://nlvcqphdosjwfamjsaga.supabase.co',
   SB_KEY = 'sb_publishable_q0YkCPtZ16bfa1-YDCk0BA__LFE3XN1';
-const NICKS = ['Turbo Tharun', 'Drift Raja', 'Gaadi Guru', 'Speed Sundar', 'Brake Illa', 'Horn OK Please'];
+const NICKS = [
+  'Turbo Tharun',
+  'Drift Raja',
+  'Gaadi Guru',
+  'Speed Sundar',
+  'Brake Illa',
+  'Horn OK Please',
+  'Clutch Kumar'
+];
+const GRID = [
+  [N - 34, -3.4],
+  [N - 34, 3.4],
+  [N - 46, -3.4],
+  [N - 46, 3.4]
+];
 
-function liveId() {
-  return Math.random().toString(36).slice(2, 8);
-}
+const liveId = () => Math.random().toString(36).slice(2, 8);
 function roomCode() {
   const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   let s = '';
   for (let i = 0; i < 5; i++) s += A[(Math.random() * A.length) | 0];
   return s;
 }
-function liveURL() {
-  return location.origin + location.pathname + '?race=' + LIVE.room;
-}
+const liveURL = () => location.origin + location.pathname + '?race=' + LIVE.room;
+const peerOf = id => LIVE.peers.get(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 
 /* ---------- transport ---------- */
 async function liveConnect() {
-  const local = /[?&]local=1/.test(location.search);
-  if (local) {
+  if (/[?&]local=1/.test(location.search)) {
     const bc = new BroadcastChannel('drift-' + LIVE.room);
     bc.onmessage = e => liveRx(e.data);
     LIVE.ch = {send: p => bc.postMessage(p)};
@@ -7371,7 +7378,7 @@ async function liveConnect() {
   setStatus('Connecting…');
   try {
     const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    const sb = createClient(SB_URL, SB_KEY, {realtime: {params: {eventsPerSecond: 20}}});
+    const sb = createClient(SB_URL, SB_KEY, {realtime: {params: {eventsPerSecond: 40}}});
     const ch = sb.channel('drift-' + LIVE.room, {config: {broadcast: {self: false}}});
     ch.on('broadcast', {event: 'm'}, ({payload}) => liveRx(payload));
     await new Promise((res, rej) => {
@@ -7397,48 +7404,102 @@ function tx(p) {
 }
 
 /* ---------- messages ---------- */
-function liveRx(p) {
-  if (!p || p.from === LIVE.me) return;
-  LIVE.lastRx = performance.now();
-  if (p.t === 'hello' || p.t === 'hi') {
-    if (LIVE.peer && LIVE.peer !== p.from) return; // room is 1 v 1
-    const isNew = !LIVE.peer;
-    LIVE.peer = p.from;
-    LIVE.peerName = p.name || 'Friend';
-    if (!LIVE.host && p.host && p.map && p.map !== SAVE.map) {
-      // guest follows the host's city
-      SAVE.map = p.map;
-      persist();
-      try {
-        sessionStorage.setItem('md-live', JSON.stringify({room: LIVE.room, me: LIVE.me, name: LIVE.name}));
-      } catch {}
-      setStatus('Loading ' + MAPS[p.map].name + '…');
-      setTimeout(() => location.reload(), 400);
-      return;
+function addPeer(id, name, host) {
+  let p = peerOf(id);
+  if (!p) {
+    if (LIVE.peers.size >= MAXP - 1) return null;
+    p = {id, name: name || 'Friend', host: !!host, lat: 0.08, last: performance.now(), r: null};
+    LIVE.peers.set(id, p);
+    try {
+      navigator.vibrate && navigator.vibrate(40);
+    } catch {}
+  }
+  if (name) p.name = name;
+  p.last = performance.now();
+  return p;
+}
+function liveRx(m) {
+  if (!m || m.from === LIVE.me || !LIVE.on || LIVE.full) return;
+  if (m.to && m.to !== LIVE.me) return;
+  const known = peerOf(m.from);
+  if (known) known.last = performance.now();
+  switch (m.t) {
+    case 'hello':
+    case 'hi': {
+      if (!known && LIVE.peers.size >= MAXP - 1) {
+        if (m.t === 'hello') tx({t: 'full', to: m.from});
+        return;
+      }
+      if (!LIVE.host && m.host && m.map && m.map !== SAVE.map) {
+        // guests follow the host's city
+        SAVE.map = m.map;
+        persist();
+        try {
+          sessionStorage.setItem('md-live', JSON.stringify({room: LIVE.room, me: LIVE.me, name: LIVE.name}));
+        } catch {}
+        setStatus('Loading ' + MAPS[m.map].name + '…');
+        setTimeout(() => location.reload(), 400);
+        return;
+      }
+      addPeer(m.from, m.name, m.host);
+      if (m.t === 'hello') tx({t: 'hi', to: m.from, name: LIVE.name, host: LIVE.host, map: SAVE.map});
+      if (mode !== 'race') liveStatus();
+      break;
     }
-    if (p.t === 'hello') tx({t: 'hi', name: LIVE.name, host: LIVE.host, map: SAVE.map});
-    if (isNew) {
-      try {
-        navigator.vibrate && navigator.vibrate(40);
-      } catch {}
-    }
-    liveStatus();
-  } else if (p.t === 'name') {
-    LIVE.peerName = p.name;
-    liveStatus();
-    if (riv[0].live) riv[0].tag.textContent = LIVE.peerName;
-  } else if (p.t === 'go') {
-    liveStart(false);
-  } else if (p.t === 's') {
-    const r = riv[0];
-    if (!r.live) return;
-    r.net = p;
-    r.netT = performance.now();
-    if (p.done && !r.done) r.done = p.ft || 1;
-  } else if (p.t === 'bye') {
-    LIVE.peer = null;
-    if (riv[0].live) riv[0].tag.textContent = LIVE.peerName + ' (left)';
-    liveStatus();
+    case 'full':
+      if (!LIVE.host && mode !== 'race') {
+        LIVE.full = 1;
+        LIVE.peers.clear();
+        liveStatus();
+        $('lvgo').hidden = true;
+        setStatus(`This race is full (${MAXP}/${MAXP}). Ask for a new link.`);
+      }
+      break;
+    case 'name':
+      if (known) {
+        known.name = m.name;
+        if (known.r) known.r.tag.textContent = m.name;
+        liveStatus();
+      }
+      break;
+    case 'go':
+      LIVE.roster = m.roster || LIVE.roster;
+      liveStart();
+      break;
+    case 'ping':
+      tx({t: 'pong', to: m.from, ts: m.ts});
+      break;
+    case 'pong':
+      if (known) known.lat = lerp(known.lat, Math.min(0.5, (performance.now() - m.ts) / 2000), 0.5);
+      break;
+    case 's':
+      if (known && known.r) {
+        known.r.net = m;
+        known.r.netT = performance.now();
+      }
+      if (known && m.ft) {
+        LIVE.fin[m.from] = m.ft;
+        if (mode === 'end') drawBoard();
+      }
+      break;
+    case 'rk':
+      // a friend fired a Diwali rocket at me
+      if (mode === 'race' && known && known.r) {
+        launch2(known.r.c.g.position, car, 'r');
+        pwSound('warn');
+        say('Rocket aa raha hai!', 1.1, `${known.name} fired it`);
+      }
+      break;
+    case 'pile':
+      if (mode === 'race') dropPile(m.x, m.z, 'r');
+      break;
+    case 'bye':
+      if (known) {
+        if (known.r) releaseSlot(known.r, true);
+        LIVE.peers.delete(m.from);
+        if (mode !== 'race') liveStatus();
+      }
+      break;
   }
 }
 
@@ -7447,22 +7508,25 @@ function setStatus(t) {
   $('lvst').textContent = t;
 }
 function liveStatus() {
-  const both = !!LIVE.peer;
+  const n = LIVE.peers.size;
   $('lvroom').textContent = LIVE.room;
-  $('lvme').textContent = LIVE.name + (LIVE.host ? ' (you, host)' : ' (you)');
-  $('lvpeer').textContent = both ? LIVE.peerName : 'Waiting…';
-  $('lvpeer').classList.toggle('wait', !both);
-  $('lvshare').hidden = !LIVE.host || both;
+  $('lvcount').textContent = `${n + 1}/${MAXP}`;
+  const rows = [`<li class="me"><b>${esc(LIVE.name)}</b><small>${LIVE.host ? 'you · host' : 'you'}</small></li>`];
+  for (const p of LIVE.peers.values())
+    rows.push(`<li><b>${esc(p.name)}</b><small>${p.host ? 'host' : 'joined'}</small></li>`);
+  for (let i = n + 1; i < MAXP; i++) rows.push('<li class="wait"><b>Waiting…</b><small>open slot</small></li>');
+  $('lvlist').innerHTML = rows.join('');
+  $('lvshare').hidden = !LIVE.host || n >= MAXP - 1;
   $('lvgo').hidden = !LIVE.host;
-  $('lvgo').disabled = !both;
-  $('lvgo').textContent = both ? 'Start race' : 'Waiting for friend';
+  $('lvgo').disabled = !n;
+  $('lvgo').textContent = n ? `Start race · ${n + 1} players` : 'Waiting for friends';
   setStatus(
     LIVE.host
-      ? both
-        ? `${LIVE.peerName} is in! Hit start.`
-        : 'Send the link to a friend. They join, you race.'
-      : both
-        ? `Waiting for ${LIVE.peerName} to start…`
+      ? n
+        ? 'Start now, or wait for more friends.'
+        : `Send the link. Up to ${MAXP - 1} friends can join.`
+      : n
+        ? 'Waiting for the host to start…'
         : 'Joining…'
   );
 }
@@ -7471,56 +7535,55 @@ function openLobby() {
   $('lvname').value = LIVE.name;
   liveStatus();
 }
-function liveHost() {
+function liveOpen(host, room, me, name) {
   LIVE.on = 1;
-  LIVE.host = 1;
-  LIVE.room = roomCode();
-  LIVE.me = liveId();
-  LIVE.name = SAVE.name || pick(NICKS);
-  try {
-    history.replaceState(null, '', '?race=' + LIVE.room + (/[?&]local=1/.test(location.search) ? '&local=1' : ''));
-  } catch {}
-  openLobby();
-  liveConnect().then(liveHelloLoop);
-}
-function liveJoin(room, me, name) {
-  LIVE.on = 1;
-  LIVE.host = 0;
-  LIVE.room = room;
+  LIVE.host = host ? 1 : 0;
+  LIVE.room = room || roomCode();
   LIVE.me = me || liveId();
   LIVE.name = name || SAVE.name || pick(NICKS);
+  LIVE.peers.clear();
+  LIVE.roster = [];
+  LIVE.full = 0;
+  if (host)
+    try {
+      history.replaceState(null, '', '?race=' + LIVE.room + (/[?&]local=1/.test(location.search) ? '&local=1' : ''));
+    } catch {}
   openLobby();
   liveConnect().then(liveHelloLoop);
 }
 function liveHelloLoop() {
-  // keep saying hello until the other phone answers
   const tick = () => {
     if (!LIVE.on) return;
-    if (!LIVE.peer) tx({t: 'hello', name: LIVE.name, host: LIVE.host, map: SAVE.map});
-    setTimeout(tick, LIVE.peer ? 4000 : 1200);
+    if (mode !== 'race' && !LIVE.full) tx({t: 'hello', name: LIVE.name, host: LIVE.host, map: SAVE.map});
+    const now = performance.now();
+    for (const [id, p] of LIVE.peers)
+      if (now - p.last > 12000) {
+        if (p.r) releaseSlot(p.r, true);
+        LIVE.peers.delete(id);
+        if (mode !== 'race') liveStatus();
+      }
+    setTimeout(tick, LIVE.peers.size ? 2500 : 1200);
   };
   tick();
 }
 function liveLeave() {
   tx({t: 'bye'});
-  Object.assign(LIVE, {on: 0, room: null, host: 0, peer: null, ch: null, started: 0});
+  LIVE.on = 0;
+  LIVE.ch = null;
+  LIVE.peers.clear();
   $('lobby').hidden = true;
+  $('lvboard').hidden = true;
   try {
     history.replaceState(null, '', location.pathname);
   } catch {}
-  riv.forEach(r => {
-    r.live = 0;
-    r.off = 0;
-    r.c.g.visible = true;
-    r.tag.textContent = r.name;
-  });
+  riv.forEach(r => releaseSlot(r));
   openGarage();
 }
 
 $('friend').onclick = () => {
   audio();
   if (AC && AC.state === 'suspended') AC.resume();
-  liveHost();
+  liveOpen(true);
 };
 $('lvx').onclick = liveLeave;
 $('lvname').onchange = e => {
@@ -7533,7 +7596,7 @@ $('lvname').onchange = e => {
 };
 $('lvshare').onclick = async () => {
   const url = liveURL();
-  const text = `race me in Drift Bhai 🏎️ ${LIVE.name} vs you, live`;
+  const text = 'race me live in Drift Bhai 🏎️ up to 4 of us';
   try {
     if (navigator.share) {
       await navigator.share({text, url});
@@ -7544,114 +7607,205 @@ $('lvshare').onclick = async () => {
   }
   try {
     await navigator.clipboard.writeText(url);
-    setStatus('Link copied! Send it to your friend.');
+    setStatus('Link copied! Send it to your friends.');
   } catch {
     prompt('Copy this link', url);
   }
 };
-$('lvgo').onclick = () => {
-  if (!LIVE.peer) return;
-  tx({t: 'go'});
-  setTimeout(() => liveStart(true), 350); // let the message land first so both lights go green together
-};
+function hostGo() {
+  if (!LIVE.peers.size) return;
+  LIVE.roster = [LIVE.me, ...LIVE.peers.keys()].sort();
+  tx({t: 'go', roster: LIVE.roster});
+  setTimeout(liveStart, 350); // let the message land so everyone's lights go green together
+}
+$('lvgo').onclick = hostGo;
 
 /* ---------- race ---------- */
 function liveStart() {
-  if (mode === 'race' && !S.done) return;
+  if (mode === 'race' && S && !S.done) return;
   audio();
   if (AC && AC.state === 'suspended') AC.resume();
   $('lobby').hidden = true;
+  LIVE.fin = {};
+  LIVE.myFt = 0;
   startRace();
 }
-/* called from reset(): turn the race into a 1v1 */
+function releaseSlot(r, hide) {
+  r.live = 0;
+  r.peer = null;
+  r.net = null;
+  r.tag.textContent = r.name;
+  r.tagW = 0;
+  if (hide && LIVE.on) {
+    r.off = 1;
+    r.prog = -1e9;
+    r.c.g.visible = false;
+    r.tag.style.opacity = 0;
+  } else {
+    r.off = 0;
+    r.c.g.visible = true;
+  }
+}
+/* called from reset(): fill the rival slots with friends, hide the rest */
 function liveReset() {
   if (!LIVE.on) return;
+  const roster = (LIVE.roster.length ? LIVE.roster : [LIVE.me, ...LIVE.peers.keys()].sort()).filter(
+    id => id === LIVE.me || peerOf(id)
+  );
+  const gridOf = id => GRID[Math.max(0, roster.indexOf(id)) % GRID.length];
+  {
+    const [i, l] = gridOf(LIVE.me),
+      p0 = place(i, l);
+    Object.assign(S, {x: p0.x, z: p0.z, h: p0.h, idx: i, prog: i - N});
+    car.g.position.set(p0.x, roadY(i), p0.z);
+    car.g.rotation.y = p0.h;
+  }
+  const others = roster.filter(id => id !== LIVE.me);
   riv.forEach((r, k) => {
-    if (k === 0) {
+    const p = others[k] && peerOf(others[k]);
+    if (p) {
       r.live = 1;
       r.off = 0;
+      r.peer = p;
+      p.r = r;
       r.net = null;
       r.c.g.visible = true;
-      r.tag.textContent = LIVE.peerName || 'Friend';
+      r.tag.textContent = p.name;
       r.tagW = 0;
-      // friend starts on the grid next to you
-      const p = place(N - 34, 3.4);
-      r.prog = N - 34 - N;
-      r.s = N - 34;
-      r.c.g.position.set(p.x, roadY(N - 34), p.z);
-      r.c.g.rotation.y = p.h;
+      const [i, l] = gridOf(p.id),
+        q = place(i, l);
+      r.prog = i - N;
+      r.s = i;
+      r.c.g.position.set(q.x, roadY(i), q.z);
+      r.c.g.rotation.y = q.h;
     } else {
       r.off = 1;
       r.live = 0;
+      r.peer = null;
       r.prog = -1e9;
       r.c.g.visible = false;
       r.tag.style.opacity = 0;
     }
   });
-  // power-ups off for a fair 1v1
-  pwS.boxes.forEach(b => {
-    b.off = 1e9;
-    b.g.visible = false;
-  });
-  pwS.rivCd = 1e9;
+  pwS.rivCd = 1e9; // computer rivals don't fire in a friends race; friends do
 }
-const _lq = new THREE.Quaternion();
+const _ldir = new THREE.Vector3();
 function liveRival(r, dt) {
   const n = r.net;
   if (!n) return;
   const g = r.c.g,
-    k = 1 - Math.exp(-dt * 12);
-  // extrapolate a little from the last packet so it doesn't stutter between updates
-  const age = Math.min(0.25, (performance.now() - r.netT) / 1000);
-  const tx_ = n.x + n.vx * age,
-    tz_ = n.z + n.vz * age;
-  g.position.x = lerp(g.position.x, tx_, k);
-  g.position.z = lerp(g.position.z, tz_, k);
+    k = 1 - Math.exp(-dt * 16);
+  // predict where they are *now*: time since the packet arrived plus their network delay
+  const ahead = Math.min(0.45, (performance.now() - r.netT) / 1000 + (r.peer ? r.peer.lat : 0.08));
+  g.position.x = lerp(g.position.x, n.x + n.vx * ahead, k);
+  g.position.z = lerp(g.position.z, n.z + n.vz * ahead, k);
   g.position.y = lerp(g.position.y, n.y, k);
-  let dh = n.h - g.rotation.y;
+  let dh = n.h + (n.w || 0) * ahead - g.rotation.y;
   dh = Math.atan2(Math.sin(dh), Math.cos(dh));
   g.rotation.y += dh * k;
-  r.prog = n.p;
+  r.prog = n.p + (n.v * ahead) / SEG;
   r.v = n.v;
-  r.c.wheels.forEach(w => w.children.forEach(o => (o.rotation.x += (n.v * dt) / 0.37)));
-  if (performance.now() - r.netT > 6000 && !r.done) r.tag.textContent = (LIVE.peerName || 'Friend') + ' (lagging)';
-  else if (r.tag.textContent !== LIVE.peerName && LIVE.peer) r.tag.textContent = LIVE.peerName;
+  if (n.ft && !r.done) r.done = n.ft;
+  const c = r.c;
+  c.wheels.forEach((w, j) => {
+    w.children.forEach(o => (o.rotation.x += (n.v * dt) / 0.37));
+    if (j < 2) w.rotation.y = lerp(w.rotation.y, (n.st || 0) * 0.45, 0.3);
+  });
+  c.body.rotation.z = lerp(c.body.rotation.z, n.d ? -(n.st || 0) * 0.06 : 0, 0.2);
+  // their drift lines + smoke, same as on their own screen
+  const drifting = !!n.d && n.v > 10;
+  _ldir.set(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y));
+  g.updateMatrixWorld();
+  for (let j = 0; j < 2; j++) {
+    const wp = c.wheels[2 + j].getWorldPosition(_wp);
+    wp.y = g.position.y + 0.04;
+    addTrail(r.tr[j], wp, _ldir, drifting);
+  }
+  if (drifting && Math.random() < 0.5)
+    puff(c.wheels[2].getWorldPosition(_wp), {x: -_ldir.x * n.v, z: -_ldir.z * n.v}, 1);
+  const stale = performance.now() - r.netT > 5000;
+  const want = r.peer ? r.peer.name + (stale && !r.done ? ' (lagging)' : '') : 'Friend';
+  if (r.tag.textContent !== want) {
+    r.tag.textContent = want;
+    r.tagW = 0;
+  }
 }
-// send my car ~10 times a second
+// send my car ~15 times a second; ping everyone every 2s to measure delay
+let _lastH = 0;
 setInterval(() => {
-  if (!LIVE.on || !LIVE.peer || mode !== 'race' || !S) return;
+  if (!LIVE.on || !LIVE.peers.size || mode !== 'race' || !S) return;
+  const w = Math.atan2(Math.sin(S.h - _lastH), Math.cos(S.h - _lastH)) / 0.066;
+  _lastH = S.h;
+  if (S.done && !LIVE.myFt) LIVE.myFt = +S.t.toFixed(2);
   tx({
     t: 's',
     x: +S.x.toFixed(2),
     z: +S.z.toFixed(2),
     y: +car.g.position.y.toFixed(2),
     h: +S.h.toFixed(3),
+    w: +w.toFixed(2),
     vx: +S.vx.toFixed(2),
     vz: +S.vz.toFixed(2),
     v: +Math.hypot(S.vx, S.vz).toFixed(1),
     p: +S.prog.toFixed(1),
-    done: S.done ? 1 : 0,
-    ft: S.done ? +S.t.toFixed(2) : 0
+    d: S.drift ? 1 : 0,
+    st: +S.steer.toFixed(2),
+    ft: LIVE.myFt
   });
-}, 100);
+}, 66);
+setInterval(() => LIVE.on && LIVE.peers.size && tx({t: 'ping', ts: performance.now()}), 2000);
 
-/* results tweaks */
+/* hooks called by the power-up code */
+function liveFireRocket(tg) {
+  if (LIVE.on && tg && tg.live && tg.peer) tx({t: 'rk', to: tg.peer.id});
+}
+function liveDropPile(x, z) {
+  if (LIVE.on && LIVE.peers.size) tx({t: 'pile', x: +x.toFixed(2), z: +z.toFixed(2)});
+}
+
+/* ---------- results + room leaderboard ---------- */
+function drawBoard() {
+  const el = $('lvboard');
+  if (!LIVE.on) {
+    el.hidden = true;
+    return;
+  }
+  const rows = [{name: LIVE.name + ' (you)', ft: LIVE.myFt || (S.done ? +S.t.toFixed(2) : 0), p: S.prog, me: 1}];
+  for (const p of LIVE.peers.values()) rows.push({name: p.name, ft: LIVE.fin[p.id] || 0, p: p.r ? p.r.prog : -1e9});
+  rows.sort((a, b) => (a.ft && b.ft ? a.ft - b.ft : a.ft ? -1 : b.ft ? 1 : b.p - a.p));
+  el.innerHTML =
+    '<b class="lbh">This race</b>' +
+    rows
+      .map(
+        (r, i) =>
+          `<div class="lbr${r.me ? ' me' : ''}"><span>${i + 1}</span><em>${esc(r.name)}</em><i>${r.ft ? fmt(r.ft) : 'racing…'}</i></div>`
+      )
+      .join('');
+  el.hidden = false;
+}
 function liveResults(pl) {
-  if (!LIVE.on) return;
-  const nm = LIVE.peerName || 'your friend';
-  $('eh').textContent = pl === 1 ? `You beat ${nm}! 🏆` : `${nm} took this one`;
+  if (!LIVE.on) {
+    $('lvboard').hidden = true;
+    return;
+  }
+  LIVE.myFt = LIVE.myFt || +S.t.toFixed(2);
+  const ahead = [...LIVE.peers.values()]
+    .filter(p => (LIVE.fin[p.id] ? LIVE.fin[p.id] < LIVE.myFt : p.r && p.r.prog > S.prog))
+    .map(p => p.name);
+  $('eh').textContent = !ahead.length
+    ? 'You won the room! 🏆'
+    : ahead.length === 1
+      ? `${ahead[0]} beat you`
+      : `P${ahead.length + 1} this time`;
   const nx = $('again');
   nx.dataset.next = '';
-  nx.textContent = 'Rematch';
+  nx.textContent = LIVE.host ? 'Rematch' : 'Back to lobby';
+  drawBoard();
 }
 $('again').onclick = e => {
   if (LIVE.on) {
-    if (!LIVE.peer) {
-      openLobby();
-      return;
-    }
-    tx({t: 'go'});
-    setTimeout(() => liveStart(true), 350);
+    if (LIVE.host && LIVE.peers.size) hostGo();
+    else openLobby();
     return;
   }
   launch(e.currentTarget);
@@ -7666,8 +7820,8 @@ function liveBoot() {
     sessionStorage.removeItem('md-live');
   } catch {}
   const m = location.search.match(/[?&]race=([A-Z0-9]{4,8})/i);
-  if (back && back.room) liveJoin(back.room, back.me, back.name);
-  else if (m) liveJoin(m[1].toUpperCase());
+  if (back && back.room) liveOpen(false, back.room, back.me, back.name);
+  else if (m) liveOpen(false, m[1].toUpperCase());
 }
 
 /* 19-boot.js — Boot, auto quality, main loop, test hooks */

@@ -259,12 +259,14 @@ function firePower() {
   }
   if (k === 'kachra') {
     dropPile(S.x - Math.sin(S.h) * 3.5, S.z - Math.cos(S.h) * 3.5, 'p');
+    liveDropPile(S.x - Math.sin(S.h) * 3.5, S.z - Math.cos(S.h) * 3.5);
     say('Kachra dumped!', 1);
   }
   if (k === 'rocket') {
     const tg = rivalAhead();
     if (tg) {
       launch2(car.g.position, tg, 'p');
+      liveFireRocket(tg);
       say('DIWALI ROCKET!', 1);
     }
   }
@@ -435,6 +437,7 @@ function stepPower(dt) {
       }
     }
     for (const r of riv) {
+      if (r.off || r.live) continue;
       const rp = r.c.g.position;
       if (b.g.visible && Math.hypot(b.g.position.x - rp.x, b.g.position.z - rp.z) < 2) {
         b.off = 5;
@@ -509,6 +512,8 @@ function stepPower(dt) {
         );
       if (r.tg === car) {
         hitPlayer('BOOM! Rocket lagi!');
+      } else if (r.tg.live) {
+        shake = Math.max(shake, 0.2); // the hit itself happens on their phone
       } else {
         r.tg.spin = 1.3;
         r.tg.v *= 0.4;
@@ -534,7 +539,7 @@ function stepPower(dt) {
     }
     if (!gone && p.owner !== 'r')
       for (const r of riv)
-        if (Math.hypot(p.x - r.c.g.position.x, p.z - r.c.g.position.z) < 2.5) {
+        if (!r.off && !r.live && Math.hypot(p.x - r.c.g.position.x, p.z - r.c.g.position.z) < 2.5) {
           gone = true;
           r.spin = 0.8;
           r.v *= 0.5;
