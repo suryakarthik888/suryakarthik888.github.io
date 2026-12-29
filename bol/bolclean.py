@@ -35,7 +35,9 @@ follow follower followers subscribe channel youtube instagram whatsapp twitter g
 traffic signal bus metro auto cab driver parking petrol diesel bike car scooter helmet license
 rent owner flat apartment room bed fan light current power cut water tank
 salary hike bonus increment promotion manager boss client company startup interview resume offer letter joining
-notice period wfh remote hybrid shift"""
+notice period wfh remote hybrid shift
+what should would could done feel ideal ideally actually basically literally exactly really maybe sure because
+better worth idea plan decide decision suggest suggestion option options confused doubt tension"""
 CURATED = set(FIN.split()) | set(COMPANIES.split()) | set(EVERYDAY.split())
 try:
     from wordfreq import top_n_list as _top
@@ -50,7 +52,17 @@ NAMES = set(COMPANIES.split()) - {"steel","power","finance","ports","enterprises
 # Exact spellings the model writes for very short words (fuzzy matching is unsafe for these)
 ALIAS = {
  # Telugu
- "లో_": None, "ఆఫీస్": "office", "ऑफिस": "office", "కంపేర్": "compare", "स्टार्ट": "start", "रिलायंस": "reliance", "టాటా": "tata", "मोटर्स": "motors", "మ్యూచువల్": "mutual", "रेशियो": "ratio", "रेश्यो": "ratio",
+ "లో_": None,
+ # everyday English said in Telugu speech
+ "వాట్": "what", "షుడ్": "should", "బి": "be", "డన్": "done", "ఫీల్": "feel", "ఐడియల్స్": "ideally", "ఐడియల్లీ": "ideally",
+ "ఐడియల్": "ideal", "ఓకే": "okay", "సో": "so", "బట్": "but", "ఆర్": "or", "వై": "why", "హౌ": "how", "వెన్": "when",
+ "ఇఫ్": "if", "బికాజ్": "because", "యాక్చువల్లీ": "actually", "బేసికల్లీ": "basically", "రియల్లీ": "really", "మేబీ": "maybe",
+ "ష్యూర్": "sure", "ఐ": "I", "యూ": "you", "వి": "we", "ఇట్": "it", "ఈజ్": "is", "విల్": "will", "కెన్": "can",
+ "బెటర్": "better", "బెస్ట్": "best", "గుడ్": "good", "బ్యాడ్": "bad", "నైస్": "nice", "థింక్": "think", "నో": None,
+ # same in Hindi speech
+ "वॉट": "what", "व्हाट": "what", "शुड": "should", "बी": "be", "डन": "done", "फील": "feel", "आइडियली": "ideally",
+ "ओके": "okay", "बट": "but", "बिकॉज़": "because", "एक्चुअली": "actually", "बेसिकली": "basically", "रियली": "really",
+ "मेबी": "maybe", "श्योर": "sure", "बेटर": "better", "बेस्ट": "best", "गुड": "good", "नाइस": "nice", "थिंक": "think", "ఆఫీస్": "office", "ऑफिस": "office", "కంపేర్": "compare", "स्टार्ट": "start", "रिलायंस": "reliance", "టాటా": "tata", "मोटर्स": "motors", "మ్యూచువల్": "mutual", "रेशियो": "ratio", "रेश्यो": "ratio",
  "రేషియో": "ratio", "ప్రైస్": "price", "टाटा": "tata", "म्यूचुअल": "mutual", "म्यूचुअल_": None, "షేర్": "share", "షేర్స్": "shares", "ఫండ్": "fund", "ఫండ్స్": "funds", "మంత్": "month",
  "వన్": "one", "టూ": "two", "క్యాప్": "cap", "మిడ్": "mid", "ఎస్ఐపి": "SIP", "ఎస్ఐపీ": "SIP", "పీఈ": "PE",
  "టీసీఎస్": "TCS", "గ్రో": "grow", "అండ్": "and", "ఇయర్": "year", "డే": "day", "లాస్": "loss",
