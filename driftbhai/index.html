@@ -203,6 +203,7 @@
           </button>
         </div>
         <button class="go" id="start">Start drifting</button>
+        <button class="ghost friend" id="friend">🏁 Race a friend, live</button>
       </div>
       <div id="upg" hidden>
         <div class="uh">
@@ -246,6 +247,22 @@
       <div id="sbody"></div>
     </div>
 
+    <section id="lobby" hidden>
+      <div class="lv">
+        <button class="b3 x" id="lvx" aria-label="Leave race">✕</button>
+        <div class="h1 lvh">Race a friend</div>
+        <div class="lvcode">Room <b id="lvroom">-----</b></div>
+        <div class="lvvs">
+          <div class="lvp"><small>You</small><span id="lvme"></span></div>
+          <div class="lvx2">VS</div>
+          <div class="lvp"><small>Friend</small><span id="lvpeer" class="wait">Waiting…</span></div>
+        </div>
+        <label class="lvn">Your name <input id="lvname" maxlength="16" autocomplete="off" /></label>
+        <p class="lvst" id="lvst" role="status" aria-live="polite"></p>
+        <button class="go" id="lvshare">Send invite link</button>
+        <button class="go" id="lvgo" hidden>Start race</button>
+      </div>
+    </section>
     <section id="end" hidden>
       <div class="cpill b3 ecoins" id="ecoins" role="status">
         <span class="coin" id="ecoin"></span><b id="ecn">0</b>

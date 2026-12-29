@@ -37,7 +37,7 @@ function moveLabels(dt) {
     b.el.style.transform = `translate(${clamp(p[0] - b.w / 2, 6, innerWidth - b.w - 6)}px,${clamp(p[1] - b.h - 8, 90, innerHeight - 160)}px)`;
   }
   for (const r of riv) {
-    const p = mode === 'race' ? project(r.c.g, 2.1) : null;
+    const p = mode === 'race' && !r.off ? project(r.c.g, 2.1) : null;
     const d = r.c.g.position.distanceTo(car.g.position);
     if (!p || d > 70 || d < 4.5) {
       r.tag.style.opacity = 0;
@@ -163,6 +163,7 @@ function reset() {
     b.told = 0;
   });
   crowds.forEach(c => (c.told = 0));
+  liveReset();
 }
 function say(t, d = 1.2, sub = '') {
   const m = $('msg');

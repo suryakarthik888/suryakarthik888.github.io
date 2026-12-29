@@ -112,7 +112,7 @@ function draw(dt, nr) {
   setText('lapn', `Lap ${Math.min(S.lap, LAPS)}/${LAPS}`);
   setText('lapt', fmt(S.lapT));
   setText('tot', `${Math.round(S.dm).toLocaleString('en-IN')} m drifted`);
-  setHTML('pos', `${S.done ? S.finalPlace : S.place}<small>/4</small>`);
+  setHTML('pos', `${S.done ? S.finalPlace : S.place}<small>/${LIVE.on ? 2 : 4}</small>`);
   const on = Math.round((S.rpm || 0) * 12);
   if (on !== HUD.rev) {
     HUD.rev = on;

@@ -180,5 +180,6 @@ function finish() {
   const nx = $('again');
   nx.dataset.next = pl === 1 ? nextMap() : '';
   nx.textContent = pl === 1 ? 'Next race' : 'Retry';
+  liveResults(pl);
   if (AC) engG.gain.setTargetAtTime(0.03, AC.currentTime, 0.3);
 }

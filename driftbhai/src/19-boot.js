@@ -52,6 +52,7 @@ if (auto === 'race') {
 } else {
   openGarage();
   setTimeout(() => ($('loader').hidden = true), auto ? 500 : 700);
+  liveBoot();
 }
 let last = performance.now();
 const QA = {t: 0, n: 0, lvl: touch ? 1 : 0};
@@ -128,5 +129,6 @@ window.GG = {
   tch,
   riv,
   SAVE,
-  finish
+  finish,
+  LIVE
 };

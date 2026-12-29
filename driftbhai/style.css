@@ -1695,3 +1695,120 @@ canvas#c {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* Race a friend (live) */
+.ghost.friend {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 0 11px;
+  font: italic 900 16px Inter;
+  color: #fff;
+}
+#lobby {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 10, 24, 0.86);
+}
+#lobby[hidden] {
+  display: none;
+}
+.lv {
+  position: relative;
+  width: min(380px, 100%);
+  text-align: center;
+  color: #fff;
+}
+.lv .x {
+  position: absolute;
+  top: -58px;
+  right: 0;
+}
+.lvh {
+  font-size: 40px;
+  margin: 4px 0 8px;
+}
+.lvcode {
+  font: 700 13px Inter;
+  letter-spacing: 2px;
+  color: #9aa6b8;
+  text-transform: uppercase;
+}
+.lvcode b {
+  color: #c8ff1a;
+  font-size: 15px;
+}
+.lvvs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 18px;
+}
+.lvp {
+  flex: 1;
+  background: #ffffff10;
+  border-radius: 14px;
+  padding: 12px 8px;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+}
+.lvp small {
+  display: block;
+  font: 700 11px Inter;
+  letter-spacing: 1.5px;
+  color: #9aa6b8;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.lvp span {
+  font: 800 15px Inter;
+  word-break: break-word;
+}
+.lvp span.wait {
+  color: #9aa6b8;
+  animation: lvpulse 1.2s ease-in-out infinite;
+}
+@keyframes lvpulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+.lvx2 {
+  font: italic 900 22px Inter;
+  color: #3ef0ff;
+}
+.lvn {
+  display: block;
+  font: 600 12px Inter;
+  color: #9aa6b8;
+  text-align: left;
+}
+.lvn input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: #ffffff14;
+  color: #fff;
+  font: 700 16px Inter;
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px #ffffff22;
+}
+.lvn input:focus {
+  box-shadow: inset 0 0 0 2px #3ef0ff;
+}
+.lvst {
+  min-height: 40px;
+  margin: 14px 0;
+  font: 600 14px/1.4 Inter;
+  color: #dfe6f2;
+}
+#lobby .go + .go {
+  margin-top: 0;
+}

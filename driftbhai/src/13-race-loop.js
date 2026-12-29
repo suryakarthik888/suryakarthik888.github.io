@@ -296,6 +296,11 @@ function step(dt) {
 }
 function stepRivals(dt, go) {
   for (const r of riv) {
+    if (r.off) continue;
+    if (r.live) {
+      liveRival(r, dt);
+      continue;
+    }
     const i = Math.floor(r.s) % N,
       k = T[i].k,
       ak = Math.abs(k);
