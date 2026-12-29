@@ -1089,7 +1089,11 @@ function shootFaces() {
   // painted portraits replace the 3D snapshots wherever a face is shown (roster, HUD, cards)
   for (const id in FIGHTERS) {
     const im = new Image();
-    im.onload = () => (face[id] = im.src);
+    im.onload = () => {
+      face[id] = im.src;
+      const b = document.querySelector(`#roster [data-id=${id}] img`);
+      if (b) b.src = im.src;
+    };
     im.src = `art/${id}-face.jpg`;
     new Image().src = `art/${id}.webp`; // warm the cache for the versus screen
   }
