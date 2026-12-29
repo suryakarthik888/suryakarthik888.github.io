@@ -61,6 +61,26 @@
         <div id="msup"><small>Super</small><b></b><span></span></div>
         <div id="roster" role="radiogroup" aria-label="Fighters"></div>
         <button class="go" id="bpick"></button>
+        <button class="alt" id="bfriend">🥊 Fight a friend online</button>
+      </div>
+    </section>
+
+    <section id="lobby" class="modal" hidden>
+      <div class="box lob">
+        <button class="rb lx" id="lbx" aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <h2>Fight a friend</h2>
+        <p class="lcode">Room <b id="lroom"></b></p>
+        <div class="lvs">
+          <div class="ls" id="ls0"><img alt="" /><b></b><small></small></div>
+          <i>VS</i>
+          <div class="ls" id="ls1"><img alt="" /><b></b><small></small></div>
+        </div>
+        <label class="lname">Your name <input id="lname" maxlength="16" autocomplete="off" placeholder="Chotu Bhai" /></label>
+        <p class="lpick">Your fighter</p>
+        <div id="lroster" role="radiogroup" aria-label="Your fighter"></div>
+        <p id="lst" role="status" aria-live="polite"></p>
+        <button class="go" id="lgo">Start fight</button>
+        <button class="alt" id="lshare">Send invite link</button>
       </div>
     </section>
 

@@ -4,6 +4,7 @@ import {FIGHTERS, POSE, REST, applyPose, newPose, chappal, autoRickshaw, gossipA
 import {buildArena, RING} from './arena.js';
 import {makeSupers} from './supers.js';
 import {audio, music, hype, sfx, setMute, snd, engine, suspend} from './audio.js';
+import {makeNet} from './net.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
@@ -116,6 +117,11 @@ function label(cls, text, at, life, rise = 0) {
   return L;
 }
 const pop = (f, text, cls = '') => {
+  if (ON.host && G && !ON.inHurt) tx({t: 'pop', s: f.side, text, cls});
+  if (ON.guest && !ON.applying) return;
+  pop0(f, text, cls);
+};
+const pop0 = (f, text, cls = '') => {
   labels.filter(l => l.own === f).forEach(l => (l.t = l.life));
   const x = f.x, z = f.z;
   label('pop ' + cls, text, () => V.set(x, 2.6, z), 0.95, 46).own = f;
@@ -212,10 +218,20 @@ const MOVE = {
   g: {w: 0.17, h: 0.1, r: 0.36, reach: 1.55, dmg: 13, lunge: 6, pw: 'gw', ph: 'g', grab: 1}
 };
 let G = null, mode = 'menu', shots = [], sup = null, cine = null, T = 0;
+/* online 1v1: the host's phone decides hits, damage and rounds; each phone moves its own fighter.
+   Each phone sees itself on the left, so the guest's world is the host's turned 180 degrees. */
+const ON = {on: false, host: false, guest: false, applying: false, inHurt: false, lat: 0.08, peerPick: null, peerName: '', lastRx: 0, room: '', net: null};
+const RX = (x, z) => (ON.guest ? [-x, -z] : [x, z]);
+const RY = y => (ON.guest ? y + Math.PI : y);
+const SIDE = s => (ON.guest ? 1 - s : s); // host-frame side <-> my side (works both ways)
+const tx = (p, rel = true) => ON.on && ON.net && ON.net.send(p, rel);
 const foe = f => G.f[1 - f.side];
 
 function attack(f, kind) {
-  if (kind === 's') return f.sp >= 100 && !sup && startSuper(f);
+  if (kind === 's') {
+    if (ON.guest && !ON.applying) return false; // the host confirms supers
+    return f.sp >= 100 && !sup && startSuper(f);
+  }
   if (kind === 'd') {
     if (f.dcd > 0) return;
     let x = f.mx, z = f.mz;
@@ -255,9 +271,26 @@ const gain = (f, n) => {
     tip(touch ? 'Super is ready. Tap it!' : 'Super is ready. Press L', 2.4);
   }
 };
-function hurt(f, by, dmg, o) {
+function hurt(f, by, dmg, o, force) {
+  if (ON.guest && !ON.applying) return false;
+  if (ON.host && G) {
+    ON.inHurt = true;
+    try {
+      return hurt0(f, by, dmg, o);
+    } finally {
+      ON.inHurt = false;
+    }
+  }
+  return hurt0(f, by, dmg, o, force);
+}
+function hurt0(f, by, dmg, o, force) {
   const dx = f.x - o.x, dz = f.z - o.z, l = Math.hypot(dx, dz) || 1, nx = dx / l, nz = dz / l;
-  if (f.guard && f.free && !o.grab && !o.sup) {
+  const blocked = force ? force === 'block' : f.guard && f.free && !o.grab && !o.sup;
+  if (ON.host) {
+    const [ox, oz] = [o.x, o.z];
+    tx({t: 'hit', to: f.side, by: by.side, dmg, res: blocked ? 'block' : 'hit', o: {x: +ox.toFixed(2), z: +oz.toFixed(2), push: o.push, knock: o.knock, up: o.up, stun: o.stun, grab: o.grab, sup: o.sup}});
+  }
+  if (blocked) {
     f.hp = Math.max(1, f.hp - dmg * 0.15);
     f.vx = nx * o.push * 0.8;
     f.vz = nz * o.push * 0.8;
@@ -308,6 +341,7 @@ function hurt(f, by, dmg, o) {
   return true;
 }
 function connect(f, a) {
+  if (ON.guest) return;
   const o = foe(f), dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz);
   if (d > a.reach || Math.abs(angd(f.yaw, Math.atan2(dx, dz))) > 0.95) return;
   if (!o.hittable) {
@@ -327,6 +361,7 @@ function connect(f, a) {
     o.set('held');
     f.inv = 1;
     sfx('swing');
+    tx({t: 'grab', by: f.side});
     pop(o, moveName(f, a), 'f');
     hitstop(0.06);
     return;
@@ -570,6 +605,7 @@ const SUP = makeSupers({
   sc,
   foe,
   strike(s, o, dmg, opt, names, max, cd = 0.6) {
+    if (ON.guest) return false;
     if (o.hittable && s.cd <= 0 && s.n < max) {
       s.n++;
       s.cd = cd;
@@ -595,6 +631,7 @@ const SUP = makeSupers({
   },
   /* something huge lands on a spot: anyone under it goes flat */
   slam(s, o, x, z, rad, dmg, name) {
+    if (ON.guest) return false;
     sfx('big');
     sfx('thud');
     shake = Math.max(shake, 0.65);
@@ -611,6 +648,7 @@ const SUP = makeSupers({
     sfx('splat');
     Object.assign(o, {vx: 0, vz: 0, vy: 0, y: 0, yaw: 0, pan: true});
     o.set(o.hp <= 0 ? 'ko' : 'flat');
+    tx({t: 'flat', to: o.side});
     return true;
   },
   end: () => endSuper(),
@@ -632,7 +670,8 @@ function startSuper(f) {
   $('card').hidden = false;
   arena.cheer(1);
   buzz(60);
-  sup = {f, id: f.d.id, t: 0, n: 0, cd: 0, dealt: 0};
+  sup = {f, id: f.d.id, t: 0, n: 0, cd: 0, dealt: 0, seed: (Math.random() * 1e6) | 0};
+  if (ON.host) tx({t: 'sup', s: f.side, seed: sup.seed});
   return true;
 }
 function beginSuper() {
@@ -644,7 +683,7 @@ function beginSuper() {
   if (sup.f.d.cry) say(sup.f, sup.f.d.cry, 1.2);
   if (sup.id === 'anna') {
     auto.visible = autoSh.visible = true;
-    Object.assign(sup, {ang: -2.4, r: 9.5});
+    Object.assign(sup, {ang: -2.4 + (ON.guest ? Math.PI : 0), r: 9.5});
     sfx('horn');
     engine(true);
     if (sup.f.side) tip('Dodge through the auto', 2.2);
@@ -986,7 +1025,10 @@ const press = k => {
   if (mode !== 'fight' || cine) return;
   const f = G.f[0];
   if (k === 's' && f.sp < 100) return;
-  f.buf = {k, t: 0.26};
+  if (ON.on) tx({t: 'pr', k});
+  const d = ON.host ? Math.min(0.12, ON.lat) : 0;
+  if (d > 0.01) setTimeout(() => G && G.f[0] === f && (f.buf = {k, t: 0.26}), d * 1000);
+  else f.buf = {k, t: 0.26};
 };
 for (const [id, k] of [['bp', 'p'], ['bk', 'k'], ['bg', 'g'], ['bd', 'd'], ['bs', 's']]) {
   const e = $(id), up = () => e.classList.remove('down');
@@ -1047,6 +1089,7 @@ addEventListener('keydown', e => {
   keys[e.code] = 1;
   if (e.code === 'Escape' || e.code === 'KeyP') return mode === 'pause' ? resume() : pause();
   if (mode === 'menu') {
+    if (!$('lobby').hidden) return;
     if (mstep !== 'vs' && e.code === 'ArrowLeft') show(-1);
     if (mstep !== 'vs' && e.code === 'ArrowRight') show(1);
     if (e.code === 'Enter' && document.activeElement === document.body) mstep === 'vs' ? !reel && startMatch() : toStep('vs');
@@ -1457,9 +1500,14 @@ function startMatch() {
   hud(true);
   later(0.3, () => say(G.f[0], pick(G.f[0].d.intro), 1.4));
   later(1.5, () => say(G.f[1], pick(G.f[1].d.intro), 1.4));
-  later(2.8, round);
+  if (ON.on) {
+    G.lv = {dmg: 1, spd: 1};
+    $('n1').textContent = ON.peerName || G.f[1].d.name;
+  }
+  if (!ON.guest) later(2.8, round);
 }
 function round() {
+  if (ON.host) tx({t: 'round', n: G.round});
   mode = 'intro';
   endSuper();
   clearLabels();
@@ -1477,7 +1525,7 @@ function round() {
   });
 }
 function knockout(f, by) {
-  if (mode !== 'fight') return;
+  if (mode !== 'fight' || ON.guest) return;
   mode = 'ko';
   G.ko = f;
   slow = 1.1;
@@ -1485,6 +1533,7 @@ function knockout(f, by) {
   endRound(by, f.hp <= 0 ? 'Chitt!' : 'Time up!');
 }
 function endRound(by, text) {
+  if (ON.host) tx({t: 'end', by: by ? by.side : -1, text});
   big(text, 1500);
   sfx('bell');
   arena.cheer(1.4);
@@ -1503,12 +1552,14 @@ function endRound(by, text) {
     }
   });
   later(3.5, () => {
+    if (ON.guest) return; // the host moves the match on
     if (by && by.wins >= 2) return results(by);
     if (by || G.round < 3) G.round++;
     round();
   });
 }
 function results(w) {
+  if (ON.host) tx({t: 'res', w: w.side});
   mode = 'over';
   const me = G.f[0], won = w === me;
   $('hud').hidden = true;
@@ -1517,6 +1568,16 @@ function results(w) {
   $('brematch').textContent = won ? 'Next rival' : 'Rematch';
   $('otitle').textContent = won ? 'You won!' : w.d.name + ' won';
   $('oline').textContent = won ? FIGHTERS[rival].name + ' is down.' : 'Chai first. Then rematch.';
+  if (ON.on) {
+    $('otitle').textContent = won ? 'You won!' : (ON.peerName || 'Your friend') + ' won';
+    $('oline').textContent = won ? 'Send a screenshot to ' + (ON.peerName || 'them') + ' 😎' : 'Rematch. Settle it.';
+    $('brematch').textContent = ON.host ? 'Rematch' : 'Host starts the rematch';
+    $('brematch').disabled = !ON.host;
+    $('bchange').textContent = 'Leave';
+  } else {
+    $('brematch').disabled = false;
+    $('bchange').textContent = 'Change fighter';
+  }
   $('o1').textContent = me.stats.hits;
   $('o2').textContent = me.stats.combo;
   $('o3').textContent = me.stats.dodges;
@@ -1525,7 +1586,7 @@ function results(w) {
 }
 let was = 'fight';
 function pause() {
-  if (!['fight', 'intro', 'ko'].includes(mode)) return;
+  if (ON.on || !['fight', 'intro', 'ko'].includes(mode)) return;
   was = mode;
   mode = 'pause';
   const d = G.f[0].d, m = d.moves;
@@ -1592,11 +1653,16 @@ tap('bback', () => toStep('me'));
 }
 tap('brematch', () => {
   save();
+  if (ON.on) {
+    if (!ON.host) return;
+    tx({t: 'go', h: sel, g: rival});
+    return startOnline(sel, rival);
+  }
   if (!beat) return startMatch();
   menu();
   toStep('vs');
 });
-tap('bchange', menu);
+tap('bchange', () => (ON.on ? leaveOnline() : menu()));
 tap('bquit', () => (suspend(false), menu()));
 tap('bmute', () => mute(1));
 tap('bmute2', () => mute(1));
@@ -1666,13 +1732,15 @@ function sim(dt) {
     let x = stick.x + (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), z = stick.z + (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
     const l = Math.max(1, Math.hypot(x, z));
     if (!G.auto) {
-      a.mx = x / l;
-      a.mz = z / l;
+      const [ix, iz] = netStick(x / l, z / l);
+      a.mx = ix;
+      a.mz = iz;
     } else think(a, dt);
-    think(b, dt);
+    if (!ON.on) think(b, dt);
     if (cine) return;
     G.time -= dt;
-    if (G.time <= 0) {
+    if (ON.guest) G.time = Math.max(0.01, G.time);
+    else if (G.time <= 0) {
       G.time = 0;
       mode = 'ko';
       const w = Math.abs(a.hp - b.hp) < 0.5 ? null : a.hp > b.hp ? a : b;
@@ -1681,6 +1749,7 @@ function sim(dt) {
     }
   }
   G.f.forEach(f => stepFighter(f, dt));
+  if (ON.on) netCorrect(b, dt);
   separate(a, b);
   stepShots(dt);
   if (mode === 'fight' || sup) stepSuper(dt);
@@ -1734,6 +1803,7 @@ function step(raw) {
     }
   if (big.t > 0 && (big.t -= raw) <= 0) $('big').classList.remove('on');
   if (tipT > 0 && (tipT -= raw) <= 0) $('tip').style.opacity = 0;
+  netTick(raw);
   arena.update(T, raw);
   camera(dt, raw);
   drawLabels(raw);
@@ -1757,6 +1827,317 @@ function loop(now) {
     }
   }
 }
+/* ---------- online 1v1 ---------- */
+const stickHist = [];
+// host's own stick lags by the network delay, so both players' moves land equally late
+function netStick(x, z) {
+  if (!ON.host) return [x, z];
+  const now = performance.now(), d = Math.min(0.12, ON.lat) * 1000;
+  stickHist.push({t: now, x, z});
+  while (stickHist.length > 2 && stickHist[1].t <= now - d) stickHist.shift();
+  const h = stickHist[0];
+  return h.t <= now - d ? [h.x, h.z] : [0, 0];
+}
+let lastMx = 9, lastMz = 9, mvT = 0, posT = 0, hpT = 0, pingT = 0;
+// the other phone's fighter: driven by its stick + presses, nudged toward where it says it is
+function netCorrect(f, dt) {
+  const n = f.net;
+  if (!n || ['air', 'held', 'throw', 'down', 'flat', 'ko', 'rise', 'spin', 'super', 'win'].includes(f.st) || sup) return;
+  const age = Math.min(0.3, (performance.now() - n.at) / 1000 + ON.lat);
+  const tx_ = n.x + n.vx * age, tz_ = n.z + n.vz * age, ex = tx_ - f.x, ez = tz_ - f.z, e = Math.hypot(ex, ez);
+  if (e > 2.2) {
+    f.x = tx_;
+    f.z = tz_;
+  } else {
+    const k = Math.min(1, dt * 7);
+    f.x += ex * k;
+    f.z += ez * k;
+  }
+}
+function netTick(raw) {
+  if (!ON.on || !G || ON.net.mode === 'off') return;
+  const now = performance.now();
+  if (now - pingT > 2000) {
+    pingT = now;
+    tx({t: 'png', ts: now}, false);
+  }
+  if (now - ON.lastRx > 8000 && mode !== 'over') {
+    ON.lastRx = now;
+    big('Friend left', 1600);
+    later(1.8, () => leaveOnline(true));
+    return;
+  }
+  if (mode !== 'fight' && mode !== 'ko') return;
+  const me = G.f[0];
+  // my stick, in the host's frame, when it changes (and a heartbeat every 250ms)
+  const [mx, mz] = RX(me.mx, me.mz);
+  if (Math.abs(mx - lastMx) + Math.abs(mz - lastMz) > 0.12 || now - mvT > 250) {
+    lastMx = mx;
+    lastMz = mz;
+    mvT = now;
+    tx({t: 'mv', x: +mx.toFixed(2), z: +mz.toFixed(2)}, false);
+  }
+  // where I am, 15 times a second
+  if (now - posT > 66) {
+    posT = now;
+    const [x, z] = RX(me.x, me.z), [vx, vz] = RX(me.vx, me.vz);
+    tx({t: 'pos', x: +x.toFixed(2), z: +z.toFixed(2), vx: +vx.toFixed(2), vz: +vz.toFixed(2)}, false);
+  }
+  // host: health, super meters and the clock
+  if (ON.host && now - hpT > 200) {
+    hpT = now;
+    tx({t: 'hp', h: G.f.map(f => +f.hp.toFixed(1)), s: G.f.map(f => Math.round(f.sp)), tm: +G.time.toFixed(1)}, false);
+  }
+}
+function netMsg(m) {
+  ON.lastRx = performance.now();
+  const f = G && G.f;
+  switch (m.t) {
+    case 'joined':
+      tx({t: 'pick', id: sel, name: myName()});
+      lobbyDraw();
+      break;
+    case 'full':
+      $('lst').textContent = 'This fight is full. Ask for a new link.';
+      break;
+    case 'nonet':
+      $('lst').textContent = 'Could not connect. Check your internet and try again.';
+      break;
+    case 'bye':
+      if (G && mode !== 'menu') {
+        big('Friend left', 1600);
+        later(1.8, () => leaveOnline(true));
+      } else {
+        ON.peerPick = null;
+        ON.peerName = '';
+        lobbyDraw();
+      }
+      break;
+    case 'pick':
+      ON.peerPick = m.id;
+      ON.peerName = String(m.name || 'Friend').slice(0, 16);
+      lobbyDraw();
+      break;
+    case 'go':
+      if (ON.guest) startOnline(m.g, m.h);
+      break;
+    case 'png':
+      tx({t: 'pong', ts: m.ts}, false);
+      break;
+    case 'pong':
+      ON.lat = lerp(ON.lat, Math.min(0.4, (performance.now() - m.ts) / 2000), 0.4);
+      break;
+    case 'mv':
+      if (f) [f[1].mx, f[1].mz] = RX(m.x, m.z);
+      break;
+    case 'pos':
+      if (f) {
+        const [x, z] = RX(m.x, m.z), [vx, vz] = RX(m.vx, m.vz);
+        f[1].net = {x, z, vx, vz, at: performance.now()};
+      }
+      break;
+    case 'pr':
+      if (!f || mode !== 'fight') break;
+      if (m.k === 's') {
+        if (ON.host) f[1].buf = {k: 's', t: 0.6}; // host checks the meter and starts it
+      } else f[1].buf = {k: m.k, t: 0.26};
+      break;
+    case 'sup':
+      if (f && ON.guest && !sup) {
+        ON.applying = true;
+        startSuper(f[SIDE(m.s)]);
+        if (sup) sup.seed = m.seed;
+        ON.applying = false;
+      }
+      break;
+    case 'hit':
+      if (f && ON.guest) {
+        const [x, z] = RX(m.o.x, m.o.z);
+        ON.applying = true;
+        hurt(f[SIDE(m.to)], f[SIDE(m.by)], m.dmg, {...m.o, x, z}, m.res);
+        ON.applying = false;
+      }
+      break;
+    case 'pop':
+      if (f && ON.guest) pop0(f[SIDE(m.s)], m.text, m.cls);
+      break;
+    case 'grab':
+      if (f && ON.guest) {
+        const a = f[SIDE(m.by)], o = foe(a);
+        a.set('throw');
+        o.set('held');
+        a.inv = 1;
+        sfx('swing');
+      }
+      break;
+    case 'flat':
+      if (f && ON.guest) {
+        const o = f[SIDE(m.to)];
+        Object.assign(o, {vx: 0, vz: 0, vy: 0, y: 0, pan: true});
+        o.set(o.hp <= 0 ? 'ko' : 'flat');
+      }
+      break;
+    case 'hp':
+      if (f && ON.guest) {
+        m.h.forEach((v, i) => (f[SIDE(i)].hp = v));
+        m.s.forEach((v, i) => (f[SIDE(i)].sp = v));
+        G.time = m.tm;
+      }
+      break;
+    case 'end':
+      if (f && ON.guest && mode !== 'over') {
+        mode = 'ko';
+        const by = m.by < 0 ? null : f[SIDE(m.by)];
+        G.ko = by ? foe(by) : f[0];
+        slow = 1.1;
+        endRound(by, m.text);
+      }
+      break;
+    case 'round':
+      if (f && ON.guest) {
+        G.round = m.n;
+        round();
+      }
+      break;
+    case 'res':
+      if (f && ON.guest) results(f[SIDE(m.w)]);
+      break;
+  }
+}
+/* ---------- lobby ---------- */
+const myName = () => {
+  try {
+    return localStorage.getItem('ak-name') || '';
+  } catch {
+    return '';
+  }
+};
+const roomCode = () => Array.from({length: 5}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[(Math.random() * 31) | 0]).join('');
+function lobbyDraw() {
+  const slot = (i, id, name, sub) => {
+    const e = $('ls' + i);
+    const im = e.querySelector('img');
+    if (id) im.src = face[id];
+    im.style.visibility = id ? '' : 'hidden';
+    e.querySelector('img').style.background = id ? FIGHTERS[id].color : '#fff0d21f';
+    e.querySelector('b').textContent = name;
+    e.querySelector('small').textContent = sub;
+    e.classList.toggle('wait', !id);
+  };
+  const joined = !!(ON.net && ON.net.peer);
+  slot(0, sel, myName() || 'You', FIGHTERS[sel].name);
+  slot(1, joined ? ON.peerPick : null, joined ? ON.peerName || 'Friend' : 'Waiting…', joined && ON.peerPick ? FIGHTERS[ON.peerPick].name : 'not here yet');
+  $('lroom').textContent = ON.room;
+  document.querySelectorAll('#lroster button').forEach(b => {
+    b.setAttribute('aria-checked', b.dataset.id === sel);
+    b.disabled = b.dataset.id === ON.peerPick;
+  });
+  const same = joined && ON.peerPick === sel;
+  $('lgo').hidden = !ON.host || !joined;
+  $('lshare').className = joined ? 'alt' : 'go';
+  $('lgo').disabled = !joined || !ON.peerPick || same;
+  $('lgo').textContent = joined ? 'Start fight' : 'Waiting for friend';
+  $('lshare').hidden = !ON.host || joined;
+  $('lst').textContent = !ON.net || ON.net.mode === 'wait' && !joined
+    ? ON.host
+      ? 'Send the link. Your friend picks a fighter, then you start.'
+      : 'Joining…'
+    : same
+      ? 'Same fighter! One of you pick another.'
+      : ON.host
+        ? 'Ready when you are.'
+        : 'Pick your fighter. The host starts the fight.';
+}
+function lobbyRoster() {
+  $('lroster').replaceChildren(
+    ...IDS.map(id => {
+      const b = document.createElement('button'), m = document.createElement('img');
+      b.dataset.id = id;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', FIGHTERS[id].name);
+      b.style.setProperty('--fc', FIGHTERS[id].color);
+      m.src = face[id];
+      m.alt = '';
+      b.append(m);
+      onTap(b, () => {
+        if (b.disabled || id === sel) return;
+        sfx('ui');
+        sel = id;
+        save();
+        tx({t: 'pick', id: sel, name: myName()});
+        lobbyDraw();
+      });
+      return b;
+    })
+  );
+}
+function openOnline(host, room) {
+  audio();
+  if (ON.net) ON.net.close();
+  Object.assign(ON, {on: true, host, guest: !host, room: room || roomCode(), peerPick: null, peerName: '', lastRx: performance.now()});
+  ON.net = makeNet(netMsg, () => lobbyDraw());
+  if (host)
+    try {
+      history.replaceState(null, '', '?fight=' + ON.room + (/[?&]local=1/.test(location.search) ? '&local=1' : ''));
+    } catch {}
+  $('lname').value = myName();
+  lobbyRoster();
+  $('lobby').hidden = false;
+  lobbyDraw();
+  ON.net.open(ON.room, host);
+}
+function startOnline(mine, theirs) {
+  sel = mine;
+  rival = theirs;
+  $('lobby').hidden = true;
+  stickHist.length = 0;
+  lastMx = lastMz = 9;
+  ON.lastRx = performance.now();
+  $('bpause').hidden = true;
+  startMatch();
+}
+function leaveOnline(quiet) {
+  if (ON.net) ON.net.close();
+  Object.assign(ON, {on: false, host: false, guest: false, net: null, peerPick: null});
+  $('lobby').hidden = true;
+  $('bpause').hidden = false;
+  try {
+    history.replaceState(null, '', location.pathname);
+  } catch {}
+  if (!quiet || mode !== 'menu') menu();
+}
+tap('bfriend', () => openOnline(true));
+tap('lbx', () => leaveOnline());
+tap('lgo', () => {
+  if (!ON.host || $('lgo').disabled) return;
+  tx({t: 'go', h: sel, g: ON.peerPick});
+  startOnline(sel, ON.peerPick);
+});
+tap('lshare', async () => {
+  const url = location.origin + location.pathname + '?fight=' + ON.room;
+  const text = 'Fight me in Akhada 🥊 ' + url;
+  try {
+    if (navigator.share) return await navigator.share({title: 'Akhada', text: 'Fight me in Akhada 🥊', url});
+  } catch {
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    $('lst').textContent = 'Link copied. Send it to your friend.';
+  } catch {
+    $('lst').textContent = url;
+  }
+});
+$('lname').addEventListener('input', e => {
+  const v = e.target.value.slice(0, 16);
+  try {
+    localStorage.setItem('ak-name', v);
+  } catch {}
+  tx({t: 'pick', id: sel, name: v});
+  $('ls0').querySelector('b').textContent = v || 'You';
+});
+setInterval(() => ON.on && ON.net && ON.net.peer && $('lobby').hidden === false && tx({t: 'pick', id: sel, name: myName()}), 3000);
+
 async function boot() {
   try {
     await Promise.race([Promise.all([document.fonts.load('800 40px Mukta'), document.fonts.load('40px Gajraj')]), new Promise(r => setTimeout(r, 2500))]);
@@ -1771,6 +2152,12 @@ async function boot() {
   ren.compile(sc, cam);
   ren.render(sc, cam);
   $('load').classList.add('off');
+  if (/[?&]local=1/.test(location.search)) window.AK = {ON, get G() { return G; }, get mode() { return mode; }, get sup() { return sup; }};
+  lobbyRoster();
+  {
+    const m = /[?&]fight=([A-Z0-9]{4,8})/i.exec(location.search);
+    if (m) openOnline(false, m[1].toUpperCase());
+  }
   if (location.hash === '#lab') window.LAB = {step, render: () => ren.render(sc, cam), startMatch, toStep, get G() { return G; }, get mode() { return mode; }, get sup() { return sup; }, FIGHTERS, set(a, b, l) { sel = a; rival = b; lvl = l; }, press, attack, ren};
   else requestAnimationFrame(loop);
 }
