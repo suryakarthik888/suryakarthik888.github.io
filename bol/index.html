@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Bol — voice search for investing (concept)</title>
+<meta name="description" content="A design concept by Surya Karthik: Hinglish voice search for an investing app. Demo data only." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#0d1117;--card:#161c24;--line:#232b36;--ink:#eef2f6;--dim:#8b96a5;--up:#3ddc97;--down:#ff6b6b;--acc:#7c8cff;--acc2:#b38cff;--r:18px}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:400 16px/1.4 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;display:flex;justify-content:center}
+.app{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em}.logo i{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.tag{font-size:12px;color:var(--dim);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+#feed{flex:1;display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding-bottom:8px}
+.hello h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin-bottom:8px}
+.hello p{color:var(--dim)}
+.try{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+.try small{color:var(--dim);font-size:13px;margin-bottom:2px}
+.try button{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;transition:border-color .15s,transform .1s}
+.try button:hover{border-color:var(--acc)}.try button:active{transform:scale(.98)}
+.try button::before{content:'“';color:var(--acc);margin-right:2px}.try button::after{content:'”';color:var(--acc)}
+.you{align-self:flex-end;max-width:85%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0d1117;font-weight:500;padding:10px 14px;border-radius:18px 18px 4px 18px;animation:pop .25s ease-out}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nm{font-weight:700;font-size:18px}.sub{color:var(--dim);font-size:13px}
+.px{font-weight:700;font-size:26px;letter-spacing:-.02em;margin-top:10px}
+.ch{font-weight:500;font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+svg.spark{width:100%;height:56px;margin-top:10px;display:block}
+.say{color:var(--dim);font-size:14px;margin-top:10px}
+.list>div{padding:12px 0;border-top:1px solid var(--line)}.list>div:first-of-type{border-top:0;padding-top:4px}
+.ttl{font-weight:700;margin-bottom:10px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs>div{background:#0d1117;border-radius:12px;padding:12px}
+.demo{font-size:11px;color:var(--dim);margin-top:10px;opacity:.8}
+.dock{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.live{min-height:24px;text-align:center;color:var(--dim);font-size:15px;margin-bottom:12px}
+.live b{color:var(--ink);font-weight:500}
+.bar{display:flex;align-items:center;gap:10px}
+form{flex:1;display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 16px}
+form input{all:unset;flex:1;font-size:15px;min-width:0}
+form button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}
+#mic{all:unset;cursor:pointer;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0d1117;position:relative;flex:none;transition:transform .15s}
+#mic:active{transform:scale(.94)}
+#mic.on::before,#mic.on::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);animation:ring 1.4s ease-out infinite}
+#mic.on::after{animation-delay:.7s}
+@keyframes ring{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.5)}}
+#mic svg{width:26px;height:26px}
+.foot{text-align:center;font-size:12px;color:var(--dim);margin-top:12px}
+.foot a{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="logo"><i>Bol</i> · invest by voice</div><span class="tag">Concept</span></header>
+  <main id="feed">
+    <section class="hello" id="hello">
+      <h1>Just ask.<br />Hindi, English, both.</h1>
+      <p>Tap the mic and talk the way you talk to a friend.</p>
+      <div class="try"><small>Try saying</small>
+        <button>Tata Motors ka share kitna hai</button>
+        <button>best large cap fund dikhao</button>
+        <button>Infosys vs TCS</button>
+        <button>SIP kya hota hai</button>
+        <button>mera portfolio kaisa hai</button>
+      </div>
+    </section>
+  </main>
+  <div class="dock">
+    <div class="live" id="live"></div>
+    <div class="bar">
+      <form id="f"><input id="q" placeholder="Or type here" autocomplete="off" /><button aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <button id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <p class="foot">Design concept by <a href="/">Surya Karthik</a> · demo data, not real prices or advice</p>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s), feed = $('#feed'), live = $('#live');
+// demo data only — not real market prices
+const STOCKS = {
+  'tata motors': {n: 'Tata Motors', s: 'Auto', p: 742.3, c: 1.8, k: ['tata motor', 'tata moters', 'tatamotors']},
+  'reliance': {n: 'Reliance Industries', s: 'Energy', p: 1284.6, c: -0.6, k: ['reliance industries', 'reliance ka']},
+  'infosys': {n: 'Infosys', s: 'IT', p: 1612.4, c: 0.9, k: ['infy', 'infosis']},
+  'tcs': {n: 'TCS', s: 'IT', p: 3870.15, c: -0.4, k: ['tata consultancy', 't c s']},
+  'hdfc bank': {n: 'HDFC Bank', s: 'Banking', p: 1745.2, c: 0.3, k: ['hdfc']},
+  'zomato': {n: 'Zomato', s: 'Food delivery', p: 268.4, c: 3.2, k: ['zomatoo', 'eternal']},
+  'mahindra': {n: 'Mahindra & Mahindra', s: 'Auto', p: 2980.5, c: 1.1, k: ['m&m', 'mahindra and mahindra', 'mahendra']},
+  'itc': {n: 'ITC', s: 'FMCG', p: 412.9, c: -1.2, k: ['i t c']},
+  'adani': {n: 'Adani Enterprises', s: 'Conglomerate', p: 2410.0, c: -2.4, k: ['adani enterprises', 'adaani']}
+};
+const FUNDS = {
+  large: ['Demo Bluechip Fund', 'Demo Large Cap Index', 'Demo Top 100 Fund'],
+  mid: ['Demo Midcap Opportunities', 'Demo Emerging Leaders', 'Demo Midcap 150 Index'],
+  small: ['Demo Smallcap Fund', 'Demo Discovery Fund', 'Demo Smallcap 250 Index'],
+  index: ['Demo Nifty 50 Index', 'Demo Sensex Index', 'Demo Next 50 Index'],
+  tax: ['Demo Tax Saver (ELSS)', 'Demo Long Term Equity', 'Demo ELSS Tax Plan']
+};
+const EXPLAIN = {
+  sip: ['SIP', 'You invest a fixed amount every month, automatically. Like a gym membership for your money: small, regular, and it adds up.'],
+  'mutual fund': ['Mutual fund', 'Many people pool money, and an expert invests it across many companies. You own a small slice of all of them.'],
+  'pe ratio': ['P/E ratio', 'Share price divided by yearly profit per share. It tells you how many years of profit you are paying for.'],
+  'index fund': ['Index fund', 'A fund that simply copies a list like Nifty 50. No guessing, low fees.'],
+  elss: ['ELSS', 'A mutual fund that also saves tax under 80C. Your money stays locked for 3 years.'],
+  dividend: ['Dividend', 'A share of the company profit, paid to you just for holding the stock.']
+};
+const norm = t => ' ' + t.toLowerCase().replace(/[^a-z0-9&\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+function findStocks(t) {
+  const out = [];
+  for (const [key, v] of Object.entries(STOCKS)) {
+    const at = [key, ...v.k].map(w => t.indexOf(' ' + w + ' ') + 1 || t.indexOf(' ' + w) + 1).filter(Boolean);
+    if (at.length) out.push([Math.min(...at), v]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+const fmt = n => '₹' + n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function spark(c, seed) {
+  let v = 50, pts = [], r = seed;
+  for (let i = 0; i < 40; i++) { r = (r * 9301 + 49297) % 233280; v += (r / 233280 - 0.5) * 8 + c * 0.25; pts.push(v); }
+  const mn = Math.min(...pts), mx = Math.max(...pts);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / 39) * 300},${52 - ((p - mn) / (mx - mn || 1)) * 46}`).join('');
+  const col = c >= 0 ? 'var(--up)' : 'var(--down)';
+  return `<svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const chg = c => `<span class="ch ${c >= 0 ? 'up' : 'down'}">${c >= 0 ? '▲' : '▼'} ${Math.abs(c).toFixed(1)}% today</span>`;
+function card(html) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = html; feed.append(d); d.scrollIntoView({behavior: 'smooth', block: 'end'}); }
+function answer(raw) {
+  const t = norm(raw);
+  $('#hello')?.remove();
+  const y = document.createElement('div'); y.className = 'you'; y.textContent = raw; feed.append(y);
+  const st = findStocks(t);
+  const has = (...w) => w.some(x => t.includes(' ' + x));
+  if (st.length >= 2 || (st.length && has('vs', 'versus', 'compare', 'ya', 'or'))) {
+    const [a, b] = st;
+    if (b) return card(`<div class="ttl">${a.n} vs ${b.n}</div><div class="vs">${[a, b].map(s => `<div><div class="sub">${s.s}</div><div class="nm" style="font-size:15px">${s.n}</div><div class="px" style="font-size:20px">${fmt(s.p)}</div>${chg(s.c)}</div>`).join('')}</div><p class="say">${a.c > b.c ? a.n : b.n} is doing better today.</p><p class="demo">Demo prices</p>`);
+  }
+  if (st.length) {
+    const s = st[0];
+    return card(`<div class="row"><div><div class="nm">${s.n}</div><div class="sub">${s.s}</div></div>${chg(s.c)}</div><div class="px">${fmt(s.p)}</div>${spark(s.c, s.p | 0)}<p class="say">${s.c >= 0 ? 'Up' : 'Down'} today. Bol only finds and explains. Buying stays a tap, never voice.</p><p class="demo">Demo price</p>`);
+  }
+  for (const [k, [h, b]] of Object.entries(EXPLAIN)) if (t.includes(' ' + k)) return card(`<div class="ttl">${h}, simply</div><p>${b}</p>`);
+  const cat = has('large', 'bluechip', 'blue chip') ? 'large' : has('mid') ? 'mid' : has('small') ? 'small' : has('index', 'nifty') ? 'index' : has('tax', 'elss', '80c') ? 'tax' : null;
+  if (cat || has('fund', 'mf', 'mutual')) {
+    const c = cat || 'index', names = {large: 'Large cap', mid: 'Mid cap', small: 'Small cap', index: 'Index', tax: 'Tax saving'};
+    return card(`<div class="ttl">${names[c]} funds</div><div class="list">${FUNDS[c].map((f, i) => `<div class="row"><div><div>${f}</div><div class="sub">${['Low', 'Moderate', 'High'][(i + (c === 'small' ? 2 : c === 'mid' ? 1 : 0)) % 3]} risk</div></div><span class="ch up">${(12 + i * 1.7 + (c === 'small' ? 5 : 0)).toFixed(1)}% · 3Y</span></div>`).join('')}</div><p class="demo">Demo funds and returns, not advice</p>`);
+  }
+  if (has('portfolio', 'holding', 'mera', 'my invest')) {
+    return card(`<div class="sub">Your portfolio</div><div class="px">${fmt(184250)}</div><span class="ch up">▲ ₹2,140 (1.2%) today</span>${spark(1.2, 77)}<p class="say">Your biggest gainer today is Zomato. Your biggest drag is ITC.</p><p class="demo">Demo portfolio</p>`);
+  }
+  card(`<p>Didn't catch that. Try a stock name like “Reliance kaisa chal raha hai”, or “small cap fund dikhao”.</p>`);
+}
+document.querySelectorAll('.try button').forEach(b => b.onclick = () => answer(b.textContent));
+$('#f').onsubmit = e => { e.preventDefault(); const v = $('#q').value.trim(); if (v) { answer(v); $('#q').value = ''; } };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#mic');
+if (!SR) mic.onclick = () => (live.textContent = 'Voice needs Chrome or Safari. You can type for now.');
+else {
+  const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false;
+  let on = false, last = '';
+  rec.onstart = () => { on = true; last = ''; mic.classList.add('on'); live.textContent = 'Listening…'; };
+  rec.onresult = e => { last = [...e.results].map(r => r[0].transcript).join(''); live.innerHTML = `<b>${last.replace(/</g, '')}</b>`; };
+  rec.onerror = e => { live.textContent = e.error === 'not-allowed' ? 'Allow the mic to talk to Bol.' : e.error === 'no-speech' ? "Didn't hear anything. Tap and try again." : 'Mic trouble. You can type instead.'; };
+  rec.onend = () => { on = false; mic.classList.remove('on'); if (last) { live.textContent = ''; answer(last); } };
+  mic.onclick = () => (on ? rec.stop() : rec.start());
+}
+</script>
+</body>
+</html>
