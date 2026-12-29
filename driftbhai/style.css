@@ -644,7 +644,102 @@ canvas#c {
   left: max(18px, env(safe-area-inset-left));
 }
 #ar {
+  left: calc(max(18px, env(safe-area-inset-left)) + 98px);
+}
+/* pedals on the right thumb: brake always, gas only in Pro */
+.ped {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
   right: max(18px, env(safe-area-inset-right));
+  width: 78px;
+  height: 96px;
+  border: 0;
+  border-radius: 22px;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  color: #fff;
+  font: 900 11px Inter;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff3a, #ffffff18);
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    0 6px 0 #00000066,
+    0 10px 18px #0006;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+.ped svg {
+  width: 30px;
+  height: 30px;
+}
+.ped.on {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 1px 0 #ffffff44,
+    0 1px 0 #00000066;
+}
+.ped.brk.on {
+  background: linear-gradient(180deg, #ff5a5a, #e23030);
+}
+.ped.gas {
+  display: none;
+  height: 120px;
+}
+.ped.gas.on {
+  background: linear-gradient(180deg, #7dffb0, #22c46a);
+}
+body.pro .ped.gas {
+  display: grid;
+}
+body.pro .ped.brk {
+  right: calc(max(18px, env(safe-area-inset-right)) + 90px);
+}
+/* in-race Pro switch, under the minimap */
+.mpro {
+  position: absolute;
+  top: calc(max(14px, env(safe-area-inset-top)) + 156px);
+  left: max(12px, env(safe-area-inset-left));
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: #0008;
+  color: #fff;
+  font: 800 12px Inter;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mpro .sw {
+  width: 30px;
+  height: 18px;
+  border-radius: 99px;
+  background: #ffffff33;
+  position: relative;
+  transition: background 0.15s;
+}
+.mpro .sw b {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.mpro[aria-checked='true'] .sw {
+  background: #22c46a;
+}
+.mpro[aria-checked='true'] .sw b {
+  transform: translateX(12px);
 }
 .arw.pulse {
   animation: pls 1s ease-in-out infinite;
@@ -671,6 +766,7 @@ canvas#c {
 }
 #hr {
   right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 112px);
 }
 .tag {
   position: absolute;
@@ -711,6 +807,7 @@ canvas#c {
 }
 @media (pointer: fine) {
   .arw,
+  .ped,
   .hint {
     display: none;
   }
@@ -1911,4 +2008,32 @@ canvas#c {
 }
 .lbr.me em {
   color: #c8ff1a;
+}
+/* narrow portrait phones: arrows and pedals fill the bottom, so the speedo sits up top */
+@media (pointer: coarse) and (max-width: 560px) {
+  #spd {
+    bottom: auto;
+    top: calc(max(14px, env(safe-area-inset-top)) + 4px);
+    transform: translateX(-50%) scale(0.72);
+    transform-origin: top center;
+  }
+}
+@media (pointer: coarse) and (max-width: 560px) {
+  .arw {
+    width: 76px;
+    height: 76px;
+  }
+  #ar {
+    left: calc(max(14px, env(safe-area-inset-left)) + 86px);
+  }
+  #al {
+    left: max(14px, env(safe-area-inset-left));
+  }
+  .ped {
+    width: 70px;
+    right: max(14px, env(safe-area-inset-right));
+  }
+  body.pro .ped.brk {
+    right: calc(max(14px, env(safe-area-inset-right)) + 80px);
+  }
 }

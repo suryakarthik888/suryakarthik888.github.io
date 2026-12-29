@@ -12,7 +12,9 @@ function step(dt) {
         n > 0 ? 1 : 0.8,
         n === 3
           ? !touch
-            ? '← → steer · hold a turn to drift · ↓ brake'
+            ? SAVE.pro
+              ? '↑ gas · ↓ brake · ← → steer · hold a turn to drift'
+              : '← → steer · ↓ brake · hold a turn to drift'
             : tiltActive()
               ? 'Tilt to steer · tilt more to drift'
               : (SAVE.tips || 0) < 3
@@ -67,7 +69,10 @@ function step(dt) {
   $('ar').classList.toggle('on', !!(tch.ar || tch.r || keys.ArrowRight));
   const hand = S.hand / 4;
   S.steer = lerp(S.steer, st, 1 - Math.exp(-dt * (st ? lerp(5, 8, hand) : 9)));
-  const brake = keys.ArrowDown || keys.KeyS;
+  const brake = keys.ArrowDown || keys.KeyS || tch.brk,
+    gas = !SAVE.pro || keys.ArrowUp || keys.KeyW || tch.gas;
+  $('pbr').classList.toggle('on', !!brake);
+  $('pgas').classList.toggle('on', !!(SAVE.pro && gas));
   const fx = Math.sin(S.h),
     fz = Math.cos(S.h),
     rx = fz,
@@ -79,7 +84,8 @@ function step(dt) {
   const lat = (S.x - t0.p.x) * t0.r.x + (S.z - t0.p.z) * t0.r.z,
     inSnow = Math.abs(lat) > TW / 2;
   if (go && !S.done) {
-    if (brake) vF -= 30 * dt * Math.sign(vF || 1);
+    if (brake) vF = Math.max(-7, vF - (vF > 0 ? 34 : 12) * dt);
+    else if (!gas) vF *= Math.exp(-0.45 * dt);
     else vF += (S.acc + (S.boost > 0 ? 26 : 0)) * (1 - clamp(vF / (S.vmax + (S.boost > 0 ? 18 : 0)), 0, 1)) * dt;
   } else vF *= Math.exp(-2 * dt);
   /* hands-off assist lifts in corners: safe but slower than steering yourself */

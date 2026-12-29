@@ -191,7 +191,9 @@ function drawMap() {
 /* arrows */
 for (const [id, k] of [
   ['al', 'al'],
-  ['ar', 'ar']
+  ['ar', 'ar'],
+  ['pbr', 'brk'],
+  ['pgas', 'gas']
 ]) {
   const b = $(id);
   const on = e => {

@@ -363,7 +363,7 @@ addEventListener('keydown', e => {
   launch(mode === 'end' ? $('again') : $('start'));
 });
 addEventListener('keydown', e => {
-  if (mode === 'race' && ['Space', 'ArrowUp', 'KeyW'].includes(e.code)) firePower();
+  if (mode === 'race' && e.code === 'Space') firePower();
 });
 $('pwb').addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -376,14 +376,23 @@ if (SAVE.mute) muted = true;
 const proBtn = $('pro'),
   ptip = $('ptip');
 let ptipT = 0;
-proBtn.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
-proBtn.onclick = () => {
-  SAVE.pro = SAVE.pro ? 0 : 1;
+function setPro(v) {
+  SAVE.pro = v ? 1 : 0;
   persist();
-  proBtn.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
+  for (const b of [proBtn, $('mpro')]) b.setAttribute('aria-checked', SAVE.pro ? 'true' : 'false');
+  document.body.classList.toggle('pro', !!SAVE.pro);
+}
+setPro(SAVE.pro);
+$('mpro').onclick = e => {
+  e.stopPropagation();
+  setPro(!SAVE.pro);
+  say(SAVE.pro ? 'Pro on' : 'Assist on', 0.9, SAVE.pro ? 'Gas, brake and steering are all yours' : 'Auto gas, the car helps you turn');
+};
+proBtn.onclick = () => {
+  setPro(!SAVE.pro);
   ptip.innerHTML = SAVE.pro
-    ? '<b>Pro steering on</b>Assist is off. Every turn is on you.'
-    : '<b>Assist on</b>The car follows the road. Just enjoy the ride.';
+    ? '<b>Pro on</b>Gas, brake and steering are all yours.'
+    : '<b>Assist on</b>Auto gas. The car helps you turn.';
   ptip.classList.add('on');
   clearTimeout(ptipT);
   ptipT = setTimeout(() => ptip.classList.remove('on'), 2600);
