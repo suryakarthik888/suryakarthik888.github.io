@@ -7254,7 +7254,7 @@ function showLoader(name) {
   );
 }
 function launch(btn) {
-  if (loading || btn.disabled) return;
+  if (loading || btn.disabled || !$('lobby').hidden) return;
   closeUpg();
   loading = 1;
   if (SAVE.tilt && !TILT.listening) requestTilt();
@@ -7304,7 +7304,9 @@ $('togarage').onclick = () => {
   openUpg('engine');
 };
 addEventListener('keydown', e => {
-  if (e.code === 'Enter' && mode !== 'race') launch(mode === 'end' ? $('again') : $('start'));
+  if (e.code !== 'Enter' || mode === 'race' || !$('lobby').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (LIVE.on) return void (mode === 'end' && $('again').click());
+  launch(mode === 'end' ? $('again') : $('start'));
 });
 addEventListener('keydown', e => {
   if (mode === 'race' && ['Space', 'ArrowUp', 'KeyW'].includes(e.code)) firePower();
@@ -7530,8 +7532,13 @@ function liveStatus() {
         : 'Joining…'
   );
 }
+function lobbyLock(on) {
+  for (const id of ['garage', 'end', 'hud']) $(id).inert = !!on;
+  if (on && document.activeElement && document.activeElement !== $('lvname')) document.activeElement.blur();
+}
 function openLobby() {
   $('lobby').hidden = false;
+  lobbyLock(1);
   $('lvname').value = LIVE.name;
   liveStatus();
 }
@@ -7572,6 +7579,7 @@ function liveLeave() {
   LIVE.ch = null;
   LIVE.peers.clear();
   $('lobby').hidden = true;
+  lobbyLock(0);
   $('lvboard').hidden = true;
   try {
     history.replaceState(null, '', location.pathname);
@@ -7626,6 +7634,7 @@ function liveStart() {
   audio();
   if (AC && AC.state === 'suspended') AC.resume();
   $('lobby').hidden = true;
+  lobbyLock(0);
   LIVE.fin = {};
   LIVE.myFt = 0;
   startRace();

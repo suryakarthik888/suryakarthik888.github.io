@@ -308,7 +308,7 @@ function showLoader(name) {
   );
 }
 function launch(btn) {
-  if (loading || btn.disabled) return;
+  if (loading || btn.disabled || !$('lobby').hidden) return;
   closeUpg();
   loading = 1;
   if (SAVE.tilt && !TILT.listening) requestTilt();
@@ -358,7 +358,9 @@ $('togarage').onclick = () => {
   openUpg('engine');
 };
 addEventListener('keydown', e => {
-  if (e.code === 'Enter' && mode !== 'race') launch(mode === 'end' ? $('again') : $('start'));
+  if (e.code !== 'Enter' || mode === 'race' || !$('lobby').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (LIVE.on) return void (mode === 'end' && $('again').click());
+  launch(mode === 'end' ? $('again') : $('start'));
 });
 addEventListener('keydown', e => {
   if (mode === 'race' && ['Space', 'ArrowUp', 'KeyW'].includes(e.code)) firePower();

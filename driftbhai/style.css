@@ -1712,8 +1712,10 @@ canvas#c {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(8, 10, 24, 0.86);
+  padding: calc(env(safe-area-inset-top) + 64px) 20px calc(env(safe-area-inset-bottom) + 24px);
+  background: radial-gradient(120% 80% at 50% 0%, #1a2350, #080a18 70%);
+  overflow-y: auto;
+  align-items: safe center;
 }
 #lobby[hidden] {
   display: none;
@@ -1725,9 +1727,20 @@ canvas#c {
   color: #fff;
 }
 .lv .x {
-  position: absolute;
-  top: -58px;
-  right: 0;
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 16px);
+  right: 16px;
+}
+.lvbtns {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.lvbtns .ghost {
+  width: 100%;
+  color: #fff;
+  font-size: 18px !important;
+  padding: 14px 0 13px;
 }
 .lvh {
   font-size: 40px;

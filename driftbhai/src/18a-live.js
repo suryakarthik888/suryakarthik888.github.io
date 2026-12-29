@@ -195,8 +195,13 @@ function liveStatus() {
         : 'Joining…'
   );
 }
+function lobbyLock(on) {
+  for (const id of ['garage', 'end', 'hud']) $(id).inert = !!on;
+  if (on && document.activeElement && document.activeElement !== $('lvname')) document.activeElement.blur();
+}
 function openLobby() {
   $('lobby').hidden = false;
+  lobbyLock(1);
   $('lvname').value = LIVE.name;
   liveStatus();
 }
@@ -237,6 +242,7 @@ function liveLeave() {
   LIVE.ch = null;
   LIVE.peers.clear();
   $('lobby').hidden = true;
+  lobbyLock(0);
   $('lvboard').hidden = true;
   try {
     history.replaceState(null, '', location.pathname);
@@ -291,6 +297,7 @@ function liveStart() {
   audio();
   if (AC && AC.state === 'suspended') AC.resume();
   $('lobby').hidden = true;
+  lobbyLock(0);
   LIVE.fin = {};
   LIVE.myFt = 0;
   startRace();
