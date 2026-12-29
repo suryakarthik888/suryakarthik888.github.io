@@ -3,169 +3,397 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Bol — voice search for investing (concept)</title>
-<meta name="description" content="A design concept by Surya Karthik: Hinglish voice search for an investing app. Demo data only." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+<title>Bol: your sentence is the order form (concept)</title>
+<meta name="description" content="A design concept by Surya Karthik for safer voice orders in an investing app. Demo data only." />
+<meta property="og:title" content="Bol: your sentence is the order form" />
+<meta property="og:description" content="A design concept for safer voice orders, in Hinglish. Demo data only." />
+<meta property="og:image" content="https://suryakarthik888.github.io/bol/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#ffffff" />
 <style>
-:root{--bg:#0d1117;--card:#161c24;--line:#232b36;--ink:#eef2f6;--dim:#8b96a5;--up:#3ddc97;--down:#ff6b6b;--acc:#7c8cff;--acc2:#b38cff;--r:18px}
+@font-face{font-family:Onest;src:url(onest-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Onest;src:url(onest-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20C0}
+:root{--ink:#1d2624;--mid:#5c6764;--line:#e7ebe9;--soft:#f4f7f5;--g:#04b488;--gd:#007a57;--gs:#e0f8ee;--deep:#0b3a2b;--mint:#a7f2d4;--red:#c93a17;--rs:#ffebe6;--am:#8a5a00;--as:#fff1c3;--al:#e4a417}
 *{box-sizing:border-box;margin:0}
-html,body{background:var(--bg);color:var(--ink);font:400 16px/1.4 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100dvh;display:flex;justify-content:center}
-.app{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px)}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
-.logo{font-weight:700;font-size:20px;letter-spacing:-.02em}.logo i{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
-.tag{font-size:12px;color:var(--dim);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
-#feed{flex:1;display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding-bottom:8px}
-.hello h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin-bottom:8px}
-.hello p{color:var(--dim)}
-.try{margin-top:22px;display:flex;flex-direction:column;gap:8px}
-.try small{color:var(--dim);font-size:13px;margin-bottom:2px}
-.try button{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;transition:border-color .15s,transform .1s}
-.try button:hover{border-color:var(--acc)}.try button:active{transform:scale(.98)}
-.try button::before{content:'“';color:var(--acc);margin-right:2px}.try button::after{content:'”';color:var(--acc)}
-.you{align-self:flex-end;max-width:85%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0d1117;font-weight:500;padding:10px 14px;border-radius:18px 18px 4px 18px;animation:pop .25s ease-out}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;animation:pop .3s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.nm{font-weight:700;font-size:18px}.sub{color:var(--dim);font-size:13px}
-.px{font-weight:700;font-size:26px;letter-spacing:-.02em;margin-top:10px}
-.ch{font-weight:500;font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
-svg.spark{width:100%;height:56px;margin-top:10px;display:block}
-.say{color:var(--dim);font-size:14px;margin-top:10px}
-.list>div{padding:12px 0;border-top:1px solid var(--line)}.list>div:first-of-type{border-top:0;padding-top:4px}
-.ttl{font-weight:700;margin-bottom:10px}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs>div{background:#0d1117;border-radius:12px;padding:12px}
-.demo{font-size:11px;color:var(--dim);margin-top:10px;opacity:.8}
-.dock{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg) 30%)}
-.live{min-height:24px;text-align:center;color:var(--dim);font-size:15px;margin-bottom:12px}
-.live b{color:var(--ink);font-weight:500}
-.bar{display:flex;align-items:center;gap:10px}
-form{flex:1;display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 16px}
-form input{all:unset;flex:1;font-size:15px;min-width:0}
-form button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}
-#mic{all:unset;cursor:pointer;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0d1117;position:relative;flex:none;transition:transform .15s}
-#mic:active{transform:scale(.94)}
-#mic.on::before,#mic.on::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);animation:ring 1.4s ease-out infinite}
-#mic.on::after{animation-delay:.7s}
-@keyframes ring{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.5)}}
-#mic svg{width:26px;height:26px}
-.foot{text-align:center;font-size:12px;color:var(--dim);margin-top:12px}
-.foot a{color:var(--dim)}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #5367ff;outline-offset:2px}
+html,body{height:100%}
+body{font:400 16px/1.45 Onest,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.about{display:none}
+.app{position:relative;height:100dvh;overflow:hidden;background:#fff;font-variant-numeric:tabular-nums}
+.home{height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 130px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.top b{font-size:20px;font-weight:700;letter-spacing:-.03em}
+.top span,.fine{font-size:13px;color:var(--mid)}
+.tot{margin:26px 0 18px}
+.tot p{color:var(--mid);font-size:14px}
+.tot strong{display:block;font-size:36px;font-weight:600;letter-spacing:-.035em;line-height:1.2}
+.up{color:var(--gd)}.dn{color:var(--red)}
+.rowb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;border-bottom:1px solid var(--line)}
+.rowb:active{background:var(--soft)}
+.rowb span:last-child{text-align:right}
+.rowb b{display:block;font-weight:500}
+.rowb small{font-size:13px;color:var(--mid)}
+.rowb small.up{color:var(--gd)}.rowb small.dn{color:var(--red)}
+h2{font-size:17px;font-weight:600;margin:28px 0 10px;letter-spacing:-.01em}
+.says{display:grid;gap:8px}
+.says button{background:var(--soft);border-radius:14px;padding:13px 16px;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+.says button:hover{background:var(--gs)}
+.says svg{flex:none;color:var(--gd)}
+.fine{margin-top:22px}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:26px 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:10px;align-items:center;background:linear-gradient(#fff0,#fff 34%)}
+.bar form{flex:1;min-width:0;display:flex}
+.bar input{width:100%;height:56px;border-radius:28px;border:1px solid #cfd6d3;background:#fff;padding:0 20px;box-shadow:0 6px 20px -10px #0b3a2b40}
+.bar input::placeholder{color:var(--mid)}
+.mic{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 25%,#2fd3a8,var(--g) 45%,#008f69);box-shadow:0 8px 22px -6px #04b48899}
+.mic:active{transform:scale(.95)}
+
+/* the voice sheet: deep green while it listens, white when it's your turn */
+.sheet{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:#fff;color:var(--ink);clip-path:circle(0 at calc(100% - 44px) calc(100% - 44px));visibility:hidden;transition:clip-path .5s cubic-bezier(.3,.8,.3,1),background-color .45s,color .45s,visibility 0s .5s}
+.sheet.open{clip-path:circle(150% at calc(100% - 44px) calc(100% - 44px));visibility:visible;transition-delay:0s}
+.sheet.hear{background:var(--deep);color:#fff}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 10px 0 22px;min-height:56px}
+.sh p{font-size:15px;color:var(--mid)}.hear .sh p{color:var(--mint)}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.body{flex:1;overflow-y:auto;padding:14px 22px 10px;display:flex;flex-direction:column}
+.sent{font-size:32px;line-height:1.36;font-weight:500;letter-spacing:-.03em;text-wrap:pretty;color:#7a8582}
+.hear .sent{color:#fff}
+.sent.small{font-size:21px;letter-spacing:-.02em;line-height:1.35}
+.sent i{font-style:normal;animation:w .22s ease-out}
+@keyframes w{from{opacity:0;filter:blur(5px)}}
+.tk{display:inline;font-weight:600;color:var(--ink);background:linear-gradient(var(--g),var(--g)) 0 100%/100% 3px no-repeat;padding:0 1px 1px;letter-spacing:inherit;line-height:inherit}
+.tk.sell{color:var(--red);background-image:linear-gradient(var(--red),var(--red))}
+.tk.buy{color:var(--gd)}
+.tk.q{background:var(--as);box-shadow:inset 0 -3px var(--al);border-radius:6px 6px 0 0;padding:0 7px 1px;color:var(--am);animation:nud .5s .35s both}
+@keyframes nud{30%{transform:translateY(-4px)}60%{transform:translateY(1px)}}
+.tk.ed{background:var(--gs);box-shadow:inset 0 -3px var(--g);border-radius:6px 6px 0 0;padding:0 7px 1px}
+.fix{margin-top:18px;border-radius:18px;padding:16px;background:var(--soft)}
+.fix.q{background:var(--as)}
+.fix p{font-weight:500}.fix.q p{color:#5b3c00}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.opts button{flex:1 1 auto;min-width:90px;min-height:52px;background:#fff;border-radius:12px;padding:8px 16px;font-weight:600;text-align:center;box-shadow:0 1px 0 #0b3a2b1f,0 0 0 1px #0b3a2b14}
+.opts button:hover{box-shadow:0 0 0 2px var(--g)}
+.opts small{display:block;font-weight:400;font-size:13px;color:var(--mid);line-height:1.2}
+.step{display:flex;align-items:center;gap:8px;margin-top:12px}
+.step button{width:52px;height:52px;border-radius:12px;background:#fff;text-align:center;font-size:24px;box-shadow:0 0 0 1px #0b3a2b1f}
+.step input{flex:1;min-width:0;height:52px;border:0;border-radius:12px;background:#fff;text-align:center;font-size:22px;font-weight:600;box-shadow:0 0 0 1px #0b3a2b1f}
+.chart{margin-top:auto;padding-top:22px}
+.quote{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;min-height:46px}
+.quote b{display:block;font-weight:600}.quote span:last-child{text-align:right}
+.quote small{font-size:13px;color:var(--mid)}.quote small.up{color:var(--gd)}.quote small.dn{color:var(--red)}
+.plot{position:relative;height:96px;margin:8px -22px 0}
+.plot svg{width:100%;height:100%;display:block;overflow:visible}
+#line{fill:none;stroke:var(--g);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .4s}
+.hear #line{stroke:#46e0b0;filter:drop-shadow(0 0 10px #46e0b088)}
+.neg #line{stroke:#ed5533}
+.lim{position:absolute;left:0;right:0;border-top:2px dashed #9aa7a3;transition:top .3s}
+.lim span{position:absolute;right:22px;bottom:4px;font-size:12px;font-weight:500;background:#fff;padding:0 4px;color:var(--mid)}
+.ans{margin-top:20px;display:grid;gap:14px}
+.ans .say{font-size:20px;line-height:1.45;letter-spacing:-.01em}
+.ans .rowb{cursor:default}.ans button.rowb{cursor:pointer}
+.ft{padding:12px 22px calc(env(safe-area-inset-bottom) + 18px)}
+.sum{display:flex;justify-content:space-between;padding:7px 0;color:var(--mid);font-size:15px}
+.sum b{color:var(--ink);font-weight:600}
+.act{display:flex;gap:10px;margin-top:10px}
+.cta{position:relative;overflow:hidden;flex:1;height:58px;border-radius:16px;background:var(--gd);color:#fff;font-weight:600;font-size:17px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cta.sell{background:var(--red)}
+.cta::before{content:'';position:absolute;inset:0;background:#0b3a2b;transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
+.cta.sell::before{background:#6d1c08}
+.cta.held::before{transform:scaleX(1);transition:transform .9s linear}
+.cta span{position:relative}
+.cta:disabled{background:#e4e9e7;color:#5c6764;cursor:default}
+.re{flex:none;width:58px;height:58px;border-radius:16px;background:var(--gs);color:var(--gd);display:grid;place-items:center}
+.hints{display:grid;gap:4px;margin-top:4px}
+.hints p{color:var(--mint);font-size:15px;margin-bottom:6px}
+.hints button{font-size:22px;line-height:1.3;letter-spacing:-.02em;font-weight:500;color:#fff;padding:11px 0;border-bottom:1px solid #ffffff24}
+.hints button:hover{color:var(--mint)}
+.hear .cta{background:#ffffff1f}.hear .cta::before{display:none}
+.tick{width:72px;height:72px;color:var(--g);margin:6vh 0 18px}
+.tick path{stroke-dasharray:60;animation:dr .5s .1s ease-out both}
+@keyframes dr{from{stroke-dashoffset:60}}
+.big{font-size:32px;line-height:1.2;letter-spacing:-.03em;font-weight:600;margin-bottom:10px}
+[hidden]{display:none!important}
+
+@media (min-width:900px){
+ body{background:#e9f4ef;display:grid;grid-template-columns:minmax(0,540px) 390px;gap:clamp(48px,8vw,130px);justify-content:center;align-items:center;min-height:100%}
+ .about{display:block;padding:32px 0 32px 32px}
+ .about h1{font-size:clamp(44px,5vw,66px);line-height:1.02;letter-spacing:-.05em;font-weight:600;color:var(--deep);text-wrap:balance}
+ .about>p{font-size:18px;line-height:1.55;margin-top:20px;max-width:46ch;color:#37504a}
+ .about .says{margin-top:12px;max-width:480px}
+ .about .says button{background:#fff}.about .says button:hover{background:#fff;box-shadow:0 0 0 2px var(--g)}
+ .about .fine{max-width:56ch;color:#4a5e58}
+ .about a{color:var(--gd)}
+ .app{height:min(800px,calc(100vh - 40px));border-radius:40px;box-shadow:0 0 0 9px #10271f,0 40px 80px -30px #0b3a2b80}
+ .home .try{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}.sheet{transition:none}.cta.held::before{transition:transform .9s linear}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header><div class="logo"><i>Bol</i> · invest by voice</div><span class="tag">Concept</span></header>
-  <main id="feed">
-    <section class="hello" id="hello">
-      <h1>Just ask.<br />Hindi, English, both.</h1>
-      <p>Tap the mic and talk the way you talk to a friend.</p>
-      <div class="try"><small>Try saying</small>
-        <button>Tata Motors ka share kitna hai</button>
-        <button>best large cap fund dikhao</button>
-        <button>Infosys vs TCS</button>
-        <button>SIP kya hota hai</button>
-        <button>mera portfolio kaisa hai</button>
-      </div>
-    </section>
-  </main>
-  <div class="dock">
-    <div class="live" id="live"></div>
-    <div class="bar">
-      <form id="f"><input id="q" placeholder="Or type here" autocomplete="off" /><button aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-      <button id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    </div>
-    <p class="foot">Design concept by <a href="/">Surya Karthik</a> · demo data, not real prices or advice</p>
+<section class="about">
+  <h1>Your sentence is the order form.</h1>
+  <p>Groww’s GR-1 already understands voice. This concept is about the next few seconds: checking it heard you right before money moves.</p>
+  <h2>Play one, or use the mic</h2>
+  <div class="says"></div>
+  <p class="fine">Independent design concept by <a href="/">Surya Karthik</a>. Not made by or linked to Groww. All prices and holdings are made up.</p>
+</section>
+<main class="app">
+  <div class="home" id="home">
+    <div class="top"><b>Bol</b><span>Concept, demo data</span></div>
+    <div class="tot"><p>Your investments</p><strong id="tv"></strong><span id="tc"></span></div>
+    <div id="holds"></div>
+    <div class="try"><h2>Try saying</h2><div class="says"></div>
+    <p class="fine">Independent design concept by Surya Karthik. Not made by or linked to Groww. All prices and holdings are made up.</p></div>
   </div>
-</div>
+  <div class="bar"><form id="f"><input id="q" placeholder="Bolo ya likho" aria-label="Type what you want" autocomplete="off" enterkeyhint="send" /></form>
+    <button class="mic" id="mic" aria-label="Speak"></button></div>
+  <section class="sheet" id="sheet" role="dialog" aria-label="Voice" inert>
+    <div class="sh"><p id="st" aria-live="polite"></p><button class="x" id="x" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="body">
+      <div class="sent" id="sent"></div>
+      <div id="mid"></div>
+      <div class="chart" id="chart"><div class="quote" id="quote"></div>
+        <div class="plot"><svg viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><div class="lim" id="lim" hidden><span></span></div></div></div>
+    </div>
+    <div class="ft" id="ft"></div>
+  </section>
+</main>
 <script>
-const $ = s => document.querySelector(s), feed = $('#feed'), live = $('#live');
-// demo data only — not real market prices
-const STOCKS = {
-  'tata motors': {n: 'Tata Motors', s: 'Auto', p: 742.3, c: 1.8, k: ['tata motor', 'tata moters', 'tatamotors']},
-  'reliance': {n: 'Reliance Industries', s: 'Energy', p: 1284.6, c: -0.6, k: ['reliance industries', 'reliance ka']},
-  'infosys': {n: 'Infosys', s: 'IT', p: 1612.4, c: 0.9, k: ['infy', 'infosis']},
-  'tcs': {n: 'TCS', s: 'IT', p: 3870.15, c: -0.4, k: ['tata consultancy', 't c s']},
-  'hdfc bank': {n: 'HDFC Bank', s: 'Banking', p: 1745.2, c: 0.3, k: ['hdfc']},
-  'zomato': {n: 'Zomato', s: 'Food delivery', p: 268.4, c: 3.2, k: ['zomatoo', 'eternal']},
-  'mahindra': {n: 'Mahindra & Mahindra', s: 'Auto', p: 2980.5, c: 1.1, k: ['m&m', 'mahindra and mahindra', 'mahendra']},
-  'itc': {n: 'ITC', s: 'FMCG', p: 412.9, c: -1.2, k: ['i t c']},
-  'adani': {n: 'Adani Enterprises', s: 'Conglomerate', p: 2410.0, c: -2.4, k: ['adani enterprises', 'adaani']}
+const $=s=>document.querySelector(s), MIC='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr=(n,d=n%1?2:0)=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('#mic').innerHTML=MIC;
+
+/* ---------- demo data: every number here is invented ---------- */
+const S={
+ eternal:{n:'Eternal',aka:'Zomato',p:268.4,c:3.2,w:'Up today, ahead of most stocks in this demo list.'},
+ tmpv:{n:'Tata Motors PV',aka:'Passenger vehicles',p:412.6,c:1.4,w:'Slightly up today, and steady through the week.'},
+ tmcv:{n:'Tata Motors CV',aka:'Commercial vehicles',p:338.2,c:-0.7,w:'A little down today, after a flat week.'},
+ tsteel:{n:'Tata Steel',p:171.3,c:0.8,w:'Slightly up today.'},
+ tpower:{n:'Tata Power',p:396.5,c:-1.1,w:'Down today, giving back some of last week.'},
+ tcs:{n:'TCS',p:3870.15,c:-0.4,w:'Almost flat today.'},
+ infy:{n:'Infosys',p:1612.4,c:0.9,w:'Slightly up today.'},
+ rel:{n:'Reliance',p:1484.6,c:-0.6,w:'Slightly down today.'},
+ hbank:{n:'HDFC Bank',p:1745.2,c:0.3,w:'Almost flat today.'},
+ hlife:{n:'HDFC Life',p:742.8,c:1.2,w:'Up today.'},
+ itc:{n:'ITC',p:412.9,c:-1.2,w:'Down today, the weakest of your holdings.'},
+ mm:{n:'Mahindra & Mahindra',p:2980.5,c:1.1,w:'Up today.'}
 };
-const FUNDS = {
-  large: ['Demo Bluechip Fund', 'Demo Large Cap Index', 'Demo Top 100 Fund'],
-  mid: ['Demo Midcap Opportunities', 'Demo Emerging Leaders', 'Demo Midcap 150 Index'],
-  small: ['Demo Smallcap Fund', 'Demo Discovery Fund', 'Demo Smallcap 250 Index'],
-  index: ['Demo Nifty 50 Index', 'Demo Sensex Index', 'Demo Next 50 Index'],
-  tax: ['Demo Tax Saver (ELSS)', 'Demo Long Term Equity', 'Demo ELSS Tax Plan']
-};
-const EXPLAIN = {
-  sip: ['SIP', 'You invest a fixed amount every month, automatically. Like a gym membership for your money: small, regular, and it adds up.'],
-  'mutual fund': ['Mutual fund', 'Many people pool money, and an expert invests it across many companies. You own a small slice of all of them.'],
-  'pe ratio': ['P/E ratio', 'Share price divided by yearly profit per share. It tells you how many years of profit you are paying for.'],
-  'index fund': ['Index fund', 'A fund that simply copies a list like Nifty 50. No guessing, low fees.'],
-  elss: ['ELSS', 'A mutual fund that also saves tax under 80C. Your money stays locked for 3 years.'],
-  dividend: ['Dividend', 'A share of the company profit, paid to you just for holding the stock.']
-};
-const norm = t => ' ' + t.toLowerCase().replace(/[^a-z0-9&\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
-function findStocks(t) {
-  const out = [];
-  for (const [key, v] of Object.entries(STOCKS)) {
-    const at = [key, ...v.k].map(w => t.indexOf(' ' + w + ' ') + 1 || t.indexOf(' ' + w) + 1).filter(Boolean);
-    if (at.length) out.push([Math.min(...at), v]);
-  }
-  return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const A={'zomato':['eternal'],'eternal':['eternal'],'tata motors':['tmpv','tmcv'],'tata motor':['tmpv','tmcv'],'tata moters':['tmpv','tmcv'],'tata steel':['tsteel'],'tata power':['tpower'],'tata':['tsteel','tpower','tmpv'],'tcs':['tcs'],'t c s':['tcs'],'infosys':['infy'],'infy':['infy'],'infosis':['infy'],'reliance':['rel'],'hdfc bank':['hbank'],'hdfc life':['hlife'],'hdfc':['hbank','hlife'],'itc':['itc'],'i t c':['itc'],'mahindra and mahindra':['mm'],'mahindra':['mm'],'m&m':['mm']};
+let cash=52000, hold={eternal:120,hbank:22,itc:40,infy:15};
+const SAMPLES=['Zomato ke pachaas share 270 pe kharido','Tata Motors ke 20 share le lo','ITC ke 100 share bech do','HDFC Bank 1700 pe aaye toh batana','Infosys kaisa chal raha hai'];
+const EX={sip:['SIP','A fixed amount goes in every month, on its own. Small, regular, and it adds up.'],'mutual fund':['Mutual fund','Many people pool money and a manager invests it. You own a small slice of everything.'],'pe ratio':['P/E ratio','Share price divided by yearly profit per share. A high number means people expect growth.'],'index fund':['Index fund','It copies a list like the Nifty 50. No stock picking, usually low fees.'],dividend:['Dividend','A part of company profit, paid to you for holding the share.'],ipo:['IPO','The first time a company sells its shares to the public.']};
+
+/* ---------- understanding Hinglish ---------- */
+const N={ek:1,one:1,do:2,two:2,teen:3,three:3,char:4,chaar:4,four:4,paanch:5,panch:5,five:5,chhe:6,che:6,six:6,saat:7,seven:7,aath:8,eight:8,nau:9,nine:9,das:10,dus:10,ten:10,gyarah:11,eleven:11,barah:12,twelve:12,terah:13,thirteen:13,chaudah:14,fourteen:14,pandrah:15,pandra:15,fifteen:15,solah:16,sixteen:16,satrah:17,seventeen:17,atharah:18,eighteen:18,unnees:19,nineteen:19,bees:20,twenty:20,pachees:25,pachis:25,tees:30,thirty:30,chalis:40,chalees:40,forty:40,pachaas:50,pachas:50,fifty:50,pachpan:55,saath:60,sixty:60,sattar:70,seventy:70,pachattar:75,assi:80,eighty:80,nabbe:90,ninety:90,dedh:1.5,dhai:2.5};
+const M={sau:100,hundred:100,hazaar:1e3,hazar:1e3,thousand:1e3,lakh:1e5};
+const ALIKE={pachaas:[50,'pachaas',25,'pachees'],pachas:[50,'pachaas',25,'pachees'],pachees:[25,'pachees',50,'pachaas'],pachis:[25,'pachees',50,'pachaas'],saat:[7,'saat',60,'saath'],saath:[60,'saath',7,'saat']};
+const EN={13:30,14:40,15:50,16:60,17:70,18:80,19:90}; for(const k in {...EN}) EN[EN[k]]=+k;
+const SHARE=/^(shares?|sher|stocks?|qty|quantity)$/, RUP=/^(rupaye|rupay|rupaiye|rupees?|rs|inr)$/, AT=/^(pe|par|per|pay|tak)$/, OF=/^(ke|ka|ki|worth|of|mein|me)$/;
+const BUY=/^(kharid\w*|khareed\w*|buy|lena|lelo|le)$/, SELL=/^(bech\w*|sell|nikal\w*)$/, ALERT=/^(batana|bata|alert|notify|batao)$/;
+function num(w,i){
+  const m=/^(₹?)([\d,]+(?:\.\d+)?)(k?)$/.exec(w[i]||'');
+  if(m){let v=+m[2].replace(/,/g,'')*(m[3]?1e3:1),len=1; if(M[w[i+1]]){v*=M[w[i+1]];len=2} return v?{v,len,rs:!!m[1],word:w[i]}:null}
+  let tot=0,cur=0,j=i;
+  for(;j<w.length;j++){const x=w[j];
+    if(Object.hasOwn(N,x)){ if((x==='do'||x==='ek')&&!(SHARE.test(w[j+1])||M[w[j+1]])) break;
+      if(cur&&cur%100&&!(cur%10===0&&cur%100>=20&&N[x]<10)) break; cur+=N[x]}
+    else if(Object.hasOwn(M,x)){ if(M[x]===100) cur=(cur||1)*100; else {tot+=(cur||1)*M[x];cur=0} }
+    else break}
+  return j>i?{v:tot+cur,len:j-i,word:w[i]}:null;
 }
-const fmt = n => '₹' + n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-function spark(c, seed) {
-  let v = 50, pts = [], r = seed;
-  for (let i = 0; i < 40; i++) { r = (r * 9301 + 49297) % 233280; v += (r / 233280 - 0.5) * 8 + c * 0.25; pts.push(v); }
-  const mn = Math.min(...pts), mx = Math.max(...pts);
-  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / 39) * 300},${52 - ((p - mn) / (mx - mn || 1)) * 46}`).join('');
-  const col = c >= 0 ? 'var(--up)' : 'var(--down)';
-  return `<svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
+function parse(raw){
+  const R=raw.trim().split(/\s+/), w=R.map(x=>x.toLowerCase().replace(/[^a-z0-9₹&.,]/g,'').replace(/[.,]+$/,''));
+  const o={raw,stocks:[],segs:[],act:null,alert:false,w}; let buf=[];
+  const push=(k,t)=>{if(buf.length)o.segs.push({t:buf.join(' ')});buf=[];o.segs.push({k,t})};
+  for(let i=0;i<w.length;){
+    let hit=0; for(let L=3;L&&!hit;L--){const a=w.slice(i,i+L).join(' ');if(i+L<=w.length&&Object.hasOwn(A,a)){o.stocks.push(A[a]);push('stock',R.slice(i,i+L).join(' '));i+=L;hit=1}}
+    if(hit)continue;
+    const n=num(w,i);
+    if(n){let j=i+n.len,r=n.rs; if(RUP.test(w[j])){r=true;j++}
+      const nx=w[j]||'',pv=w[i-1]||''; let k;
+      if(AT.test(nx)||pv==='at')k='price'; else if(OF.test(nx)&&(r||SHARE.test(w[j+1]))){k='amt';j++} else if(SHARE.test(nx))k='qty'; else if(r)k='price'; else k=o.qty==null&&o.amt==null?'qty':'price';
+      if(o[k]==null){o[k]=n.v; if(k==='qty')o.qword=n.word; push(k==='amt'?'qty':k,'');if(k==='amt'&&!SHARE.test(w[j]||''))buf.push('share');i=j;continue}
+    }
+    if(BUY.test(w[i])&&!(w[i]==='le'&&!/^(lo|lu|loon|do|lun)$/.test(w[i+1]||''))&&!o.act){let j=i+1;if(/^(lo|do|lu|lun|loon|karo|dena|lena)$/.test(w[j]||''))j++;o.act='buy';push('act',R.slice(i,j).join(' '));i=j;continue}
+    if(SELL.test(w[i])&&!o.act){let j=i+1;if(/^(lo|do|dena|karo)$/.test(w[j]||''))j++;o.act='sell';push('act',R.slice(i,j).join(' '));i=j;continue}
+    if(ALERT.test(w[i]))o.alert=true;
+    buf.push(R[i]);i++;
+  }
+  if(buf.length)o.segs.push({t:buf.join(' ')});
+  return o;
 }
-const chg = c => `<span class="ch ${c >= 0 ? 'up' : 'down'}">${c >= 0 ? '▲' : '▼'} ${Math.abs(c).toFixed(1)}% today</span>`;
-function card(html) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = html; feed.append(d); d.scrollIntoView({behavior: 'smooth', block: 'end'}); }
-function answer(raw) {
-  const t = norm(raw);
-  $('#hello')?.remove();
-  const y = document.createElement('div'); y.className = 'you'; y.textContent = raw; feed.append(y);
-  const st = findStocks(t);
-  const has = (...w) => w.some(x => t.includes(' ' + x));
-  if (st.length >= 2 || (st.length && has('vs', 'versus', 'compare', 'ya', 'or'))) {
-    const [a, b] = st;
-    if (b) return card(`<div class="ttl">${a.n} vs ${b.n}</div><div class="vs">${[a, b].map(s => `<div><div class="sub">${s.s}</div><div class="nm" style="font-size:15px">${s.n}</div><div class="px" style="font-size:20px">${fmt(s.p)}</div>${chg(s.c)}</div>`).join('')}</div><p class="say">${a.c > b.c ? a.n : b.n} is doing better today.</p><p class="demo">Demo prices</p>`);
-  }
-  if (st.length) {
-    const s = st[0];
-    return card(`<div class="row"><div><div class="nm">${s.n}</div><div class="sub">${s.s}</div></div>${chg(s.c)}</div><div class="px">${fmt(s.p)}</div>${spark(s.c, s.p | 0)}<p class="say">${s.c >= 0 ? 'Up' : 'Down'} today. Bol only finds and explains. Buying stays a tap, never voice.</p><p class="demo">Demo price</p>`);
-  }
-  for (const [k, [h, b]] of Object.entries(EXPLAIN)) if (t.includes(' ' + k)) return card(`<div class="ttl">${h}, simply</div><p>${b}</p>`);
-  const cat = has('large', 'bluechip', 'blue chip') ? 'large' : has('mid') ? 'mid' : has('small') ? 'small' : has('index', 'nifty') ? 'index' : has('tax', 'elss', '80c') ? 'tax' : null;
-  if (cat || has('fund', 'mf', 'mutual')) {
-    const c = cat || 'index', names = {large: 'Large cap', mid: 'Mid cap', small: 'Small cap', index: 'Index', tax: 'Tax saving'};
-    return card(`<div class="ttl">${names[c]} funds</div><div class="list">${FUNDS[c].map((f, i) => `<div class="row"><div><div>${f}</div><div class="sub">${['Low', 'Moderate', 'High'][(i + (c === 'small' ? 2 : c === 'mid' ? 1 : 0)) % 3]} risk</div></div><span class="ch up">${(12 + i * 1.7 + (c === 'small' ? 5 : 0)).toFixed(1)}% · 3Y</span></div>`).join('')}</div><p class="demo">Demo funds and returns, not advice</p>`);
-  }
-  if (has('portfolio', 'holding', 'mera', 'my invest')) {
-    return card(`<div class="sub">Your portfolio</div><div class="px">${fmt(184250)}</div><span class="ch up">▲ ₹2,140 (1.2%) today</span>${spark(1.2, 77)}<p class="say">Your biggest gainer today is Zomato. Your biggest drag is ITC.</p><p class="demo">Demo portfolio</p>`);
-  }
-  card(`<p>Didn't catch that. Try a stock name like “Reliance kaisa chal raha hai”, or “small cap fund dikhao”.</p>`);
+
+/* ---------- the line: your voice, then the price ---------- */
+const P=64; let pts=Array(P).fill(48),target=null,energy=0,raf=0,t0=0;
+function draw(){ $('#line').setAttribute('d',pts.map((y,i)=>(i?'L':'M')+(i/(P-1)*320).toFixed(1)+' '+y.toFixed(1)).join('')) }
+function tick(t){
+  let mv=0; energy=Math.max(.1,energy*.955);
+  for(let i=0;i<P;i++){const e=Math.sin(i/(P-1)*Math.PI),g=target?target[i]:48+e*energy*(Math.sin(i*.42+t*.009)*26+Math.sin(i*.9-t*.013)*16);
+    const d=g-pts[i];pts[i]+=d*(target?.13:.35);mv=Math.max(mv,Math.abs(d))}
+  draw(); raf=target&&mv<.1?0:requestAnimationFrame(tick);
 }
-document.querySelectorAll('.try button').forEach(b => b.onclick = () => answer(b.textContent));
-$('#f').onsubmit = e => { e.preventDefault(); const v = $('#q').value.trim(); if (v) { answer(v); $('#q').value = ''; } };
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#mic');
-if (!SR) mic.onclick = () => (live.textContent = 'Voice needs Chrome or Safari. You can type for now.');
-else {
-  const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false;
-  let on = false, last = '';
-  rec.onstart = () => { on = true; last = ''; mic.classList.add('on'); live.textContent = 'Listening…'; };
-  rec.onresult = e => { last = [...e.results].map(r => r[0].transcript).join(''); live.innerHTML = `<b>${last.replace(/</g, '')}</b>`; };
-  rec.onerror = e => { live.textContent = e.error === 'not-allowed' ? 'Allow the mic to talk to Bol.' : e.error === 'no-speech' ? "Didn't hear anything. Tap and try again." : 'Mic trouble. You can type instead.'; };
-  rec.onend = () => { on = false; mic.classList.remove('on'); if (last) { live.textContent = ''; answer(last); } };
-  mic.onclick = () => (on ? rec.stop() : rec.start());
+function go(tg){target=tg;if(still){pts=(tg||Array(P).fill(48)).slice();draw()}else if(!raf)raf=requestAnimationFrame(tick)}
+function stopLine(){cancelAnimationFrame(raf);raf=0}
+const hist={};
+function series(id){ if(hist[id])return hist[id]; const s=S[id];let r=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%233280,v=0,a=[];
+  for(let i=0;i<P;i++){r=(r*9301+49297)%233280;v+=(r/233280-.5)*.9;a.push(v)}
+  const st=a[0],en=a[P-1]; a=a.map((y,i)=>s.p*(1+((y-st)-(en-st)*i/(P-1)-s.c*(1-i/(P-1)))/100)); return hist[id]=a }
+function scale(id,extra){const a=series(id),near=extra&&Math.abs(extra/S[id].p-1)<.06?[extra]:[];const lo=Math.min(...a,...near),hi=Math.max(...a,...near);return y=>86-(y-lo)/(hi-lo||1)*74}
+function chart(id,limit){
+  const s=S[id],f=scale(id,limit); $('#chart').hidden=false; $('#sheet').classList.toggle('neg',s.c<0);
+  $('#quote').innerHTML=`<span><b>${esc(s.n)}</b><small>${esc(s.aka||'NSE')}</small></span><span><b>${inr(s.p,2)}</b><small class="${s.c<0?'dn':'up'}">${s.c<0?'−':'+'}${Math.abs(s.c)}% today</small></span>`;
+  go(series(id).map(f)); const L=$('#lim'); L.hidden=!limit;
+  if(limit){L.style.top=Math.max(4,Math.min(92,f(limit)))+'px';L.firstChild.textContent='Your price '+inr(limit)}
 }
+
+/* ---------- sheet states ---------- */
+let run=0,ord=null,edit=null,rec=null,fixing=false,last=null;
+const sheet=$('#sheet');
+function open_(hear){ if(!sheet.classList.contains('open'))last=document.activeElement; sheet.classList.add('open');sheet.inert=false;$('#home').inert=$('.bar').inert=true;sheet.classList.toggle('hear',hear);$('meta[name=theme-color]').content=hear?'#0b3a2b':'#ffffff' }
+function close_(){ run++;hush();ord=null;sheet.classList.remove('open');sheet.inert=true;$('#home').inert=$('.bar').inert=false;$('meta[name=theme-color]').content='#ffffff';setTimeout(()=>{if(!sheet.classList.contains('open'))stopLine()},500);last?.focus?.({preventScroll:true}) }
+function hush(){ if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch{}} }
+$('#x').onclick=close_; addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))close_()});
+function hearing(fix){
+  run++;hush();fixing=!!fix&&!!ord; if(!fixing)ord=null; open_(true); stopLine(); energy=.15; go(null);
+  $('#st').textContent='Listening'; $('#sent').className='sent'; $('#sent').textContent=''; $('#quote').innerHTML=''; $('#lim').hidden=true; $('#chart').hidden=false; sheet.classList.remove('neg');
+  const list=fixing?['nahi, pandrah share','market price pe karo']:SAMPLES.slice(0,4);
+  $('#mid').innerHTML=`<div class="hints"><p>${fixing?'Say only what to change':'Speak now, or tap one to play it'}</p>${list.map(s=>`<button>${esc(s)}</button>`).join('')}</div>`;
+  $('#mid').querySelectorAll('button').forEach(b=>b.onclick=()=>play(b.textContent,true));
+  $('#ft').innerHTML='';
+}
+function words(t){ const el=$('#sent'),a=t.trim().split(/\s+/).filter(Boolean),old=[...el.children]; if(!a.length)return;
+  $('#mid').innerHTML=''; energy=Math.min(1,energy+.45);
+  a.forEach((x,i)=>{if(old[i]){if(old[i].textContent!==x+' ')old[i].textContent=x+' '}else{const n=document.createElement('i');n.textContent=x+' ';el.append(n)}}); old.slice(a.length).forEach(n=>n.remove()) }
+function play(t,keep){ if(!keep||!sheet.classList.contains('hear'))hearing(false); hush(); const me=++run,a=t.split(' '); let i=0; $('#mid').innerHTML='';$('#st').textContent='Playing a sample';
+  (function nx(){ if(me!==run)return; if(i<a.length){words(a.slice(0,++i).join(' '));setTimeout(nx,still?60:250)}else setTimeout(()=>me===run&&understand(t),still?100:450)})() }
+function listen(fix){
+  hearing(fix); const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('#st').textContent='Voice needs Chrome or Safari';return}
+  const r=rec=new SR(),me=run; let txt='',alts=[],err='';
+  r.lang='en-IN';r.interimResults=true;r.maxAlternatives=4;
+  r.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript).join(' ');alts=e.results.length===1?[...e.results[0]].map(x=>x.transcript):[];words(txt)};
+  r.onerror=e=>{err=e.error};
+  r.onend=()=>{if(me!==run)return;rec=null;if(txt.trim())understand(txt,alts);else{$('#st').textContent=/not-allowed|service/.test(err)?'Mic is blocked. Allow it in browser settings':'Didn’t hear anything';$('#ft').innerHTML='<div class="act"><button class="cta" id="ag"><span>Try the mic again</span></button></div>';$('#ag').onclick=()=>listen(fix)}};
+  try{r.start()}catch{$('#st').textContent='Mic didn’t start. Close and try again'}
+}
+
+/* ---------- decide what was asked ---------- */
+function understand(raw,alts=[]){
+  run++;hush(); const p=parse(raw),low=' '+p.w.join(' ')+' ';
+  if(fixing&&ord&&!p.stocks.length){ fixing=false;
+    if(/ market /.test(low)){ord.price=null;delete ord.flags.price;ord.okp=true;return order()}
+    const said=p.price??null; 
+    if(p.qty!=null&&p.qty>=1){ord.qty=Math.floor(p.qty);delete ord.flags.qty;ord.note=''}
+    if(said!=null){ord.price=said;ord.okp=false}
+    if(p.act){ord.act=p.act;ord.said=null}
+    ord.note=p.qty==null&&said==null&&!p.act?'Didn’t catch a change. Tap a word to edit it.':ord.note; return order() }
+  fixing=false; ord=null;
+  if(p.alert&&p.stocks.length&&(p.price??p.qty)!=null) return alertView(p);
+  if(p.act||(p.stocks.length&&(p.qty!=null||p.amt!=null))) return make(p,alts);
+  const ids=p.stocks.map(x=>x[0]);
+  if(ids.length>1) return compare(raw,ids[0],ids[1]);
+  if(ids.length) return quote(raw,p.stocks[0]);
+  for(const k in EX) if(low.includes(' '+k+' ')) return answer(raw,`<p class="big" style="margin:0">${EX[k][0]}</p><p class="say">${EX[k][1]}</p>`);
+  if(/ (portfolio|holdings?|mera|meri|investment) /.test(low)){const b=Object.keys(hold).sort((a,b)=>S[b].c-S[a].c),t=totals();return answer(raw,`<p class="big" style="margin:0">${inr(Math.round(t.v))}</p><p class="say">${esc(S[b[0]].n)} is your best today. ${esc(S[b.at(-1)].n)} is your weakest.</p>`)}
+  answer(raw,'<p class="say">I didn’t get that one. Say a stock name with what you want, like “Reliance ke 5 share kharido”.</p>');
+}
+const settle=(st,small)=>{open_(false);$('#st').textContent=st;$('#sent').className='sent'+(small?' small':'');$('#mid').innerHTML='';$('#quote').innerHTML='';$('#lim').hidden=true};
+function foot(label){ $('#ft').innerHTML=`<div class="act"><button class="cta"><span>${label}</span></button></div>`; return $('#ft .cta') }
+function answer(raw,html){ settle('Answer',1);$('#sent').textContent=raw;$('#mid').innerHTML=`<div class="ans">${html}</div>`;$('#chart').hidden=true;stopLine();foot('Ask something else').onclick=()=>listen() }
+function quote(raw,ids,id=ids[0]){ settle('Answer',1);$('#sent').textContent=raw;const s=S[id];
+  $('#mid').innerHTML=`<div class="ans"><p class="say">${esc(s.w)}${hold[id]?` You hold ${hold[id]} shares.`:''}</p>${ids.length>1?`<div class="opts" style="margin:0">${ids.filter(x=>x!==id).map(x=>`<button data-i="${x}">See ${esc(S[x].n)}</button>`).join('')}</div>`:''}</div>`;
+  $('#mid').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>quote(raw,ids,b.dataset.i)); chart(id);
+  foot('Buy '+esc(s.n)).onclick=()=>make(parse((Object.keys(A).find(k=>A[k].length===1&&A[k][0]===id)||'').replace(/\b[a-z]/g,c=>c.toUpperCase())||s.n),[],id) }
+function compare(raw,a,b){ answer(raw,[a,b].map(i=>`<button class="rowb" data-i="${i}"><span><b>${esc(S[i].n)}</b><small>${esc(S[i].aka||'NSE')}</small></span><span><b>${inr(S[i].p,2)}</b><small class="${S[i].c<0?'dn':'up'}">${S[i].c<0?'−':'+'}${Math.abs(S[i].c)}% today</small></span></button>`).join('')+`<p class="say">${esc(S[S[a].c>S[b].c?a:b].n)} is doing better today. One day says little about which to own.</p>`);
+  $('#mid').querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>quote(S[x.dataset.i].n,[x.dataset.i])) }
+
+/* ---------- the sentence as a form ---------- */
+function make(p,alts,known){
+  const ids=known?[known]:p.stocks[0]||null, o=ord={kind:'order',act:p.act||(known?'buy':null),stock:ids&&ids[0],qty:p.qty!=null?Math.max(1,Math.floor(p.qty)):null,price:p.price??null,flags:{},segs:p.segs,note:''};
+  edit=null;
+  if(!ids) o.flags.stock={q:'Which stock?',opts:Object.keys(hold).map(i=>[i,S[i].n,S[i].aka||''])};
+  else if(ids.length>1) o.flags.stock={q:'Which one did you mean?',opts:ids.map(i=>[i,S[i].n,S[i].aka||inr(S[i].p,2)])};
+  if(p.amt!=null&&o.stock){const pr=o.price||S[o.stock].p;o.qty=Math.max(1,Math.floor(p.amt/pr));o.note=`${inr(p.amt)} covers ${o.qty} ${o.qty>1?'shares':'share'} at this price.`}
+  if(o.qty==null) {o.flags.qty={q:'How many shares?',opts:[[1,'1',''],[5,'5',''],[10,'10','']]}}
+  else if(p.amt==null){const l=ALIKE[p.qword];let op=l?[[l[0],l[0],l[1]],[l[2],l[2],l[3]]]:EN[o.qty]?[[o.qty,o.qty,''],[EN[o.qty],EN[o.qty],'']]:[];
+    if(l&&o.qty!==l[0])op=[];
+    for(const a of alts){const v=parse(a).qty;if(v>=1&&v!==o.qty&&!op.some(x=>x[0]===v)){if(!op.length)op.push([o.qty,o.qty,'']);if(op.length<4)op.push([v,v,''])}}
+    if(op.length>1)o.flags.qty={q:`Did you say ${op.map(x=>x[1]).join(' or ')}?`,opts:op}}
+  if(!o.act)o.flags.act={q:'Buy or sell?',opts:[['buy','Buy',''],['sell','Sell','']]};
+  const has=k=>o.segs.some(s=>s.k===k);
+  // missing parts go in before the verb, the way the sentence is spoken
+  const add=(...x)=>{const ai=o.segs.findIndex(s=>s.k==='act');ai>0?o.segs.splice(ai,0,...x):o.segs.push(...x)};
+  if(!has('act'))o.segs.push({k:'act',t:''});
+  if(!has('stock'))o.segs[0].k==='act'&&o.segs.length>1?o.segs.push({k:'stock',t:''}):o.segs.unshift({k:'stock',t:''},{t:'ke'});
+  if(!has('qty')){const i=o.segs.findIndex(s=>s.t==='hai'||s.t==='ka'||s.t==='ke');if(i>0)o.segs.splice(i,1);add({k:'qty',t:''},{t:'share'})}
+  if(!has('price'))add({k:'price',t:''});
+  order();
+}
+const label=(o,s)=>s.k==='stock'?(o.flags.stock?s.t||'kaunsa stock':(s.id===undefined&&s.t)||S[o.stock].n):s.k==='qty'?(o.qty??'kitne'):s.k==='price'?(o.price==null?'market price pe':inr(o.price)):s.k==='act'?(o.act?(o.said===undefined&&s.t)||(o.act==='buy'?'kharido':'becho'):'buy ya sell'):'';
+function check(o){
+  delete o.block; const m=o.stock&&S[o.stock];
+  if(o.price!=null&&!o.okp&&m&&!o.flags.stock&&Math.abs(o.price/m.p-1)>.15) o.flags.price={q:`${inr(o.price)} is far from today’s ${inr(m.p,2)}.`,opts:[['m','Market price',inr(m.p,2)],['k','Keep '+inr(o.price),'']]};
+  else delete o.flags.price;
+  if(Object.keys(o.flags).length||!m)return; const pr=o.price||m.p;
+  if(o.act==='sell'){const h=hold[o.stock]||0;if(o.qty>h)o.block=h?{q:`You hold ${h} shares, not ${o.qty}.`,fix:h,l:`Sell all ${h}`}:{q:`You don’t hold any ${m.n}.`}}
+  else if(o.qty*pr>cash){const n=Math.floor(cash/pr);o.block=n?{q:`You have ${inr(cash)}. That covers ${n} ${n>1?'shares':'share'}.`,fix:n,l:`Make it ${n}`}:{q:`You have ${inr(cash)}. One share costs more.`}}
+}
+function order(){
+  const o=ord; check(o); settle(''); const fk=['stock','qty','price','act'].filter(k=>o.flags[k]),al=o.kind==='alert';
+  $('#st').textContent=fk.length||o.block?'One thing to check':al?'Check your alert':'Tap any word to change it';
+  const el=$('#sent'); el.textContent='';
+  o.segs.forEach(s=>{ if(s.k){const b=document.createElement('button');b.className='tk'+(o.flags[s.k]?' q':'')+(edit===s.k?' ed':'')+(s.k==='act'&&o.act?' '+o.act:'');b.textContent=label(o,s);b.setAttribute('aria-label',`Change ${({stock:'stock',qty:'number of shares',price:'price',act:'buy or sell'})[s.k]}: ${b.textContent}`);b.onclick=()=>{edit=edit===s.k?null:s.k;order()};el.append(b,' ')}else el.append(s.t+' ')});
+  const k=edit||fk[0],mid=$('#mid'); let fl=k&&o.flags[k];
+  if(k&&(fl||k==='stock'||k==='act')){
+    fl=fl||(k==='act'?{q:'Buy or sell?',opts:[['buy','Buy',''],['sell','Sell','']]}:{q:'Pick the stock',opts:Object.keys(S).filter(i=>i!==o.stock).slice(0,6).map(i=>[i,S[i].n,S[i].aka||''])});
+    mid.innerHTML=`<div class="fix ${o.flags[k]?'q':''}"><p>${esc(fl.q)}</p><div class="opts">${fl.opts.map((x,i)=>`<button data-n="${i}">${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</button>`).join('')}</div></div>`;
+    mid.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>pick(k,fl.opts[b.dataset.n][0]));
+  } else if(k){ const isP=k==='price',cur=isP?(o.price??S[o.stock].p):o.qty;
+    mid.innerHTML=`<div class="fix"><p>${isP?(al?'Tell me when it reaches':'Your price per share'):'How many shares?'}</p><div class="step"><button aria-label="Less">−</button><input inputmode="decimal" aria-label="${isP?'Price':'Shares'}" value="${cur}"><button aria-label="More">+</button></div>${isP&&!al?'<div class="opts"><button id="mk">Use market price</button></div>':''}</div>`;
+    const [a,b]=mid.querySelectorAll('.step button'),inp=mid.querySelector('input'),st=isP?(cur>1000?5:1):1;
+    const set=v=>{v=isP?Math.round(v*20)/20:Math.floor(v);if(!(v>0))return order();if(isP){o.price=v;o.okp=false}else{o.qty=v;o.note=''}order()};
+    a.onclick=()=>set(+inp.value-st);b.onclick=()=>set(+inp.value+st);inp.onchange=()=>set(+inp.value.replace(/,/g,'')); if($('#mk'))$('#mk').onclick=()=>pick('price','m');
+  } else if(o.block){ mid.innerHTML=`<div class="fix q"><p>${esc(o.block.q)}</p>${o.block.fix?`<div class="opts"><button id="bf">${o.block.l}</button></div>`:''}</div>`; if($('#bf'))$('#bf').onclick=()=>{o.qty=o.block.fix;o.note='';order()}
+  } else mid.innerHTML=o.note?`<p style="margin-top:16px;color:var(--mid)">${esc(o.note)}</p>`:'';
+  if(o.stock&&!o.flags.stock)chart(o.stock,o.price); else {$('#chart').hidden=true;stopLine()}
+  const ok=!fk.length&&!o.block,pr=o.stock&&(o.price||S[o.stock].p),v=o.qty*pr;
+  if(al){ $('#ft').innerHTML=`<div class="act"><button class="cta" ${ok?'':'disabled'}><span>Set alert</span></button></div>`; $('#ft .cta').onclick=()=>done('Alert set',`I’ll tell you when ${S[o.stock].n} reaches ${inr(o.price)}. In this demo, no alert is really sent.`); return }
+  $('#ft').innerHTML=(ok?`<div class="sum"><span>${o.act==='buy'?'You pay':'You get'} about</span><b>${inr(v,2)}</b></div><div class="sum"><span>Cash after this</span><b>${inr(cash+(o.act==='buy'?-v:v),2)}</b></div>`:'')+
+   `<div class="act"><button class="cta ${o.act==='sell'?'sell':''}" id="hb" ${ok?'':'disabled'}><span>${ok?`Hold to ${o.act}`:fk.length?'Check the yellow word first':'Fix this first'}</span></button><button class="re" id="re" aria-label="Correct it by voice">${MIC}</button></div>`;
+  $('#re').onclick=()=>{edit=null;listen(true)}; if(ok)holdable($('#hb'),place);
+}
+function pick(k,v){ const o=ord; delete o.flags[k]; edit=null;
+  if(k==='stock'){o.stock=v;o.okp=false;o.segs.forEach(s=>{if(s.k==='stock')s.id=v})} else if(k==='qty'){o.qty=v;o.note=''} else if(k==='act'){o.act=v;o.said=null} else if(v==='m'){o.price=null}else o.okp=true;
+  order() }
+function holdable(b,fn){ let t=0; const on=()=>{if(t)return;b.classList.add('held');navigator.vibrate?.(12);t=setTimeout(()=>{t=0;navigator.vibrate?.([20,40,30]);fn()},900)},
+  off=()=>{if(!t)return;clearTimeout(t);t=0;b.classList.remove('held');b.firstChild.textContent='Keep holding';setTimeout(()=>{if(b.isConnected&&!t&&ord)b.firstChild.textContent='Hold to '+ord.act},1100)};
+  b.onpointerdown=e=>{if(e.button)return;b.setPointerCapture?.(e.pointerId);on()};b.onpointerup=b.onpointercancel=b.onblur=off;b.oncontextmenu=e=>e.preventDefault();
+  b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)on()}};b.onkeyup=off }
+function place(){ const o=ord,s=S[o.stock],buy=o.act==='buy',lim=o.price,wait=lim!=null&&(buy?lim<s.p:lim>s.p),sh=o.qty>1?'shares':'share';
+  if(wait)return done('Order is waiting',`${buy?'Buys':'Sells'} ${o.qty} ${s.n} ${sh} when the price reaches ${inr(lim)}. This is a demo, so no real order was sent.`);
+  cash+=(buy?-1:1)*o.qty*s.p; hold[o.stock]=(hold[o.stock]||0)+(buy?o.qty:-o.qty); if(!hold[o.stock])delete hold[o.stock]; home();
+  done(buy?'Bought':'Sold',`${o.qty} ${s.n} ${sh} at ${inr(s.p,2)}. This is a demo, so no real money moved.`) }
+function done(h,t){ settle('');ord=null;$('#sent').textContent='';$('#chart').hidden=true;stopLine();
+  $('#mid').innerHTML=`<svg class="tick" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 26l11 11L41 13"/></svg><p class="big">${esc(h)}</p><p class="say" style="font-size:18px;color:var(--mid)">${esc(t)}</p>`; const b=foot('Done');b.onclick=close_;b.focus({preventScroll:true}) }
+function alertView(p){ const ids=p.stocks[0]; edit=null; const v=p.price??p.qty; p.segs.forEach(s=>{if(s.k==='qty')s.k='price'});
+  ord={kind:'alert',act:'buy',stock:ids[0],qty:1,price:v,okp:true,flags:{},segs:p.segs,note:''}; if(ids.length>1)ord.flags.stock={q:'Which one did you mean?',opts:ids.map(i=>[i,S[i].n,S[i].aka||''])};
+  order() }
+
+/* alerts never move money, so skip the cash check */
+const _c=check; check=function(o){ if(o.kind==='alert'){delete o.block;return} _c(o) };
+
+/* ---------- home ---------- */
+function totals(){let v=0,y=0;for(const i in hold){const x=hold[i]*S[i].p;v+=x;y+=x/(1+S[i].c/100)}return{v,d:v-y,pc:y?(v/y-1)*100:0}}
+function home(){ const t=totals(); $('#tv').textContent=inr(Math.round(t.v)); $('#tc').className=t.d<0?'dn':'up'; $('#tc').textContent=`${t.d<0?'−':'+'}${inr(Math.abs(Math.round(t.d)))} (${Math.abs(t.pc).toFixed(1)}%) today`;
+  $('#holds').innerHTML=Object.keys(hold).map(i=>`<button class="rowb" data-i="${i}"><span><b>${esc(S[i].n)}</b><small>${hold[i]} shares</small></span><span><b>${inr(Math.round(hold[i]*S[i].p))}</b><small class="${S[i].c<0?'dn':'up'}">${S[i].c<0?'−':'+'}${Math.abs(S[i].c)}%</small></span></button>`).join('');
+  $('#holds').querySelectorAll('button').forEach(b=>b.onclick=()=>{last=b;quote(S[b.dataset.i].n,[b.dataset.i])}) }
+document.querySelectorAll('.says').forEach(d=>{d.innerHTML=SAMPLES.map(s=>`<button><span>${esc(s)}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>`).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>play(b.textContent.trim()))});
+$('#mic').onclick=()=>listen();
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';$('#q').blur();ord=null;fixing=false;understand(v)}};
+home();draw();
 </script>
 </body>
 </html>
