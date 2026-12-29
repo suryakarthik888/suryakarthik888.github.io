@@ -160,3 +160,14 @@ kbd{display:none}
 .nav{top:58%;width:66px;height:66px}#prev{left:3vw}#next{right:calc(5vw + 420px + 3vw)}
 #mhead{left:0;right:calc(5vw + 420px)}
 }
+
+/* painted portraits on the versus screen */
+#vsui .art{position:absolute;bottom:0;height:min(88%,78vh);max-width:58%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 0 rgba(42,16,18,.35));-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+#pa{left:-2%}#pb{right:-2%;transform:scaleX(-1)}
+#vsui.in #pa{animation:artl .45s cubic-bezier(.2,1.4,.4,1) backwards}
+#vsui.hit #pb{animation:artr .4s cubic-bezier(.2,1.6,.4,1)}
+#vsui b,#vsui i{z-index:2}
+@keyframes artl{from{transform:translateX(-40%);opacity:0}}
+@keyframes artr{from{transform:scaleX(-1) translateX(-30%) scale(1.12);opacity:.4}}
+@media(min-aspect-ratio:1/1){#vsui .art{height:100%;max-width:36%}#pa{left:9%}#pb{right:9%}#vsui #va{top:auto;bottom:4%}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){#vsui #va{bottom:16%}}

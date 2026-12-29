@@ -1086,6 +1086,13 @@ function shootFaces() {
     face[id] = ren.domElement.toDataURL('image/png');
     s.remove(r);
   }
+  // painted portraits replace the 3D snapshots wherever a face is shown (roster, HUD, cards)
+  for (const id in FIGHTERS) {
+    const im = new Image();
+    im.onload = () => (face[id] = im.src);
+    im.src = `art/${id}-face.jpg`;
+    new Image().src = `art/${id}.webp`; // warm the cache for the versus screen
+  }
   resize();
 }
 
@@ -1315,6 +1322,9 @@ function showVs() {
   };
   paintVs(pair[0].d.color, '#8a4a3c');
   vsCard.visible = true;
+  pair[0].hide = true;
+  $('pa').src = `art/${pair[0].d.id}.webp`;
+  $('pb').removeAttribute('src');
   $('va').textContent = pair[0].d.name.replace(' ', '\n');
   fit($('va'), vsW(), vsMax());
   $('vb').textContent = '';
@@ -1335,10 +1345,12 @@ function stepReel(dt) {
     f.yaw = -0.45;
     animate(f, dt);
     f.shadow.visible = false;
+    f.hide = true;
   });
   if (at !== R.at) {
     R.at = at;
     $('vb').textContent = R.f[at % n].d.name;
+    $('pb').src = `art/${R.f[at % n].d.id}.webp`;
     sfx('tick');
     if (u > 0.55) buzz(8);
   }
@@ -1350,6 +1362,8 @@ function land() {
   reel = null;
   pair[1] = w;
   Object.assign(w, {x: vsX(), y: 0.3, t: 0, flash: 0.12});
+  w.hide = true;
+  $('pb').src = `art/${w.d.id}.webp`;
   paintVs(pair[0].d.color, w.d.color);
   $('vb').textContent = w.d.name.replace(' ', '\n');
   fit($('vb'), vsW(), vsMax());
