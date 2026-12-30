@@ -709,7 +709,7 @@ function endSuper() {
   sup = null;
 }
 function stepSuper(dt) {
-  if (!sup) return;
+  if (!sup || cine) return; // wait for the intro card to finish before the super moves
   const s = sup, o = foe(s.f);
   s.t += dt;
   s.cd -= dt;
