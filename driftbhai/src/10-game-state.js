@@ -67,6 +67,7 @@ function setHTML(id, v) {
 /* one place decides how a frame is drawn: with bloom (composer) or straight to screen */
 function renderFrame(scene) {
   if (bloom.enabled) {
+    if (FX) FX.pre(scene);
     rp.scene = scene;
     comp.render();
   } else ren.render(scene, cam);

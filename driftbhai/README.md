@@ -30,6 +30,8 @@
 | `src/16-results.js` | Results screen and coin flight |
 | `src/17-garage-panels.js` | Garage icons, upgrade panel, drag-to-spin |
 | `src/18-garage-ui.js` | Car switching, paint/maps/settings sheets, launch |
+| `src/18b-laptop-fx.js` | Laptop only: reflections, rain/snow, image based light, beams, blur, colour grade |
+| `src/18c-laptop-city.js` | Laptop only: detailed instanced city (shops, rooms, signs, trees, people) |
 | `src/19-boot.js` | Boot, auto quality, main loop |
 
 ## Rules

@@ -18,6 +18,7 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), MAP.stars || MAP.
 if (touch) bloom.enabled = false; // phones draw straight to screen (no extra full-screen passes)
 comp.addPass(bloom);
 comp.addPass(new OutputPass());
+let FX = null; // laptop-only graphics, filled in by 18b-laptop-fx.js
 function resize() {
   const w = innerWidth,
     h = innerHeight;

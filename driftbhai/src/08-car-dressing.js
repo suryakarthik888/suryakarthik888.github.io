@@ -399,7 +399,7 @@ function trail(n, width, color) {
   const m = new THREE.Mesh(g, mat);
   m.frustumCulled = false;
   sc.add(m);
-  return {pos, g, n, k: 0, width, last: null};
+  return {pos, g, n, m, k: 0, width, last: null};
 }
 function addTrail(tr, p, dir, on) {
   if (!on) {

@@ -205,6 +205,12 @@ function sheet(kind) {
       persist();
       if (musG) musG.gain.value = SAVE.nomusic ? 0 : 0.3;
     });
+    if (!touch)
+      row('Full graphics (turn off if slow)', !SAVE.lowfx, () => {
+        SAVE.lowfx = SAVE.lowfx ? 0 : 1;
+        persist();
+        location.reload();
+      });
     if (touch)
       row('Tilt to steer', !!SAVE.tilt, () => {
         if (SAVE.tilt) {

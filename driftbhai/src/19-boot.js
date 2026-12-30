@@ -68,6 +68,15 @@ function autoQuality(rdt) {
   const fps = QA.n / QA.t;
   QA.t = 0;
   QA.n = 0;
+  if (FX) {
+    /* laptops: ignore the first seconds (shaders are still loading) and never switch off the final look */
+    QA.slow = S.t > 5 && fps < 40 ? (QA.slow || 0) + 1 : 0;
+    if (QA.slow > 1) {
+      QA.slow = 0;
+      FX.down();
+    }
+    return;
+  }
   if (fps < 48 && QA.lvl < 3) {
     QA.lvl++;
     if (QA.lvl === 1) {
@@ -98,6 +107,9 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 window.GG = {
+  get FX() {
+    return FX;
+  },
   TILT,
   ren,
   QA,
