@@ -182,3 +182,20 @@ def clean(text):
     out = [_word(t) if _script(t) else t for t in re.findall(r"\S+|\s+", text)]
     s = "".join(out)
     return re.sub(r"\b([a-z])", lambda m: m.group(1), s)
+
+
+def finish(asr, audio, code, raw, as_text):
+    """Final pass the site calls after the model. Returns (text, language code).
+    If the model picked an Indian language but most words are really English, redo the clip as English."""
+    text = clean(raw)
+    if code and code != "en":
+        words = [w for w in re.findall(r"\S+", text) if re.search(r"\w", w)]
+        latin = [w for w in words if re.match(r"^[A-Za-z][A-Za-z'’.-]*[.,?!]?$", w)]
+        if words and len(latin) / len(words) >= 0.6:
+            try:
+                en = as_text(asr(audio, lang="en")).strip()
+                if en:
+                    return clean(en), "en"
+            except Exception as e:
+                print("english redo failed:", e)
+    return text, code
