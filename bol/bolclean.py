@@ -87,7 +87,9 @@ ALIAS.update({
  "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
  # same small words in Telugu letters
  "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
- "ఓన్లీ": "only", "అప్రూవ్": "approve", "హైపనింగ్": "happening", "హ్యాపెనింగ్": "happening", "हैपनिंग": "happening", "దట్": "that", "ఫస్ట్": "first", "వీక్": "week", "లాంచ్": "launch", "సెడ్": "said", "ఇట్స్": "it's",
+ "ఓన్లీ": "only", "వీ": "we", "యా": "yeah", "మీ_": None, "ఎకార్డింగ్": "according",
+ "एकॉर्डिंग": "according", "टू": "to", "बी एस ई": "BSE", "बीएसई": "BSE", "be एस सी": "BSE", "बी एस सी": "BSE", "ज़ीरोधा": "Zerodha", "जीरोधा": "Zerodha",
+ "జీరోధా": "Zerodha", "జెరోధా": "Zerodha", "मी": "me", "గ్రో_": None, "అప్రూవ్": "approve", "హైపనింగ్": "happening", "హ్యాపెనింగ్": "happening", "हैपनिंग": "happening", "దట్": "that", "ఫస్ట్": "first", "వీక్": "week", "లాంచ్": "launch", "సెడ్": "said", "ఇట్స్": "it's",
  "ట్రై": "try", "సాల్వ్": "solve", "మేనేజర్": "manager", "యూజర్స్": "users", "యూజర్": "user", "యూజ్‌ఫుల్": "useful", "యూజ్ఫుల్": "useful",
  "పోస్ట్‌పోన్డ్": "postponed", "పోస్ట్పోన్": "postpone", "ఫీచర్": "feature", "డిజైన్": "design", "ఫోకస్": "focus",
  "डोंट": "don't", "इट": "it", "इज़": "is", "इज": "is", "प्रॉब्लम": "problem", "सॉल्व": "solve", "पोस्टपोन": "postpone",
@@ -198,8 +200,12 @@ def _sound_match(word, sc, k):
     """English word that sounds like this native-script word, or None. Strict: whole-word sound match only."""
     k = re.sub(r"(.)\1+", r"\1", k)
     sk = _skel(k)
-    if len(sk) < 3 or word in TE_STOP or word in HI_BLOCK:
+    if word in TE_STOP or word in HI_BLOCK or len(sk) < 2:
         return None
+    if len(sk) == 2:   # short words (give, talk, we...): exact sound and very common words only
+        if word in HI_STOP and word not in HI_KEEP: return None
+        hits = [(rank, w) for w, rank, ek in SOUNDS.get(sk, ()) if ek == k and rank <= 1500]
+        return min(hits)[1] if hits else None
     need = 100 if len(sk) == 3 else 90
     if word in HI_STOP and word not in HI_KEEP: need = 100
     best = None
