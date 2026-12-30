@@ -15,7 +15,7 @@ credit card debit upi payment payments transfer transaction transactions wallet 
 growth value hybrid liquid direct regular plan plans scheme schemes option options future futures margin
 order orders buy sell hold target stoploss stop limit alert alerts watchlist chart charts report reports
 risk risky safe high low average performance compare comparison difference simple total annual monthly yearly
-month months year years week weeks day days today tomorrow yesterday last next one two three
+month months year years week weeks day days today tomorrow yesterday last next one
 start stop cancel check show open close cross update app online offline phone mobile number list
 company companies business office meeting money cash price-to-earnings"""
 COMPANIES = """tata motors steel power reliance infosys tcs wipro hdfc icici sbi axis kotak bajaj finance finserv
@@ -87,7 +87,11 @@ ALIAS.update({
  "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
  # same small words in Telugu letters
  "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
- "ఓన్లీ": "only", "హావ్": "how", "వర్క్స్": "works", "వర్క్": "work", "అపార్ట్": "apart", "ఎవ్రీథింగ్": "everything",
+ "ఓన్లీ": "only", "అప్రూవ్": "approve", "హైపనింగ్": "happening", "హ్యాపెనింగ్": "happening", "हैपनिंग": "happening", "దట్": "that", "ఫస్ట్": "first", "వీక్": "week", "లాంచ్": "launch", "సెడ్": "said", "ఇట్స్": "it's",
+ "ట్రై": "try", "సాల్వ్": "solve", "మేనేజర్": "manager", "యూజర్స్": "users", "యూజర్": "user", "యూజ్‌ఫుల్": "useful", "యూజ్ఫుల్": "useful",
+ "పోస్ట్‌పోన్డ్": "postponed", "పోస్ట్పోన్": "postpone", "ఫీచర్": "feature", "డిజైన్": "design", "ఫోకస్": "focus",
+ "डोंट": "don't", "इट": "it", "इज़": "is", "इज": "is", "प्रॉब्लम": "problem", "सॉल्व": "solve", "पोस्टपोन": "postpone",
+ "फीचर": "feature", "यूज़र्स": "users", "यूज़फुल": "useful", "बट": "but", "హావ్": "how", "వర్క్స్": "works", "వర్క్": "work", "అపార్ట్": "apart", "ఎవ్రీథింగ్": "everything",
  "ఎవ్రీవన్": "everyone", "డి": "the", "వెంట్": "went", "డీసెంట్": "decent", "డీసెంట్లీ": "decently", "సమ్థింగ్": "something",
  "నథింగ్": "nothing", "ఎనీథింగ్": "anything", "ఆల్రెడీ": "already", "స్టిల్": "still", "ఎగైన్": "again", "అల్సో": "also", "ఈజీ": "easy", "డూ": "do", "ఇన్": "in", "ఇంగ్లీష్": "English", "ఇంగ్లిష్": "English", "అబౌట్": "about",
  "టుడే": "today", "టుమారో": "tomorrow", "యెస్టర్డే": "yesterday", "ఈస్": "is", "ఇస్": "is", "బీఎస్ఈ": "BSE", "బీఎస్సీ": "BSE",
@@ -95,7 +99,7 @@ ALIAS.update({
  "విల్": "will", "వాజ్": "was", "ఆర్": "are", "విత్": "with", "ఫ్రమ్": "from", "ఫర్": "for", "నాట్": "not", "ఆల్": "all", "హియర్": "here", "లెట్స్": "let's", "దేర్": "there", "నౌ": "now", "జస్ట్": "just", "వెయిట్": "wait", "గోయింగ్": "going", "వర్కింగ్": "working", "లెట్": "let", "యూ": "you", "ఆల్సో": "also",
 })
 
-TE_SUFFIX = ["లో", "కి", "కు", "ని", "ను", "గా", "తో", "ది", "లు", "లోకి", "కోసం"]
+TE_SUFFIX = ["లో", "కి", "కు", "ని", "ను", "గా", "తో", "లు", "లోకి", "కోసం"]
 
 try:
     from wordfreq import top_n_list
@@ -104,8 +108,10 @@ except Exception:
     HI_STOP = set()
 TE_STOP = set("""అని కాని కానీ కూడా ఇది అది ఏమి ఏంటి ఎంత ఉంది లేదు చేయి నేను నాకు నువ్వు మీరు మీకు వాళ్ళు అంటే పని మనం
 ఇక్కడ అక్కడ ఇప్పుడు అప్పుడు బాగా చాలా కొంచెం ఎక్కడ ఎప్పుడు ఎందుకు ఎవరు రా రండి వెళ్ళు వచ్చు ప్రతి ప్రతీ కింద కిందకి పైకి
-పూర్తి జాగ్రత్త కచ్చితం సరదా హాయి మెల్ల త్వర సరి నెమ్మది గట్టి చల్ల వెచ్చ కొత్త పాత మంచి బాగ ఎక్కువ తక్కువ తేలిక వేగం బలం అందం సులభం నిజం
+పూర్తి జాగ్రత్త కచ్చితం సరదా హాయి పట్టింది పట్టి బస్సు చేస్తే చేస్తాను చేస్తున్నాను వర్షాలు డబ్బులు కష్టం ఇష్టం ఆకలి పట్టింది మెల్ల త్వర సరి నెమ్మది గట్టి చల్ల వెచ్చ కొత్త పాత మంచి బాగ ఎక్కువ తక్కువ తేలిక వేగం బలం అందం సులభం నిజం
 ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది వంద వందలు వేలు వేల వెయ్యి లక్ష లక్షలు కోటి కోట్లు""".split())
+# real Hindi words that sound like English ones: never swap
+HI_BLOCK = set("""आई आया आए बस पाँच पांच बाज़ार बाजार फसल सब कम काम नाम दाम शाम राम हम तुम पर कर घर बार सार जान मन तन""".split())
 HI_KEEP = {"स्कूल","फ्री","बैटरी","कॉफी","कॉफ़ी","जॉब","स्लो","शेयर","फंड","मार्केट","बैंक","प्राइस","ऑफिस","फोन","टाइम","पार्टी","न्यूज़","मीटिंग"}
 
 def _script(w):
@@ -166,16 +172,60 @@ def _fmt(w):
     if w.lower() in NAMES: return w.capitalize()
     return w
 
+# Sound index of the ~8,000 most common English words (built from a pronunciation dictionary)
+SOUND_URL = "https://raw.githubusercontent.com/suryakarthik888/suryakarthik888.github.io/main/bol/en_sounds.json"
+def _load_sounds():
+    import json, os
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "en_sounds.json")
+    try:
+        if not os.path.exists(here):
+            import urllib.request
+            urllib.request.urlretrieve(SOUND_URL, here)
+        rows = json.load(open(here, encoding="utf-8"))
+    except Exception as e:
+        print("sound index not loaded:", e)
+        return {}
+    idx = {}
+    for w, rank, keys in rows:
+        if rank > 4000 and w not in CURATED: continue   # only common words, to avoid odd matches
+        if w in CURATED: rank = -1                       # our own list wins ties (market over marked)
+        for k in keys:
+            idx.setdefault(_skel(k), []).append((w, rank, k))
+    return idx
+SOUNDS = _load_sounds()
+
+def _sound_match(word, sc, k):
+    """English word that sounds like this native-script word, or None. Strict: whole-word sound match only."""
+    k = re.sub(r"(.)\1+", r"\1", k)
+    sk = _skel(k)
+    if len(sk) < 3 or word in TE_STOP or word in HI_BLOCK:
+        return None
+    need = 100 if len(sk) == 3 else 90
+    if word in HI_STOP and word not in HI_KEEP: need = 100
+    best = None
+    for w, rank, ek in SOUNDS.get(sk, ()):
+        r = fuzz.ratio(k, ek)
+        if r >= need and (best is None or (r, -rank) > (best[0], -best[1])):
+            best = (r, rank, w)
+    return best[2] if best else None
+
 @lru_cache(maxsize=20000)
 def english_for(word):
     """English spelling if this native-script word is an English word, else None."""
     if word in ALIAS: return _fmt(ALIAS[word]) if ALIAS[word] else None
     sc = _script(word)
     if not sc: return None
-    if word in TE_STOP: return None                # common native words stay
+    if word in TE_STOP or word in HI_BLOCK: return None   # common native words stay
     k = _key_native(word, sc); sk = _skel(k)
     if len(sk) < 2: return None
     best = process.extractOne(sk, SKELS, scorer=fuzz.ratio, score_cutoff=86)
+    hi_common = word in HI_STOP and word not in HI_KEEP
+    if best and len(sk) >= 3 and not hi_common:   # a strong hit in our own word list wins
+        cw, ck = max(EN_KEYS[best[0]], key=lambda c: (fuzz.ratio(k, c[1]), c[0] in CURATED))
+        if fuzz.ratio(k, ck) >= 80 and cw in CURATED and (k[:1] in "aeiou") == (ck[:1] in "aeiou"):
+            return _fmt(cw)
+    s_ = _sound_match(word, sc, k)
+    if s_: return _fmt(s_)
     if not best: return None
     cands = EN_KEYS[best[0]]
     w, ek = max(cands, key=lambda c: (fuzz.ratio(k, c[1]), c[0] in CURATED, -abs(len(c[1]) - len(k))))
