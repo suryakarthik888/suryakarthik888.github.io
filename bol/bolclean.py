@@ -87,7 +87,9 @@ ALIAS.update({
  "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
  # same small words in Telugu letters
  "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
- "ఓన్లీ": "only", "ఈజీ": "easy", "డూ": "do", "ఇన్": "in", "ఇంగ్లీష్": "English", "ఇంగ్లిష్": "English", "అబౌట్": "about",
+ "ఓన్లీ": "only", "హావ్": "how", "వర్క్స్": "works", "వర్క్": "work", "అపార్ట్": "apart", "ఎవ్రీథింగ్": "everything",
+ "ఎవ్రీవన్": "everyone", "డి": "the", "వెంట్": "went", "డీసెంట్": "decent", "డీసెంట్లీ": "decently", "సమ్థింగ్": "something",
+ "నథింగ్": "nothing", "ఎనీథింగ్": "anything", "ఆల్రెడీ": "already", "స్టిల్": "still", "ఎగైన్": "again", "అల్సో": "also", "ఈజీ": "easy", "డూ": "do", "ఇన్": "in", "ఇంగ్లీష్": "English", "ఇంగ్లిష్": "English", "అబౌట్": "about",
  "టుడే": "today", "టుమారో": "tomorrow", "యెస్టర్డే": "yesterday", "ఈస్": "is", "ఇస్": "is", "బీఎస్ఈ": "BSE", "బీఎస్సీ": "BSE",
  "ఎన్ఎస్ఈ": "NSE", "నిఫ్టీ": "Nifty", "సెన్సెక్స్": "Sensex", "యువర్": "your", "దే": "they", "హ్యావ్": "have", "హాజ్": "has",
  "విల్": "will", "వాజ్": "was", "ఆర్": "are", "విత్": "with", "ఫ్రమ్": "from", "ఫర్": "for", "నాట్": "not", "ఆల్": "all", "హియర్": "here", "లెట్స్": "let's", "దేర్": "there", "నౌ": "now", "జస్ట్": "just", "వెయిట్": "wait", "గోయింగ్": "going", "వర్కింగ్": "working", "లెట్": "let", "యూ": "you", "ఆల్సో": "also",
