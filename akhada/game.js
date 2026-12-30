@@ -1702,6 +1702,16 @@ function hud(force) {
   const t = Math.max(0, Math.ceil(G.time));
   if (hc.t !== t) $('time').textContent = hc.t = t;
 }
+// keep floating words below the health bars, pause button and combo counter
+let hudY = 0;
+addEventListener('resize', () => (hudY = 0));
+function hudTop() {
+  if (!hudY) {
+    const r = $('bpause').getBoundingClientRect(), c = $('combo').getBoundingClientRect();
+    hudY = r.bottom > 0 ? Math.max(104, r.bottom + 8, innerHeight > innerWidth ? c.bottom + 8 : 0) : 104;
+  }
+  return hudY;
+}
 function drawLabels(dt) {
   for (let i = labels.length; i--; ) {
     const l = labels[i];
@@ -1713,7 +1723,7 @@ function drawLabels(dt) {
     }
     l.at().project(cam);
     const k = Math.min(1, l.t * 9), s = l.say ? k : 1 + (1 - k) * 0.9;
-    const x = clamp(((V.x + 1) / 2) * W, l.w / 2 + 8, W - l.w / 2 - 8), y = clamp(((1 - V.y) / 2) * HH - l.h - l.rise * Math.sqrt(l.t / l.life), 104, HH - 40);
+    const x = clamp(((V.x + 1) / 2) * W, l.w / 2 + 8, W - l.w / 2 - 8), y = clamp(((1 - V.y) / 2) * HH - l.h - l.rise * Math.sqrt(l.t / l.life), hudTop(), HH - 40);
     l.e.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)})${l.say ? '' : ' rotate(-5deg)'}`;
     l.e.style.opacity = Math.min(1, (l.life - l.t) * 5);
   }

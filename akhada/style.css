@@ -204,3 +204,12 @@ kbd{display:none}
 .ls.wait::before{content:'?';position:absolute;top:0;left:50%;transform:translateX(-50%);width:84px;height:84px;border-radius:18px;border:3px dashed #fff0d24d;display:grid;place-items:center;font:400 40px/84px Gajraj,serif;color:#fff0d266}
 @media(max-height:480px){.ls.wait::before{width:56px;height:56px;line-height:56px;font-size:28px}}
 #lshare.go{margin-top:0}
+
+/* phone portrait: keep text off the fighters */
+@media(orientation:portrait) and (max-width:600px){
+#msub{display:none}
+#combo{top:calc(var(--t) + 112px);font-size:26px;-webkit-text-stroke-width:6px;height:36px}
+#tip{font-size:13px;padding:6px 11px;max-width:68vw;border-radius:10px}
+.pop{font-size:22px;-webkit-text-stroke-width:6px}.pop.f{font-size:28px;-webkit-text-stroke-width:7px}.pop.q{font-size:17px}
+.say{font-size:13px;padding:6px 10px;border-width:2px;max-width:46vw}
+}
