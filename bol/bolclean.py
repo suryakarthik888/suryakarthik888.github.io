@@ -75,6 +75,18 @@ ALIAS = {
  "लो": None,
 }
 # Telugu endings glued onto English words: ఫండ్లో = fund + లో
+# English said with an accent, written in Tamil letters (used to spot plain English speech)
+ALIAS.update({
+ "இஸ்": "is", "இட்": "it", "திஸ்": "this", "ஹவ்": "how", "பட்": "but", "யு": "you", "யூ": "you", "மை": "my",
+ "ஆல்": "all", "இன்": "in", "த": "the", "தி": "the", "ஸோ": "so", "சோ": "so", "ஷுட்": "should", "பி": "be",
+ "ஆல்சோ": "also", "மேக்": "make", "ஷ்யூர்": "sure", "ஷோர்": "sure", "ரைட்": "right", "ஆஃப்": "of", "அண்ட்": "and",
+ "வாட்": "what", "டு": "to", "சி": "see", "சீ": "see", "டெஸ்ட்": "test", "ஆக்சுவலி": "actually", "ஐ": "I",
+ "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
+ # same small words in Telugu letters
+ "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
+ "ఓన్లీ": "only", "గోయింగ్": "going", "వర్కింగ్": "working", "లెట్": "let", "యూ": "you", "ఆల్సో": "also",
+})
+
 TE_SUFFIX = ["లో", "కి", "కు", "ని", "ను", "గా", "తో", "ది", "లు"]
 
 try:
@@ -184,14 +196,45 @@ def clean(text):
     return re.sub(r"\b([a-z])", lambda m: m.group(1), s)
 
 
+SCRIPTS_ALL = [(r"[\u0C00-\u0C7F]", S.TELUGU), (r"[\u0900-\u097F]", S.DEVANAGARI), (r"[\u0B80-\u0BFF]", S.TAMIL),
+               (r"[\u0C80-\u0CFF]", S.KANNADA), (r"[\u0D00-\u0D7F]", S.MALAYALAM), (r"[\u0980-\u09FF]", S.BENGALI),
+               (r"[\u0A80-\u0AFF]", S.GUJARATI), (r"[\u0A00-\u0A7F]", S.GURMUKHI)]
+def _devoice(k):
+    # Tamil script has no voiced/unvoiced split; compare on a coarse key so all scripts line up
+    return k.translate(str.maketrans("gdbjv", "ktpcp"))
+
+def english_share(text):
+    """Share of words that are English, whatever script they came in. Uses the curated word list only."""
+    words = [w for w in re.findall(r"\S+", text) if re.search(r"\w", w)]
+    if not words: return 0.0
+    hits = 0
+    for w in words:
+        w2 = w.strip(".,?!;:\"'()…-")
+        if re.match(r"^[A-Za-z]", w2) or english_for(w2):
+            hits += 1; continue
+        sc = next((sc for rx, sc in SCRIPTS_ALL if re.search(rx, w2)), None)
+        if not sc or sc in (S.TELUGU, S.DEVANAGARI): continue
+        k = _devoice(_key_native(w2, sc)); ks = _skel(k)
+        if len(ks) < 2: continue
+        best = process.extractOne(ks, DV_SKELS, scorer=fuzz.ratio, score_cutoff=86)
+        if best and max(fuzz.ratio(k, c) for c in DV_KEYS[best[0]]) >= 62:
+            hits += 1
+    return hits / len(words)
+
+DV_KEYS = {}
+for _w in LEX:
+    for _k in _variants(_w):
+        _d = _devoice(_k)
+        DV_KEYS.setdefault(_skel(_d), []).append(_d)
+DV_SKELS = list(DV_KEYS)
+
+
 def finish(asr, audio, code, raw, as_text):
     """Final pass the site calls after the model. Returns (text, language code).
     If the model picked an Indian language but most words are really English, redo the clip as English."""
     text = clean(raw)
     if code and code != "en":
-        words = [w for w in re.findall(r"\S+", text) if re.search(r"\w", w)]
-        latin = [w for w in words if re.match(r"^[A-Za-z][A-Za-z'’.-]*[.,?!]?$", w)]
-        if words and len(latin) / len(words) >= 0.6:
+        if english_share(raw) >= 0.75:
             try:
                 en = as_text(asr(audio, lang="en")).strip()
                 if en:
