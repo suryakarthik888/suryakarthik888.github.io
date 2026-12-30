@@ -13,8 +13,8 @@ vol = modal.Volume.from_name("bol-models", create_if_missing=True)
 app = modal.App("bol")
 
 
-@app.function(image=image, gpu="T4", secrets=[modal.Secret.from_name("huggingface")],
-              volumes={"/models": vol}, scaledown_window=300, max_containers=1, timeout=900)
+@app.function(image=image, gpu="T4", secrets=[modal.Secret.from_name("huggingface-secret")],
+              volumes={"/models": vol}, scaledown_window=120, max_containers=1, timeout=900)
 @modal.concurrent(max_inputs=8)
 @modal.asgi_app()
 def ui():
