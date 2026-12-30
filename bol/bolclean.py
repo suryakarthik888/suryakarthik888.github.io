@@ -105,7 +105,18 @@ ALIAS.update({
  "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
  # same small words in Telugu letters
  "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
- "ఓన్లీ": "only", "క్రాస్": "cross", "క్రాష్": "crash", "क्रॉस": "cross", "क्रॉस_": None, "क्रैश": "crash",
+ "ఓన్లీ": "only", "స్పెసిఫిక్": "specific", "స్పెసిఫిక్గా": "specificగా", "స్పెసిఫికల్లీ": "specifically",
+ "పర్టిక్యులర్": "particular", "పర్టికులర్": "particular", "జనరల్": "general", "జనరల్లీ": "generally", "ఎస్పెషల్లీ": "especially",
+ "డెఫినెట్లీ": "definitely", "డెఫినిట్లీ": "definitely", "ప్రాబబ్లీ": "probably", "ఆబ్వియస్లీ": "obviously", "సీరియస్లీ": "seriously",
+ "లిటరల్లీ": "literally", "టోటల్లీ": "totally", "మోస్ట్లీ": "mostly", "యూజువల్లీ": "usually", "రీసెంట్లీ": "recently",
+ "ఫైనల్లీ": "finally", "పర్సనల్లీ": "personally", "హానెస్ట్లీ": "honestly", "ఇంపార్టెంట్": "important", "ఇంట్రెస్టింగ్": "interesting",
+ "డిఫరెంట్": "different", "డిఫికల్ట్": "difficult", "పాసిబుల్": "possible", "ఇంపాసిబుల్": "impossible", "అవైలబుల్": "available",
+ "నెససరీ": "necessary", "ఎగ్జాక్ట్లీ": "exactly", "ఎక్సాక్ట్లీ": "exactly", "కంప్లీట్లీ": "completely", "ఇమీడియట్లీ": "immediately",
+ "स्पेसिफिक": "specific", "स्पेसिफिकली": "specifically", "पर्टिकुलर": "particular", "जनरली": "generally", "एस्पेशली": "especially",
+ "डेफिनेटली": "definitely", "प्रोबैबली": "probably", "ऑब्वियसली": "obviously", "सीरियसली": "seriously", "लिटरली": "literally",
+ "टोटली": "totally", "मोस्टली": "mostly", "यूज़ुअली": "usually", "रीसेंटली": "recently", "फाइनली": "finally", "पर्सनली": "personally",
+ "ऑनेस्टली": "honestly", "इम्पोर्टेंट": "important", "इंटरेस्टिंग": "interesting", "डिफरेंट": "different", "डिफिकल्ट": "difficult",
+ "पॉसिबल": "possible", "इम्पॉसिबल": "impossible", "अवेलेबल": "available", "एग्ज़ैक्टली": "exactly", "कम्प्लीटली": "completely", "క్రాస్": "cross", "క్రాష్": "crash", "क्रॉस": "cross", "क्रॉस_": None, "क्रैश": "crash",
  "लॉस": "loss", "యాక్సిస్": "Axis", "ఆక్సిస్": "Axis", "पारिख": "Parikh", "పారిఖ్": "Parikh", "పరిఖ్": "Parikh",
  "రిటర్న్స్": "returns", "రిటర్న్": "return", "रिटर्न्स": "returns", "रिटर्न": "return", "ఫిఫ్టీ": "50", "फिफ्टी": "50",
  "నిఫ్టీ": "Nifty", "निफ्टी": "Nifty", "సెన్సెక్స్": "Sensex", "सेंसेक्स": "Sensex", "బ్యాంక్ నిఫ్టీ": "Bank Nifty", "बैंक निफ्टी": "Bank Nifty", "వీ": "we", "యా": "yeah", "మీ_": None, "ఎకార్డింగ్": "according",
@@ -227,7 +238,7 @@ def _sound_match(word, sc, k):
         if word in HI_STOP and word not in HI_KEEP: return None
         hits = [(rank, w) for w, rank, ek in SOUNDS.get(sk, ()) if ek == k and rank <= 1500]
         return min(hits)[1] if hits else None
-    need = 100 if len(sk) == 3 else 90
+    need = 100 if len(sk) == 3 else (85 if len(sk) >= 5 else 90)   # long words can be a little looser
     if word in HI_STOP and word not in HI_KEEP: need = 100
     best = None
     for w, rank, ek in SOUNDS.get(sk, ()):
@@ -274,6 +285,9 @@ def _word(tok):
                 e = english_for(base)
                 if e: return f"{e}{suf}"   # written the way people type it: neatగా, fundలో
     return english_for(tok) or tok
+
+# the model sometimes adds invisible joiners inside words: match with and without them
+ALIAS = {k.replace("\u200c", "").replace("\u200d", ""): v for k, v in ALIAS.items()} | ALIAS
 
 # Letters spelled out one by one (ఎస్ బి ఐ, एस बी आई, హెచ్‌డీఎఫ్‌సీ) -> the abbreviation
 LETTERS = {
