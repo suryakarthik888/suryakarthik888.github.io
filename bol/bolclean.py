@@ -54,6 +54,7 @@ ALIAS = {
  # Telugu
  "లో_": None,
  # everyday English said in Telugu speech
+ "డోంట్ నో": "don't know", "ఐ డోంట్": "I don't", "డోంట్": "don't", "టు": "to", "లైక్": "like", "క్యాష్": "cash",
  "వాట్": "what", "షుడ్": "should", "బి": "be", "డన్": "done", "ఫీల్": "feel", "ఐడియల్స్": "ideally", "ఐడియల్లీ": "ideally",
  "ఐడియల్": "ideal", "ఓకే": "okay", "సో": "so", "బట్": "but", "ఆర్": "or", "వై": "why", "హౌ": "how", "వెన్": "when",
  "ఇఫ్": "if", "బికాజ్": "because", "యాక్చువల్లీ": "actually", "బేసికల్లీ": "basically", "రియల్లీ": "really", "మేబీ": "maybe",
