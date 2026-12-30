@@ -36,6 +36,9 @@ traffic signal bus metro auto cab driver parking petrol diesel bike car scooter 
 rent owner flat apartment room bed fan light current power cut water tank
 salary hike bonus increment promotion manager boss client company startup interview resume offer letter joining
 notice period wfh remote hybrid shift
+neat slow fast quick quickly clean simple simply easy easily perfect perfectly fine normal normally smooth smoothly
+correct correctly proper properly exact exactly direct directly full fully late early fresh cool crazy different special
+casual formal total totally clear clearly strong weak basic basically nicely silent silently heavy light cheap costly
 what should would could done feel ideal ideally actually basically literally exactly really maybe sure because
 better worth idea plan decide decision suggest suggestion option options confused doubt tension"""
 CURATED = set(FIN.split()) | set(COMPANIES.split()) | set(EVERYDAY.split())
@@ -84,13 +87,13 @@ ALIAS.update({
  "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
  # same small words in Telugu letters
  "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
- "ఓన్లీ": "only", "డూ": "do", "ఇన్": "in", "ఇంగ్లీష్": "English", "ఇంగ్లిష్": "English", "అబౌట్": "about",
+ "ఓన్లీ": "only", "ఈజీ": "easy", "డూ": "do", "ఇన్": "in", "ఇంగ్లీష్": "English", "ఇంగ్లిష్": "English", "అబౌట్": "about",
  "టుడే": "today", "టుమారో": "tomorrow", "యెస్టర్డే": "yesterday", "ఈస్": "is", "ఇస్": "is", "బీఎస్ఈ": "BSE", "బీఎస్సీ": "BSE",
  "ఎన్ఎస్ఈ": "NSE", "నిఫ్టీ": "Nifty", "సెన్సెక్స్": "Sensex", "యువర్": "your", "దే": "they", "హ్యావ్": "have", "హాజ్": "has",
  "విల్": "will", "వాజ్": "was", "ఆర్": "are", "విత్": "with", "ఫ్రమ్": "from", "ఫర్": "for", "నాట్": "not", "ఆల్": "all", "హియర్": "here", "లెట్స్": "let's", "దేర్": "there", "నౌ": "now", "జస్ట్": "just", "వెయిట్": "wait", "గోయింగ్": "going", "వర్కింగ్": "working", "లెట్": "let", "యూ": "you", "ఆల్సో": "also",
 })
 
-TE_SUFFIX = ["లో", "కి", "కు", "ని", "ను", "గా", "తో", "ది", "లు"]
+TE_SUFFIX = ["లో", "కి", "కు", "ని", "ను", "గా", "తో", "ది", "లు", "లోకి", "కోసం"]
 
 try:
     from wordfreq import top_n_list
@@ -99,6 +102,7 @@ except Exception:
     HI_STOP = set()
 TE_STOP = set("""అని కాని కానీ కూడా ఇది అది ఏమి ఏంటి ఎంత ఉంది లేదు చేయి నేను నాకు నువ్వు మీరు మీకు వాళ్ళు అంటే పని మనం
 ఇక్కడ అక్కడ ఇప్పుడు అప్పుడు బాగా చాలా కొంచెం ఎక్కడ ఎప్పుడు ఎందుకు ఎవరు రా రండి వెళ్ళు వచ్చు ప్రతి ప్రతీ కింద కిందకి పైకి
+పూర్తి జాగ్రత్త కచ్చితం సరదా హాయి మెల్ల త్వర సరి నెమ్మది గట్టి చల్ల వెచ్చ కొత్త పాత మంచి బాగ ఎక్కువ తక్కువ తేలిక వేగం బలం అందం సులభం నిజం
 ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది వంద వందలు వేలు వేల వెయ్యి లక్ష లక్షలు కోటి కోట్లు""".split())
 HI_KEEP = {"स्कूल","फ्री","बैटरी","कॉफी","कॉफ़ी","जॉब","स्लो","शेयर","फंड","मार्केट","बैंक","प्राइस","ऑफिस","फोन","टाइम","पार्टी","न्यूज़","मीटिंग"}
 
@@ -184,11 +188,12 @@ def english_for(word):
 
 def _word(tok):
     if _script(tok) == S.TELUGU and tok not in ALIAS:   # English word + glued Telugu ending: ఫండ్లో = fund లో
-        for suf in TE_SUFFIX:
+        for suf in sorted(TE_SUFFIX, key=len, reverse=True):
             base = tok[: -len(suf)]
-            if tok.endswith(suf) and len(base) > 1 and (base in ALIAS or len(_skel(_key_native(base, S.TELUGU))) >= 3):
+            sk = len(_skel(_key_native(base, S.TELUGU))) if len(base) > 1 else 0
+            if tok.endswith(suf) and len(base) > 1 and (base in ALIAS or sk >= 3 or (suf == "గా" and sk >= 2)):
                 e = english_for(base)
-                if e: return f"{e} {suf}"
+                if e: return f"{e}{suf}"   # written the way people type it: neatగా, fundలో
     return english_for(tok) or tok
 
 def clean(text):
