@@ -2155,7 +2155,9 @@ async function boot() {
   if (/[?&]local=1/.test(location.search)) window.AK = {ON, get G() { return G; }, get mode() { return mode; }, get sup() { return sup; }};
   lobbyRoster();
   {
-    const m = /[?&]fight=([A-Z0-9]{4,8})/i.exec(location.search);
+    // Online friend mode is switched off for launch (not yet tested on real phones). Flip to true to bring it back.
+    const ONLINE_ON = false;
+    const m = ONLINE_ON && /[?&]fight=([A-Z0-9]{4,8})/i.exec(location.search);
     if (m) openOnline(false, m[1].toUpperCase());
   }
   if (location.hash === '#lab') window.LAB = {step, render: () => ren.render(sc, cam), startMatch, toStep, get G() { return G; }, get mode() { return mode; }, get sup() { return sup; }, FIGHTERS, set(a, b, l) { sel = a; rival = b; lvl = l; }, press, attack, ren};
