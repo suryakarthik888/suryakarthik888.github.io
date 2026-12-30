@@ -17,10 +17,26 @@ order orders buy sell hold target stoploss stop limit alert alerts watchlist cha
 risk risky safe high low average performance compare comparison difference simple total annual monthly yearly
 month months year years week weeks day days today tomorrow yesterday last next one
 start stop cancel check show open close cross update app online offline phone mobile number list
-company companies business office meeting money cash price-to-earnings"""
-COMPANIES = """tata motors steel power reliance infosys tcs wipro hdfc icici sbi axis kotak bajaj finance finserv
-adani ports enterprises maruti suzuki mahindra airtel bharti itc hul hindustan unilever asian paints titan
-nestle zomato swiggy paytm nykaa lic ongc ntpc coal india vedanta jio groww zerodha upstox"""
+company companies business office meeting money cash
+ipo ipos demat trading intraday delivery futures options call put strike expiry premium margin leverage
+holdings holding returns absolute annualised annualized xirr cagr nav aum elss etf etfs reit reits bond bonds
+gsec debenture dividend bonus split buyback rights listing allotment subscription oversubscribed grey gmp
+circuit upper lower high low week candle chart volume breakout support resistance trend bull bullish bear bearish
+rally crash correction recovery volatility volatile portfolio rebalance diversify diversification allocation
+redeem redemption withdraw withdrawal deposit invest investment lumpsum lump sum swp stp mandate autopay kyc pan
+nominee folio statement capital gains tax ltcg stcg tds itr refund insurance term health premium policy claim
+loan emi interest rate repo inflation gdp budget rbi sebi nse bse nifty sensex banknifty finnifty midcap smallcap largecap
+index fund funds mutual equity debt hybrid liquid flexi flexicap multicap value growth direct regular plan
+stock stocks share shares market price target stoploss stop loss order limit gtt bracket sell buy hold exit entry
+profit loss pnl unrealised realised gain gains"""
+COMPANIES = """tata motors steel power consumer reliance infosys tcs wipro hdfc icici sbi axis kotak bajaj finance finserv
+adani ports enterprises green maruti suzuki mahindra airtel bharti itc hul hindustan unilever asian paints titan
+nestle zomato eternal swiggy paytm nykaa lic ongc ntpc coal india vedanta jio groww zerodha upstox dhan angel
+larsen toubro ultratech cement grasim hindalco cipla reddy divis apollo hospitals eicher hero motocorp britannia
+indusind bpcl shriram trent bel hal irctc irfc pidilite havells dlf godrej ola suzlon yes idfc baroda pnb canara
+sun pharma pharmaceutical tech hcl techm motilal oswal nippon mirae parag parikh quant uti dsp edelweiss navi
+prudential birla aditya avenue supermarts dmart polycab dixon zydus lupin aurobindo tvs ashok leyland bosch
+mrf ambuja acc jsw vodafone idea indigo interglobe ather mamaearth policybazaar delhivery"""
 EVERYDAY = """office meeting phone mobile laptop computer internet email message video photo time late early bus train
 ticket flight hotel room rent bill doctor hospital medicine school college class exam result job work boss team project
 deadline leave holiday weekend party movie song music game match cricket news update order delivery food restaurant coffee
@@ -48,9 +64,11 @@ try:
 except Exception:
     BIG = set()
 LEX = sorted(CURATED | BIG)
-UPPER = {"sip","sips","emi","nav","aum","ipo","ipos","fd","fds","rd","ppf","epf","nps","elss","upi","tcs","hdfc",
+UPPER = {"ipo","ipos","nav","aum","elss","etf","etfs","reit","reits","gsec","gmp","swp","stp","kyc","pan","ltcg","stcg",
+         "tds","itr","emi","rbi","sebi","nse","bse","gdp","xirr","cagr","pnl","gtt","hcl","dsp","uti","bel","hal","irctc",
+         "irfc","bpcl","dlf","pnb","tvs","mrf","acc","jsw","dmart","techm","sip","sips","emi","nav","aum","ipo","ipos","fd","fds","rd","ppf","epf","nps","elss","upi","tcs","hdfc",
          "icici","sbi","itc","hul","lic","ongc","ntpc","pe"}
-NAMES = set(COMPANIES.split()) - {"steel","power","finance","ports","enterprises","paints","coal"}
+NAMES = (set(COMPANIES.split()) | {"nifty","sensex","larsen","toubro","parikh"}) - {"steel","power","finance","ports","enterprises","paints","coal"}
 
 # Exact spellings the model writes for very short words (fuzzy matching is unsafe for these)
 ALIAS = {
@@ -87,7 +105,10 @@ ALIAS.update({
  "வி": "we", "ஆர்": "are", "வாஸ்": "was", "கேன்": "can", "வில்": "will", "டோன்ட்": "don't", "நோ": "know",
  # same small words in Telugu letters
  "ఈజ్": "is", "దిస్": "this", "ద": "the", "ఆన్": "on", "అండ్": "and", "ఆఫ్": "of", "మై": "my", "సీ": "see",
- "ఓన్లీ": "only", "వీ": "we", "యా": "yeah", "మీ_": None, "ఎకార్డింగ్": "according",
+ "ఓన్లీ": "only", "క్రాస్": "cross", "క్రాష్": "crash", "क्रॉस": "cross", "क्रॉस_": None, "क्रैश": "crash",
+ "लॉस": "loss", "యాక్సిస్": "Axis", "ఆక్సిస్": "Axis", "पारिख": "Parikh", "పారిఖ్": "Parikh", "పరిఖ్": "Parikh",
+ "రిటర్న్స్": "returns", "రిటర్న్": "return", "रिटर्न्स": "returns", "रिटर्न": "return", "ఫిఫ్టీ": "50", "फिफ्टी": "50",
+ "నిఫ్టీ": "Nifty", "निफ्टी": "Nifty", "సెన్సెక్స్": "Sensex", "सेंसेक्स": "Sensex", "బ్యాంక్ నిఫ్టీ": "Bank Nifty", "बैंक निफ्टी": "Bank Nifty", "వీ": "we", "యా": "yeah", "మీ_": None, "ఎకార్డింగ్": "according",
  "एकॉर्डिंग": "according", "टू": "to", "बी एस ई": "BSE", "बीएसई": "BSE", "be एस सी": "BSE", "बी एस सी": "BSE", "ज़ीरोधा": "Zerodha", "जीरोधा": "Zerodha",
  "జీరోధా": "Zerodha", "జెరోధా": "Zerodha", "मी": "me", "గ్రో_": None, "అప్రూవ్": "approve", "హైపనింగ్": "happening", "హ్యాపెనింగ్": "happening", "हैपनिंग": "happening", "దట్": "that", "ఫస్ట్": "first", "వీక్": "week", "లాంచ్": "launch", "సెడ్": "said", "ఇట్స్": "it's",
  "ట్రై": "try", "సాల్వ్": "solve", "మేనేజర్": "manager", "యూజర్స్": "users", "యూజర్": "user", "యూజ్‌ఫుల్": "useful", "యూజ్ఫుల్": "useful",
@@ -113,7 +134,7 @@ TE_STOP = set("""అని కాని కానీ కూడా ఇది అ�
 పూర్తి జాగ్రత్త కచ్చితం సరదా హాయి పట్టింది పట్టి బస్సు చేస్తే చేస్తాను చేస్తున్నాను వర్షాలు డబ్బులు కష్టం ఇష్టం ఆకలి పట్టింది మెల్ల త్వర సరి నెమ్మది గట్టి చల్ల వెచ్చ కొత్త పాత మంచి బాగ ఎక్కువ తక్కువ తేలిక వేగం బలం అందం సులభం నిజం
 ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది వంద వందలు వేలు వేల వెయ్యి లక్ష లక్షలు కోటి కోట్లు""".split())
 # real Hindi words that sound like English ones: never swap
-HI_BLOCK = set("""आई आया आए बस पाँच पांच बाज़ार बाजार फसल सब कम काम नाम दाम शाम राम हम तुम पर कर घर बार सार जान मन तन""".split())
+HI_BLOCK = set("""बारिश लगाऊँ लगाऊं लगाना लगा आई आया आए बस पाँच पांच बाज़ार बाजार फसल सब कम काम नाम दाम शाम राम हम तुम पर कर घर बार सार जान मन तन""".split())
 HI_KEEP = {"स्कूल","फ्री","बैटरी","कॉफी","कॉफ़ी","जॉब","स्लो","शेयर","फंड","मार्केट","बैंक","प्राइस","ऑफिस","फोन","टाइम","पार्टी","न्यूज़","मीटिंग"}
 
 def _script(w):
@@ -254,7 +275,55 @@ def _word(tok):
                 if e: return f"{e}{suf}"   # written the way people type it: neatగా, fundలో
     return english_for(tok) or tok
 
+# Letters spelled out one by one (ఎస్ బి ఐ, एस बी आई, హెచ్‌డీఎఫ్‌సీ) -> the abbreviation
+LETTERS = {
+ "ఏ":"A","ఎ":"A","బీ":"B","బి":"B","సీ":"C","సి":"C","డీ":"D","డి":"D","ఈ":"E","ఇ":"E","ఎఫ్":"F","జీ":"G","జి":"G",
+ "హెచ్":"H","ఎచ్":"H","ఐ":"I","జే":"J","కే":"K","ఎల్":"L","ఎం":"M","ఎమ్":"M","ఎన్":"N","ఓ":"O","పీ":"P","పి":"P",
+ "క్యూ":"Q","ఆర్":"R","ఎస్":"S","టీ":"T","టి":"T","యూ":"U","యు":"U","వీ":"V","వి":"V","డబ్ల్యూ":"W","డబ్ల్యు":"W",
+ "ఎక్స్":"X","వై":"Y","జెడ్":"Z",
+ "ए":"A","बी":"B","सी":"C","डी":"D","ई":"E","एफ":"F","जी":"G","एच":"H","आई":"I","जे":"J","के":"K","एल":"L",
+ "एम":"M","एन":"N","ओ":"O","पी":"P","क्यू":"Q","आर":"R","एस":"S","टी":"T","यू":"U","वी":"V","डब्ल्यू":"W",
+ "एक्स":"X","वाई":"Y","ज़ेड":"Z","जेड":"Z",
+}
+ACRO = set("""SBI HDFC ICICI TCS ITC HUL LIC ONGC NTPC NSE BSE IPO NAV SIP EMI KYC PAN ELSS ETF RBI SEBI PE EPS ROE ROCE CAGR
+XIRR AUM LTCG STCG TDS ITR GST UPI FD RD PPF EPF NPS HCL DSP UTI BEL HAL IRCTC IRFC BPCL DLF PNB TVS MRF ACC JSW GDP
+CEO MF FII DII SWP STP GTT IDFC LT AI EV REIT NBFC PSU MRP OTP ATM ID IFSC NEFT RTGS IMPS PIN CIBIL""".split())
+ACRO_FIX = {"BSC": "BSE", "NSC": "NSE", "BC": "BSE"}
+_LET_KEYS = sorted(LETTERS, key=len, reverse=True)
+
+def _spell(tok):
+    """Split a joined token like హెచ్డీఎఫ్సీ into letters, or None."""
+    out, i = "", 0
+    while i < len(tok):
+        for k in _LET_KEYS:
+            if tok.startswith(k, i):
+                out += LETTERS[k]; i += len(k); break
+        else:
+            return None
+    return out
+
+def _acronyms(text):
+    text = text.replace("\u200c", "").replace("\u200d", "")
+    toks = text.split(" ")
+    out, i = [], 0
+    while i < len(toks):
+        # spaced letters: ఎస్ బి ఐ
+        j, letters = i, ""
+        while j < len(toks) and toks[j] in LETTERS:
+            letters += LETTERS[toks[j]]; j += 1
+        cand = ACRO_FIX.get(letters, letters)
+        if j - i >= 2 and cand in ACRO:
+            out.append(cand); i = j; continue
+        # joined letters: ఎస్బీఐ, हडीएफसी
+        sp = _spell(toks[i]) if len(toks[i]) > 2 else None
+        cand = ACRO_FIX.get(sp, sp) if sp else None
+        if cand and len(cand) >= 2 and cand in ACRO:
+            out.append(cand); i += 1; continue
+        out.append(toks[i]); i += 1
+    return " ".join(out).replace("ఎఫ్ అండ్ ఓ", "F&O").replace("एफ एंड ओ", "F&O").replace("F and O", "F&O")
+
 def clean(text):
+    text = _acronyms(text)
     for k, v in ALIAS.items():                     # multi-word aliases (एस आई पी → SIP)
         if v and " " in k: text = text.replace(k, v)
     out = [_word(t) if _script(t) else t for t in re.findall(r"\S+|\s+", text)]
