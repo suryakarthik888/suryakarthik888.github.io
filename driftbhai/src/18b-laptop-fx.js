@@ -214,7 +214,7 @@ varying vec3 vWP;uniform sampler2D mTex;uniform mat4 mMat;uniform float mY,mK,mT
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
 vec2 drop(vec2 p){vec2 id=floor(p),f=fract(p)-.5,o=vec2(0.);float r=h21(id),t=fract(mT*1.3+r*7.);
- vec2 c=f-(vec2(h21(id+3.1),h21(id+7.7))-.5)*.5;float d=length(c),w=sin((d-t*.45)*48.)*smoothstep(.09,.0,abs(d-t*.45))*(1.-t);
+ vec2 c=f-(vec2(h21(id+3.1),h21(id+7.7))-.5)*.5;float d=length(c),w=sin((d-t*.45)*48.)*(1.-smoothstep(.0,.09,abs(d-t*.45)))*(1.-t);
  return d>.001?c/d*w:o;}`
         )
         .replace(
@@ -233,7 +233,7 @@ roughnessFactor=mix(.55,.24,pud);`
  vec4 pr=mMat*vec4(vWP.x,mY,vWP.z,1.);vec2 uv=pr.xy/pr.w;
  ${
    rain
-     ? `vec2 rp=(drop(vWP.xz*1.6)+drop(vWP.xz*2.7+9.))*pud*smoothstep(38.,6.,far);
+     ? `vec2 rp=(drop(vWP.xz*1.6)+drop(vWP.xz*2.7+9.))*pud*(1.-smoothstep(6.,38.,far));
  vec2 jit=(vec2(vn(vWP.xz*9.),vn(vWP.xz*9.+31.))-.5)*(1.-pud)*.03;
  uv+=rp*.014+jit;float sp=mix(.05,.004,pud);`
      : `float sp=.012;`
@@ -241,7 +241,7 @@ roughnessFactor=mix(.55,.24,pud);`
  vec3 rc=vec3(0.);float ws=0.;
  for(int i=0;i<7;i++){float a=float(i)/6.*2.-1.;float w=1.-a*a*.7;vec2 o=vec2(a*sp*.18,a*sp);rc+=min(texture2D(mTex,clamp(uv+o,.002,.998)).rgb,vec3(6.))*w;ws+=w;}
  rc/=ws;
- float near=smoothstep(2.4,.6,abs(vWP.y-mY));
+ float near=1.-smoothstep(.6,2.4,abs(vWP.y-mY));
  float k=mK*near*${rain ? 'mix(.34,.92,pud)*mix(.3,1.,fr)' : 'mix(.16,.5,fr)'};
  outgoingLight=outgoingLight*${rain ? 'mix(.82,.5,pud)' : '1.'}+rc*k;
  ${rain ? 'outgoingLight+=vec3(.5,.6,.8)*max(0.,rp.x+rp.y)*.1;' : ''}
@@ -311,13 +311,13 @@ void main(){
  float r=${wet ? '.0065+d*.00075' : '(.02+off.w*.03)'};
  vec3 up=${wet ? 'tr' : 'dir*(r*2.)+tr*.6'};
  vec3 w=p+side*position.x*r-up*position.y;
- q=position.xy;a=smoothstep(${wet ? '1.2,4.' : '1.,3.'},d)*smoothstep(23.,14.,d);
+ q=position.xy;a=smoothstep(${wet ? '1.2,4.' : '1.,3.'},d)*(1.-smoothstep(14.,23.,d));
  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
         fragmentShader: `varying vec2 q;varying float a;void main(){float x=1.-abs(q.x);float y=q.y;
  ${
    wet
      ? 'float k=x*sin(y*3.1416)*a*.3;gl_FragColor=vec4(vec3(.62,.72,.95)*k,1.);'
-     : 'float k=smoothstep(1.,.35,length(vec2(q.x,y*2.-1.)))*a*.9;gl_FragColor=vec4(vec3(.92,.96,1.),k);'
+     : 'float k=(1.-smoothstep(.35,1.,length(vec2(q.x,y*2.-1.))))*a*.9;gl_FragColor=vec4(vec3(.92,.96,1.),k);'
  }}`
       })
     );
@@ -342,8 +342,8 @@ p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
 #endif
 p=modelMatrix*p;w=p.xyz;n=normalize(mat3(modelMatrix)*nn);y=uv.y;gl_Position=projectionMatrix*viewMatrix*p;}`,
       fragmentShader: `uniform vec3 c;uniform float k,t,fd;varying vec3 n,w;varying float y;
-void main(){vec3 V=cameraPosition-w;float d=length(V);V/=d;float e=pow(clamp(abs(dot(normalize(n),V)),0.,1.),2.2);
- float f=pow(y,1.7);float m=.8+.2*sin(w.y*1.7+w.x*.8+t*1.2)*sin(w.z*.9-t*.7);
+void main(){vec3 V=cameraPosition-w;float d=max(length(V),1e-3);V/=d;float e=pow(clamp(abs(dot(normalize(n),V)),0.,1.),2.2);
+ float f=pow(clamp(y,0.,1.),1.7);float m=.8+.2*sin(w.y*1.7+w.x*.8+t*1.2)*sin(w.z*.9-t*.7);
  gl_FragColor=vec4(c*k*e*f*m*exp(-d*fd*1.6)*smoothstep(1.5,7.,d),1.);}`
     });
   if (MAP.lamps && dark) {
@@ -413,6 +413,21 @@ void main(){vec2 d=u-vec2(.5,.52);float r=length(d*vec2(asp,1.));vec3 c=texture2
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`
   });
   comp.addPass(grade);
+
+  /* ---------- safety net: some graphics chips turn a tiny maths slip into a broken pixel, and bloom
+     would spread it into a big black box. This cleans the picture before bloom sees it ---------- */
+  const guard = new ShaderPass({
+    uniforms: {tDiffuse: {value: null}},
+    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `uniform sampler2D tDiffuse;varying vec2 u;
+bool bad(vec3 c){uvec3 b=floatBitsToUint(c)&uvec3(0x7f800000u);return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u;}
+void main(){vec3 c=texture2D(tDiffuse,u).rgb;
+ if(bad(c)){vec2 px=2./vec2(textureSize(tDiffuse,0));vec3 s=vec3(0.);float n=0.;
+  for(int i=0;i<8;i++){float a=float(i)*.7854;vec3 q=texture2D(tDiffuse,u+vec2(cos(a),sin(a))*px*(i%2==0?1.:2.5)).rgb;if(!bad(q)){s+=q;n+=1.;}}
+  c=n>0.?s/n:vec3(0.);}
+ gl_FragColor=vec4(clamp(c,0.,60.),1.);}`
+  });
+  comp.insertPass(guard, 1);
 
   /* ---------- per frame ---------- */
   const prev = new THREE.Vector3(),
