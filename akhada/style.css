@@ -213,3 +213,13 @@ kbd{display:none}
 .pop{font-size:22px;-webkit-text-stroke-width:6px}.pop.f{font-size:28px;-webkit-text-stroke-width:7px}.pop.q{font-size:17px}
 .say{font-size:13px;padding:6px 10px;border-width:2px;max-width:46vw}
 }
+/* short phone screens (in-app browsers): compact fighter card so the fighter gets room */
+@media(orientation:portrait) and (max-height:760px) and (max-width:600px){
+.sheet{padding:14px 16px calc(var(--b) + 14px)}
+.sheet h2{font-size:30px;margin:4px 0 9px}
+#mline{font-size:14px;margin:0 0 8px}
+#msup{padding:7px 12px;margin-bottom:9px}
+#roster{gap:5px;margin-bottom:9px}#roster button{border-radius:10px;border-width:2px}
+.seg{margin:-40px auto 8px}.seg button{height:32px;font-size:14px}
+.go{min-height:50px}
+}
