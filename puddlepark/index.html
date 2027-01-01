@@ -52,12 +52,13 @@ body:has(#start) #ui,body:has(#start) #title,body:has(#start) #stars,body:has(#s
 <p id="tip">Walk up to the pigs to chat with them 🐷</p></div></div>
 <div id="title">Puddle Park</div>
 <div id="stars">🌸 0</div>
-<div id="hint">Arrow keys: walk · Space: jump and splash · T: oink<br>Walk up to a pig to chat</div>
+<div id="hint">Arrow keys: walk · Space: jump · T: oink · S: sleep<br>Walk up to a pig to chat</div>
 <div id="bubbles"></div><div id="fade" style="position:fixed;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:800">🌙 Good night... ☀️</div>
 <div id="talk"><div id="talkQ"></div><div id="talkBtns"><button id="tA"></button><button id="tB"></button></div></div>
-<div id="ui"><button id="bSpray" aria-label="Jump">💦</button><button id="bTrump" aria-label="Oink">🐽</button><button id="bSky" aria-label="Change weather">🌦️</button></div>
+<div id="ui"><button id="bSpray" aria-label="Jump">💦</button><button id="bTrump" aria-label="Oink">🐽</button><button id="bSleep" aria-label="Sleep">😴</button><button id="bSky" aria-label="Change weather">🌦️</button></div>
 <style>
 #bTrump{background:#ff8fb8!important}
+#bSleep{background:#5b6ee1}
 #bubbles{position:fixed;inset:0;pointer-events:none;z-index:2}
 .bub{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:18px;padding:8px 14px 9px;box-shadow:0 6px 18px rgba(0,0,0,.18);text-align:center;white-space:nowrap;transition:opacity .25s;opacity:0}
 .bub::after{content:'';position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
@@ -781,7 +782,7 @@ function dayUpdate(dt) {
 }
 function bedtime() { herd.forEach((h, i) => { if (buddy && buddy.pig === h) buddy = null; if (chat && chat.pig === h) { talkEl.style.display = 'none'; chat = null; } releaseSlot(h); h.sleep = false; h.state = 'bed'; h.target = barnSpots[i].clone(); h.bedYaw = rnd() * 6;
   setTimeout(() => { SND.oink(h.pitch, h.p); if (i < 2) say(h, pigTalk(), ['It\'s getting dark! Bedtime! 🌙', 'Time to sleep in the barn!'][i], 3); }, i * 700); }); }
-function wakeUp() { E.sleep = false; E.bedT = 0; if (DAY.woke) return; DAY.woke = true; setTimeout(() => DAY.woke = false, 5000); herd.forEach((h, i) => { h.sleep = false; h.state = 'wander'; h.target = wanderPoint(h); h.timer = 4 + rnd() * 4; setTimeout(() => { SND.oink(h.pitch, h.p); if (i < 2) say(h, pigTalk(), ['Good morning! ☀️', 'Breakfast time!'][i], 2.5); }, 800 + i * 600); }); E.sleep = false; SND.yay(); }
+function wakeUp() { E.sleep = false; E.bedT = 0; E.hinted = false; if (DAY.woke) return; DAY.woke = true; setTimeout(() => DAY.woke = false, 5000); herd.forEach((h, i) => { h.sleep = false; h.state = 'wander'; h.target = wanderPoint(h); h.timer = 4 + rnd() * 4; setTimeout(() => { SND.oink(h.pitch, h.p); if (i < 2) say(h, pigTalk(), ['Good morning! ☀️', 'Breakfast time!'][i], 2.5); }, 800 + i * 600); }); E.sleep = false; SND.yay(); }
 function skipToMorning() { if (DAY.skip) return; DAY.skip = true; const f = document.getElementById('fade'); f.style.opacity = 1;
   setTimeout(() => { DAY.t = 0.01; E.sleep = false; E.bedT = 0; f.style.opacity = 0; }, 1600); setTimeout(() => { DAY.skip = false; }, 3000); }
 // stars, moon, fireflies
@@ -823,7 +824,7 @@ composer.addPass(new OutputPass());
 
 // ---------- input ----------
 const keys = {};
-addEventListener('keydown', e => { if (!started) return; keys[e.code] = true; if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyT' || e.code === 'Enter') doOink(); if (chat && (e.code === 'Digit1' || e.code === 'KeyY')) answer(true); if (chat && (e.code === 'Digit2' || e.code === 'KeyN')) answer(false); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (!started) return; keys[e.code] = true; if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyT' || e.code === 'Enter') doOink(); if (e.code === 'KeyS' || e.code === 'KeyZ') doSleep(); if (chat && (e.code === 'Digit1' || e.code === 'KeyY')) answer(true); if (chat && (e.code === 'Digit2' || e.code === 'KeyN')) answer(false); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', e => {
@@ -831,7 +832,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (ray.intersectObject(E.g, true).length) { doOink(); return; }
   const h = ray.intersectObjects([ground, mudMesh]); if (h.length) { E.target = h[0].point.clone(); E.slot = null; }
 });
-function doJump() { if (!started || E.air) return; E.vy = 7; E.air = true; SND.boing(); if (buddy && buddy.act === 'hop') { buddy.hops++; say(E, 'Hop!', ['One!', 'Two!', 'Three!'][Math.min(buddy.hops, 3) - 1], 1.2); } }
+function doJump() { if (!started || E.air) return; if (E.sleep) { E.sleep = false; say(E, 'Oink!', 'I\'m awake! 😊', 1.8); return; } E.vy = 7; E.air = true; SND.boing(); if (buddy && buddy.act === 'hop') { buddy.hops++; say(E, 'Hop!', ['One!', 'Two!', 'Three!'][Math.min(buddy.hops, 3) - 1], 1.2); } }
 function doOink() { if (!started || E.talkT > 0.3) return; SND.oink(1); for (const b of butterflies) b.scare = 2;
   if (DAY.night > 0.5) { say(E, 'Oink...', 'Good night, everyone! 🌙', 2); return; }
   const near = herd.filter(h => ['wander', 'eat', 'mud', 'swim'].includes(h.state)).sort((a, b) => a.p.distanceTo(E.p) - b.p.distanceTo(E.p))[0];
@@ -839,6 +840,12 @@ function doOink() { if (!started || E.talkT > 0.3) return; SND.oink(1); for (con
   if (near && near.p.distanceTo(E.p) < 9 && !chat && !buddy) { releaseSlot(near); setTimeout(() => { near.cool = 0; near.state = 'wander'; near.target = V3(E.p.x + Math.sin(E.yaw) * 2, 0, E.p.z + Math.cos(E.yaw) * 2); }, 500); } }
 document.getElementById('bSpray').onclick = doJump;
 document.getElementById('bTrump').onclick = doOink;
+document.getElementById('bSleep').onclick = doSleep;
+function doSleep() { if (!started || E.air || E.sleep) return; E.target = null; E.v = 0; E.roll = 0;
+  const bedtime = DAY.phase === 'night' || DAY.phase === 'dusk';
+  if (bedtime && inBarn(E.p.x, E.p.z)) { say(E, 'Oink...', 'Good night, everyone! 🌙', 2.5); SND.grunt(1, null, 1); E.sleep = true; setTimeout(() => { herd.filter(h => h.sleep).slice(0, 2).forEach((h, i) => setTimeout(() => { SND.grunt(h.pitch * 0.8, h.p, 1); say(h, 'Zzz...', 'Good night, ' + myName + '! 💤', 2.5); }, i * 600)); }, 900); setTimeout(() => { if (E.sleep) skipToMorning(); }, 3800); }
+  else if (bedtime) { say(E, 'Zzz...', 'Sleeping under the stars... 💤', 2.5); E.sleep = true; setTimeout(() => { const h = herd[0]; say(h, 'Oink!', 'Come inside the barn to sleep, ' + myName + '!', 3); SND.oink(h.pitch, h.p); }, 1500); }
+  else { say(E, 'Zzz...', 'Just a little nap... 💤', 2.5); E.sleep = true; SND.grunt(0.85, null, 1); } }
 document.getElementById('bSky').onclick = () => { setMode(W.mode + 1); SND.boing(); };
 
 // ---------- game state ----------
@@ -892,7 +899,7 @@ function wanderPoint(P) { const a = rnd() * 6.28, r = 3 + rnd() * 10; return V3(
 function releaseSlot(P) { if (P.slot) { P.slot.taken = null; P.slot = null; } }
 let lastIdle = 0;
 function updateHerd(dt, t) {
-  if (DAY.phase === 'night' && !DAY.skip && started) { const inside = inBarn(E.p.x, E.p.z); if (inside && E.v < 0.3) { E.bedT = (E.bedT || 0) + dt; if (E.bedT > 1.5) E.sleep = true; if (E.bedT > 4) { E.bedT = 0; skipToMorning(); } } else E.bedT = 0;
+  if (DAY.phase === 'night' && !DAY.skip && started) { const inside = inBarn(E.p.x, E.p.z); if (inside && !E.sleep && E.v < 0.3) { E.bedT = (E.bedT || 0) + dt; if (E.bedT > 3 && !E.hinted) { E.hinted = true; const h = herd.find(h => h.sleep) || herd[0]; say(h, 'Oink...', 'Press 😴 to sleep, ' + myName + '!', 4); } } else E.bedT = 0;
     if (!inside && rnd() < dt * 0.15) { const h = herd[Math.floor(rnd() * herd.length)]; if (h.sleep) say(h, 'Oink?', 'Come to bed, ' + myName + '! 🌙', 2.5); } }
   const raining = W.r > 0.4 && DAY.night < 0.3;
   if (raining && !W.sheltering) { W.sheltering = true; herd.forEach((h, i) => { if (buddy && buddy.pig === h) buddy = null; if (chat && chat.pig === h) { talkEl.style.display = 'none'; chat = null; } releaseSlot(h); h.state = 'shelter'; h.target = barnSpots[i].clone(); setTimeout(() => { SND.squeal(h.pitch, h.p); if (i < 3) say(h, 'OINK OINK!', ['Run! It\'s raining! ☔', 'To the barn!', 'Come inside, piggy!'][i], 2.2); }, i * 800); }); }
@@ -984,7 +991,7 @@ function frame() {
 
   // player movement
   let ix = 0, iz = 0;
-  if (keys.ArrowUp || keys.KeyW) iz -= 1; if (keys.ArrowDown || keys.KeyS) iz += 1; if (keys.ArrowLeft || keys.KeyA) ix -= 1; if (keys.ArrowRight || keys.KeyD) ix += 1;
+  if (keys.ArrowUp || keys.KeyW) iz -= 1; if (keys.ArrowDown) iz += 1; if (keys.ArrowLeft || keys.KeyA) ix -= 1; if (keys.ArrowRight || keys.KeyD) ix += 1;
   fwd.set(Math.sin(camYaw), 0, Math.cos(camYaw)); const right = tmp.set(-fwd.z, 0, fwd.x);
   const want = tmp2.set(0, 0, 0).addScaledVector(fwd, -iz).addScaledVector(right, ix);
   if (want.lengthSq() > 0) { E.target = null; if (E.slot) { E.slot.taken = null; E.slot = null; } }
@@ -1006,6 +1013,7 @@ function frame() {
   E.still = (st.inMud && E.v < 0.4 && !E.air && !hasInput && E.rollCool <= 0) ? E.still + dt : 0;
   if (E.still > 1.5 && E.roll <= 0) { E.still = 0; E.rollCool = 5; E.roll = 1.6; SND.mud(); setTimeout(() => SND.oink(1), 500); }
   if (buddy && buddy.act === 'nap' && buddy.tree && Math.hypot(E.p.x - buddy.tree.x, E.p.z - buddy.tree.z) < 4 && E.v < 0.3 && !hasInput) E.sleep = true;
+  if (E.sleep) { E.snoreT = (E.snoreT || 2) - dt; if (E.snoreT < 0) { E.snoreT = 3 + rnd() * 2; SND.grunt(0.8, null, 1); say(E, 'Zzz...', '💤', 1.8); } }
   uEle.value.copy(E.p);
   placeBubble(E, 3.3 * E.scale);
 
