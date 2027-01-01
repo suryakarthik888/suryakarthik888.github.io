@@ -336,7 +336,7 @@ const barnMeshes = []; let barnFade = 1;
 }
 // hay bales
 const hayMat = new THREE.MeshStandardMaterial({map: hayTex, roughness: 1});
-for (const [x, z, round, ry] of [[-31.5, -23, 1, 0.3], [-33, -21, 1, 1.2], [-17, -24, 0, 0.1], [-16.5, -22.6, 0, 0.5], [-16.8, -23.3, 0, 0.2, 1]]) {
+for (const [x, z, round, ry] of [[-32.2, -32, 1, 0.3], [-32.4, -29.6, 1, 1.2], [-15.8, -32.5, 0, 0.1], [-15.9, -30.6, 0, 0.5]]) {
   const m = round ? new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.3, 28), hayMat) : new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.9), hayMat);
   if (round) m.rotation.z = Math.PI / 2; m.rotation.y = ry; m.position.set(x, height(x, z) + (round ? 0.85 : 0.4), z); m.castShadow = m.receiveShadow = true; scene.add(m);
   walls.push([x - 0.9, x + 0.9, z - 0.9, z + 0.9]);
@@ -781,9 +781,9 @@ function dayUpdate(dt) {
 }
 function bedtime() { herd.forEach((h, i) => { if (buddy && buddy.pig === h) buddy = null; if (chat && chat.pig === h) { talkEl.style.display = 'none'; chat = null; } releaseSlot(h); h.sleep = false; h.state = 'bed'; h.target = barnSpots[i].clone(); h.bedYaw = rnd() * 6;
   setTimeout(() => { SND.oink(h.pitch, h.p); if (i < 2) say(h, pigTalk(), ['It\'s getting dark! Bedtime! 🌙', 'Time to sleep in the barn!'][i], 3); }, i * 700); }); }
-function wakeUp() { if (DAY.woke) return; DAY.woke = true; setTimeout(() => DAY.woke = false, 5000); herd.forEach((h, i) => { h.sleep = false; h.state = 'wander'; h.target = wanderPoint(h); h.timer = 4 + rnd() * 4; setTimeout(() => { SND.oink(h.pitch, h.p); if (i < 2) say(h, pigTalk(), ['Good morning! ☀️', 'Breakfast time!'][i], 2.5); }, 800 + i * 600); }); E.sleep = false; SND.yay(); }
+function wakeUp() { E.sleep = false; E.bedT = 0; if (DAY.woke) return; DAY.woke = true; setTimeout(() => DAY.woke = false, 5000); herd.forEach((h, i) => { h.sleep = false; h.state = 'wander'; h.target = wanderPoint(h); h.timer = 4 + rnd() * 4; setTimeout(() => { SND.oink(h.pitch, h.p); if (i < 2) say(h, pigTalk(), ['Good morning! ☀️', 'Breakfast time!'][i], 2.5); }, 800 + i * 600); }); E.sleep = false; SND.yay(); }
 function skipToMorning() { if (DAY.skip) return; DAY.skip = true; const f = document.getElementById('fade'); f.style.opacity = 1;
-  setTimeout(() => { const L = DAY.len; DAY.t = L.day + L.dusk + L.night; f.style.opacity = 0; DAY.skip = false; }, 1600); }
+  setTimeout(() => { DAY.t = 0.01; E.sleep = false; E.bedT = 0; f.style.opacity = 0; }, 1600); setTimeout(() => { DAY.skip = false; }, 3000); }
 // stars, moon, fireflies
 const stars = (() => { const n = 900, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, e = Math.asin(0.08 + rnd() * 0.92), r = 380; pos.set([Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false})); scene.add(m); return m; })();
@@ -860,10 +860,12 @@ function routeGoal(p, target) {
   const a = inBarn(p.x, p.z), b = inBarn(target.x, target.z); if (a === b) return target;
   if (a) { // inside, heading out: line up with the door, then walk out
     if (Math.abs(p.x - BARN.x) < 2 && p.z > FRONT_Z - 3.2) return V3(BARN.x, 0, FRONT_Z + 3); return V3(BARN.x, 0, FRONT_Z - 2.2); }
-  const inCone = p.z > FRONT_Z - 0.2 && Math.abs(p.x - BARN.x) < 1.6 + (p.z - FRONT_Z) * 0.9;
+  const inCone = p.z > FRONT_Z - 0.2 && Math.abs(p.x - BARN.x) < 1.8 + (p.z - FRONT_Z) * 0.5;
   if (inCone) return V3(clamp(target.x, BARN.x - 1.5, BARN.x + 1.5), 0, Math.min(target.z, FRONT_Z - 2.2));
-  if (p.z < FRONT_Z + 1.5) { const side = p.x < BARN.x ? -1 : 1; return V3(BARN.x + side * (BW / 2 + 2.2), 0, FRONT_Z + 2.5); } // go round a front corner
-  return V3(BARN.x, 0, FRONT_Z + 2.5);
+  if (p.z >= FRONT_Z + 0.6) return V3(BARN.x, 0, FRONT_Z + 1.8);          // in front: straight to the doorway
+  const side = p.x < BARN.x ? -1 : 1;                                        // beside or behind: round the side first
+  if (Math.abs(p.x - BARN.x) < BW / 2 + 2) return V3(BARN.x + side * (BW / 2 + 3), 0, p.z);
+  return V3(BARN.x + side * (BW / 2 + 3), 0, FRONT_Z + 2.5);
 }
 function blocked(x, z, r) { for (const [x0, x1, z0, z1] of walls) if (x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) return true; return Math.hypot(x, z) > FENCE_R - 1.5; }
 function steer(P, target, speed, dt) {
@@ -881,7 +883,7 @@ function steer(P, target, speed, dt) {
   // stuck check: if we barely moved, detour for a moment; give up after a few tries
   P.chk = (P.chk || 0) - dt; if (P.chk <= 0) { P.chk = 0.7; if (P.last && P.last.distanceTo(P.p) < 0.25 * Math.max(speed, 1)) { P.avoid = 1; P.side = -(P.side || 1); P.stuckN = (P.stuckN || 0) + 1; } else P.stuckN = 0; P.last = P.p.clone(); }
   if (P.avoid > 0) { P.avoid -= dt; ty += (P.side || 1) * 1.3; }
-  if (P.stuckN > 4) { P.stuckN = 0; P.v = 0; return true; }
+  if (P.stuckN > 4) { P.stuckN = 0; if (d < 2.5) { P.v = 0; return true; } P.avoid = 1.6; P.side = Math.random() < 0.5 ? 1 : -1; }
   let dd = ty - P.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); P.yaw += dd * (1 - Math.exp(-6 * dt));
   P.v = damp(P.v, speed * clamp(d / 1.5, 0.3, 1), 4, dt); P.p.x += Math.sin(P.yaw) * P.v * dt; P.p.z += Math.cos(P.yaw) * P.v * dt; return false;
 }
@@ -890,7 +892,7 @@ function wanderPoint(P) { const a = rnd() * 6.28, r = 3 + rnd() * 10; return V3(
 function releaseSlot(P) { if (P.slot) { P.slot.taken = null; P.slot = null; } }
 let lastIdle = 0;
 function updateHerd(dt, t) {
-  if (DAY.night > 0.6 && started) { const inside = inBarn(E.p.x, E.p.z); if (inside && E.v < 0.3) { E.bedT = (E.bedT || 0) + dt; if (E.bedT > 1.5) E.sleep = true; if (E.bedT > 4) { E.bedT = 0; skipToMorning(); } } else E.bedT = 0;
+  if (DAY.phase === 'night' && !DAY.skip && started) { const inside = inBarn(E.p.x, E.p.z); if (inside && E.v < 0.3) { E.bedT = (E.bedT || 0) + dt; if (E.bedT > 1.5) E.sleep = true; if (E.bedT > 4) { E.bedT = 0; skipToMorning(); } } else E.bedT = 0;
     if (!inside && rnd() < dt * 0.15) { const h = herd[Math.floor(rnd() * herd.length)]; if (h.sleep) say(h, 'Oink?', 'Come to bed, ' + myName + '! 🌙', 2.5); } }
   const raining = W.r > 0.4 && DAY.night < 0.3;
   if (raining && !W.sheltering) { W.sheltering = true; herd.forEach((h, i) => { if (buddy && buddy.pig === h) buddy = null; if (chat && chat.pig === h) { talkEl.style.display = 'none'; chat = null; } releaseSlot(h); h.state = 'shelter'; h.target = barnSpots[i].clone(); setTimeout(() => { SND.squeal(h.pitch, h.p); if (i < 3) say(h, 'OINK OINK!', ['Run! It\'s raining! ☔', 'To the barn!', 'Come inside, piggy!'][i], 2.2); }, i * 800); }); }
