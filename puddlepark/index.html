@@ -8,12 +8,28 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8ec9ff;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas{display:block;outline:none}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 40%,#fff6d8 0,#ffd3e6 45%,#b9e2ff 100%);z-index:5;transition:opacity .6s}
-#start h1{margin:0;font-size:clamp(48px,8vw,96px);color:#5a3d9a;letter-spacing:.01em;text-shadow:0 6px 0 #fff,0 10px 24px rgba(90,61,154,.25)}
-#start p{margin:0;font-size:22px;color:#6b5a8e}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;transition:opacity .7s;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,210,0) 35%,rgba(60,30,20,.45) 100%)}
+#book{position:relative;width:min(560px,92vw);padding:34px 40px 30px;background:#fff8e7;border-radius:28px;box-shadow:0 0 0 8px #e7c98f,0 0 0 14px #a8743e,0 30px 60px rgba(40,20,10,.45);text-align:center;animation:rise .9s cubic-bezier(.2,.9,.3,1.2) both}
+#book::before{content:'';position:absolute;inset:10px;border:2px dashed #e2c591;border-radius:20px;pointer-events:none}
+@keyframes rise{from{transform:translateY(40px) scale(.92);opacity:0}}
+#sign{position:absolute;left:50%;top:-58px;transform:translateX(-50%) rotate(-2deg);background:#b86b3a;padding:12px 34px 10px;border-radius:14px;box-shadow:0 6px 0 #7a3f1c,inset 0 -4px 0 rgba(0,0,0,.15);white-space:nowrap}
+#sign::before,#sign::after{content:"";position:absolute;top:100%;width:10px;height:26px;background:#7a3f1c}
+#sign::before{left:30px}#sign::after{right:30px}
+#start h1{margin:0;font-size:clamp(40px,6vw,64px);color:#fff4d6;letter-spacing:.01em;text-shadow:0 4px 0 #7a3f1c;font-weight:800}
+#start .sub{margin:52px 0 18px;font-size:22px;color:#8a5a2b;font-weight:700}
+#start label{display:block;font-size:18px;font-weight:800;color:#6b3f1c;margin:10px 0 8px}
+#swatches{display:flex;gap:12px;justify-content:center;margin-bottom:8px}
+#swatches button{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #e2c591,0 4px 0 rgba(0,0,0,.15);cursor:pointer;transition:transform .12s}
+#swatches button[aria-pressed=true]{transform:scale(1.2);box-shadow:0 0 0 4px #6b3f1c,0 4px 0 rgba(0,0,0,.2)}
+#pname{font:inherit;font-size:26px;font-weight:800;color:#d6457f;text-align:center;width:240px;padding:8px 14px;border-radius:16px;border:3px solid #e2c591;background:#fff;outline:none}
+#pname:focus{border-color:#ff5fa2}
+#play{margin-top:22px;font:inherit;font-size:36px;font-weight:800;padding:14px 60px;border-radius:999px;border:0;background:#ff5fa2;color:#fff;box-shadow:0 9px 0 #c23c79;cursor:pointer;animation:bob 1.6s ease-in-out infinite}
+#play:active{transform:translateY(8px);box-shadow:0 2px 0 #c23c79}
+#tip{margin-top:16px;font-size:15px;color:#a07a52;font-weight:700}
 #play{font:inherit;font-size:40px;font-weight:800;padding:18px 64px;border-radius:999px;border:0;background:#ff5fa2;color:#fff;box-shadow:0 10px 0 #c23c79;cursor:pointer;animation:bob 1.6s ease-in-out infinite}
 #play:active{transform:translateY(8px);box-shadow:0 2px 0 #c23c79}
 @keyframes bob{50%{transform:translateY(-8px)}}
+body:has(#start) #ui,body:has(#start) #title,body:has(#start) #stars,body:has(#start) #hint{opacity:0}
 #ui{position:fixed;right:22px;bottom:22px;display:flex;gap:16px;z-index:3}
 #ui button{width:96px;height:96px;border-radius:50%;border:5px solid #fff;font-size:44px;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .08s}
 #ui button:active{transform:translateY(6px) scale(.96)}
@@ -27,7 +43,13 @@ canvas{display:block;outline:none}
 </script>
 </head>
 <body>
-<div id="start"><h1>Puddle Park</h1><p>a little piggy on a big muddy farm</p><button id="play">Play</button></div>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<div id="start"><div id="book"><div id="sign"><h1>Puddle Park</h1></div>
+<p class="sub">Welcome to the muddiest farm in town!</p>
+<label>Pick your piggy's scarf</label><div id="swatches"></div>
+<label for="pname">Your piggy's name</label><input id="pname" maxlength="12" value="Pinky" autocomplete="off">
+<br><button id="play">Let's play!</button>
+<p id="tip">Walk up to the pigs to chat with them 🐷</p></div></div>
 <div id="title">Puddle Park</div>
 <div id="stars">🌸 0</div>
 <div id="hint">Arrow keys: walk · Space: jump and splash · T: oink<br>Walk up to a pig to chat</div>
@@ -580,7 +602,7 @@ function makePig({scale = 1, col = 0xffb0c4, spots = false, scarf = null, pitch 
     const sh = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({color: 0xffffff})); sh.position.set(0.045, 0.055, 0.18); eg.add(sh); eyes.push(eg); }
   for (const s of [-1, 1]) { const ch = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), new THREE.MeshBasicMaterial({color: 0xff6f9c, transparent: true, opacity: 0.45})); ch.scale.set(1, 0.6, 0.4); ch.position.set(0.47 * s, -0.1, 0.52); headG.add(ch); }
   const smile = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.022, 8, 20, Math.PI), black); smile.rotation.z = Math.PI; smile.position.set(0, -0.4, 0.7); headG.add(smile);
-  if (scarf) { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 12, 32), new THREE.MeshPhysicalMaterial({color: scarf, roughness: 0.6, sheen: 1})); sc.position.set(0, 1.35, 1.05); sc.rotation.x = Math.PI / 2 - 0.55; rig.add(sc);
+  if (scarf) { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 12, 32), new THREE.MeshPhysicalMaterial({color: scarf, roughness: 0.6, sheen: 1})); sc.position.set(0, 1.35, 1.05); sc.rotation.x = Math.PI / 2 - 0.55; rig.add(sc); P.scarfMat = sc.material;
     const knot = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.45, 12), sc.material); knot.position.set(0.3, 1.0, 1.35); knot.rotation.set(0.3, 0, 0.5); rig.add(knot); }
   const legs = [];
   for (const [x, z] of [[-0.45, 0.9], [0.45, 0.9], [-0.45, -0.9], [0.45, -0.9]]) { const pv = new THREE.Group(); pv.position.set(x, 0.72, z); rig.add(pv);
@@ -772,7 +794,7 @@ composer.addPass(new OutputPass());
 
 // ---------- input ----------
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyT' || e.code === 'Enter') doOink(); if (chat && (e.code === 'Digit1' || e.code === 'KeyY')) answer(true); if (chat && (e.code === 'Digit2' || e.code === 'KeyN')) answer(false); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', e => { if (!started) return; keys[e.code] = true; if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyT' || e.code === 'Enter') doOink(); if (chat && (e.code === 'Digit1' || e.code === 'KeyY')) answer(true); if (chat && (e.code === 'Digit2' || e.code === 'KeyN')) answer(false); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', e => {
@@ -800,13 +822,35 @@ E.onLand = (inPond, inMud, gy) => {
 };
 
 // ---------- NPC brains ----------
+// path into / out of the barn: around to the front, then straight through the door
+const FRONT_Z = BARN.y + BD / 2;
+function routeGoal(p, target) {
+  const a = inBarn(p.x, p.z), b = inBarn(target.x, target.z); if (a === b) return target;
+  if (a) { // inside, heading out: line up with the door, then walk out
+    if (Math.abs(p.x - BARN.x) < 2 && p.z > FRONT_Z - 3.2) return V3(BARN.x, 0, FRONT_Z + 3); return V3(BARN.x, 0, FRONT_Z - 2.2); }
+  const inCone = p.z > FRONT_Z - 0.2 && Math.abs(p.x - BARN.x) < 1.6 + (p.z - FRONT_Z) * 0.9;
+  if (inCone) return V3(clamp(target.x, BARN.x - 1.5, BARN.x + 1.5), 0, Math.min(target.z, FRONT_Z - 2.2));
+  if (p.z < FRONT_Z + 1.5) { const side = p.x < BARN.x ? -1 : 1; return V3(BARN.x + side * (BW / 2 + 2.2), 0, FRONT_Z + 2.5); } // go round a front corner
+  return V3(BARN.x, 0, FRONT_Z + 2.5);
+}
+function blocked(x, z, r) { for (const [x0, x1, z0, z1] of walls) if (x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) return true; return Math.hypot(x, z) > FENCE_R - 1.5; }
 function steer(P, target, speed, dt) {
   // route through the barn door when going in or out
-  let goal = target; const a = inBarn(P.p.x, P.p.z), b = inBarn(target.x, target.z);
-  if (a !== b) { const door = a ? DOOR_IN : DOOR_OUT; if (Math.hypot(P.p.x - door.x, P.p.z - door.z) > 0.8) goal = door; else goal = a ? DOOR_OUT : DOOR_IN; }
+  const goal = routeGoal(P.p, target);
   const dx = goal.x - P.p.x, dz = goal.z - P.p.z, d = Math.hypot(dx, dz);
-  if (d < 0.5 && goal === target) { P.v = damp(P.v, 0, 8, dt); return true; }
-  const ty = Math.atan2(dx, dz); let dd = ty - P.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); P.yaw += dd * (1 - Math.exp(-6 * dt));
+  if (d < 0.5 + P.scale * 0.3 && goal === target) { P.v = damp(P.v, 0, 8, dt); P.stuckN = 0; return true; }
+  let ty = Math.atan2(dx, dz);
+  // look ahead: if something is in the way, swing around it
+  const look = 0.9 + P.scale * 1.2, r = 0.55 * P.scale;
+  if (blocked(P.p.x + Math.sin(ty) * look, P.p.z + Math.cos(ty) * look, r)) {
+    if (!P.side) P.side = (Math.random() < 0.5 ? 1 : -1);
+    for (let k = 1; k <= 6; k++) { const t2 = ty + P.side * k * 0.45; if (!blocked(P.p.x + Math.sin(t2) * look, P.p.z + Math.cos(t2) * look, r)) { ty = t2; break; } }
+  } else if (P.avoid <= 0) P.side = 0;
+  // stuck check: if we barely moved, detour for a moment; give up after a few tries
+  P.chk = (P.chk || 0) - dt; if (P.chk <= 0) { P.chk = 0.7; if (P.last && P.last.distanceTo(P.p) < 0.25 * Math.max(speed, 1)) { P.avoid = 1; P.side = -(P.side || 1); P.stuckN = (P.stuckN || 0) + 1; } else P.stuckN = 0; P.last = P.p.clone(); }
+  if (P.avoid > 0) { P.avoid -= dt; ty += (P.side || 1) * 1.3; }
+  if (P.stuckN > 4) { P.stuckN = 0; P.v = 0; return true; }
+  let dd = ty - P.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); P.yaw += dd * (1 - Math.exp(-6 * dt));
   P.v = damp(P.v, speed * clamp(d / 1.5, 0.3, 1), 4, dt); P.p.x += Math.sin(P.yaw) * P.v * dt; P.p.z += Math.cos(P.yaw) * P.v * dt; return false;
 }
 function faceTo(P, yaw, dt) { let d = yaw - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-6 * dt)); }
@@ -839,7 +883,8 @@ function updateHerd(dt, t) {
     if (P.voiceT < 0 && P.state !== 'shelter' && P.state !== 'flee') { P.voiceT = 8 + rnd() * 10; if (rnd() < 0.7) SND.grunt(P.pitch, P.p); else SND.oink(P.pitch, P.p); if (rnd() < 0.35 && P.state !== 'chat' && dE < 18 && t - lastIdle > 4 && !chat) { lastIdle = t; say(P, pigTalk(), IDLE[Math.floor(rnd() * IDLE.length)], 2.6); } }
     if (P.v > 3.2 && rnd() < dt * 0.08 && P.state !== 'shelter') SND.squeal(P.pitch, P.p);
     // keep apart from each other and from the player
-    for (const Q of herd) if (Q !== P) { const dx = P.p.x - Q.p.x, dz = P.p.z - Q.p.z, d = Math.hypot(dx, dz), m = (P.scale + Q.scale) * 1.1; if (d < m && d > 0.001) { P.p.x += dx / d * (m - d) * 0.5; P.p.z += dz / d * (m - d) * 0.5; } }
+    const nearDoor = Math.abs(P.p.x - BARN.x) < 4 && Math.abs(P.p.z - FRONT_Z) < 3;
+    for (const Q of herd) if (Q !== P) { const dx = P.p.x - Q.p.x, dz = P.p.z - Q.p.z, d = Math.hypot(dx, dz), m = (P.scale + Q.scale) * (nearDoor ? 0.7 : 1.1); if (d < m && d > 0.001) { P.p.x += dx / d * (m - d) * 0.5; P.p.z += dz / d * (m - d) * 0.5; } }
     { const dx = P.p.x - E.p.x, dz = P.p.z - E.p.z, d = Math.hypot(dx, dz), m = (P.scale + E.scale) * 0.95; if (d < m && d > 0.001) { P.p.x += dx / d * (m - d); P.p.z += dz / d * (m - d); } }
     collide(P.p, 0.9 * P.scale);
     animPig(P, dt, t);
@@ -891,7 +936,7 @@ function frame() {
   fwd.set(Math.sin(camYaw), 0, Math.cos(camYaw)); const right = tmp.set(-fwd.z, 0, fwd.x);
   const want = tmp2.set(0, 0, 0).addScaledVector(fwd, -iz).addScaledVector(right, ix);
   if (want.lengthSq() > 0) { E.target = null; if (E.slot) { E.slot.taken = null; E.slot = null; } }
-  else if (E.target) { want.set(E.target.x - E.p.x, 0, E.target.z - E.p.z); if (want.length() < 0.6) { E.target = null; want.set(0, 0, 0); } else if (inBarn(E.p.x, E.p.z) !== inBarn(E.target.x, E.target.z)) { const door = inBarn(E.p.x, E.p.z) ? DOOR_IN : DOOR_OUT; if (Math.hypot(E.p.x - door.x, E.p.z - door.z) > 0.8) want.set(door.x - E.p.x, 0, door.z - E.p.z); } }
+  else if (E.target) { want.set(E.target.x - E.p.x, 0, E.target.z - E.p.z); if (want.length() < 0.6) { E.target = null; want.set(0, 0, 0); } else { const g = routeGoal(E.p, E.target); if (g !== E.target) want.set(g.x - E.p.x, 0, g.z - E.p.z); } }
   const moving = want.lengthSq() > 0.001 && started && E.roll <= 0;
   if (moving) { want.normalize(); const ty = Math.atan2(want.x, want.z); let d = ty - E.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); E.yaw += d * (1 - Math.exp(-8 * dt)); }
   const inPondE = Math.hypot(E.p.x - POND.x, E.p.z - POND.y) < POND_R, inMudE = Math.hypot(E.p.x - MUD.x, E.p.z - MUD.y) < MUD_R + 0.3;
@@ -951,9 +996,9 @@ function frame() {
   if (E.v > 1.2 && (iz !== 0 || ix !== 0 || E.target)) { let d = E.yaw - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!(iz > 0 && ix === 0)) camYaw += d * (1 - Math.exp(-1.6 * dt)); }
   const back = V3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
   const camT = V3(E.p.x + back.x * 6.5, E.g.position.y + 3.4, E.p.z + back.z * 6.5);
-  if (!started) camT.set(FARM.x + Math.sin(t * 0.12) * 22 + 8, 10, FARM.y + Math.cos(t * 0.12) * 22 + 8);
+  if (!started) camT.set(FARM.x + 6 + Math.sin(t * 0.08) * 14, 5.5, FARM.y + 6 + Math.cos(t * 0.08) * 14);
   camPos.x = damp(camPos.x, camT.x, 2.2, dt); camPos.y = damp(camPos.y, Math.max(camT.y, height(camPos.x, camPos.z) + 2), 2.2, dt); camPos.z = damp(camPos.z, camT.z, 2.2, dt);
-  const lookT = started ? V3(E.p.x, E.g.position.y + 0.9, E.p.z) : V3(FARM.x, 1, FARM.y);
+  const lookT = started ? V3(E.p.x, E.g.position.y + 0.9, E.p.z) : V3(FARM.x + 4, 1.2, FARM.y + 4);
   camLook.lerp(lookT, 1 - Math.exp(-6 * dt)); camera.position.copy(camPos); camera.lookAt(camLook);
   // fade the barn when it blocks the view of the piggy
   { let block = inBarn(E.p.x, E.p.z) || (Math.abs(camPos.x - BARN.x) < BW / 2 + 0.5 && Math.abs(camPos.z - BARN.y) < BD / 2 + 0.5);
@@ -967,13 +1012,23 @@ function frame() {
 }
 frame();
 
+// intro setup: scarf colour + name (remembered on this laptop)
+let myName = 'Pinky';
+{ const cols = [0xff3b5c, 0x2a9df4, 0xffc21a, 0x2ecc71, 0xa66cff], sw = document.getElementById('swatches'), nm = document.getElementById('pname');
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('puddlepark') || '{}'); } catch (e) {}
+  if (saved.name) nm.value = saved.name; let pick = saved.col ?? cols[0];
+  cols.forEach(c => { const b = document.createElement('button'); b.style.background = '#' + c.toString(16).padStart(6, '0'); b.setAttribute('aria-label', 'Scarf colour'); b.setAttribute('aria-pressed', c === pick);
+    b.onclick = () => { pick = c; E.scarfMat.color.setHex(c); sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; sw.appendChild(b); });
+  E.scarfMat.color.setHex(pick);
+  document.getElementById('play').addEventListener('click', () => { myName = (nm.value.trim() || 'Pinky'); try { localStorage.setItem('puddlepark', JSON.stringify({name: myName, col: pick})); } catch (e) {} }, {capture: true});
+  nm.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') document.getElementById('play').click(); }); }
 document.getElementById('play').onclick = () => {
   initAudio(); loadClips(); started = true; const s = document.getElementById('start'); s.style.opacity = 0; setTimeout(() => s.remove(), 650);
-  SND.oink(1); say(E, 'OINK OINK!', 'Hello farm friends!', 3);
+  SND.oink(1); say(E, 'OINK OINK!', 'Hi! I\'m ' + myName + '!', 3);
   setTimeout(() => herd.forEach((h, i) => setTimeout(() => { SND.oink(h.pitch, h.p); }, i * 250)), 900);
   setTimeout(() => { const h = document.getElementById('hint'); h.style.transition = 'opacity 1s'; h.style.opacity = 0; }, 14000);
 };
-window.GAME = {E, W, herd, vehicles, setMode, openChat, answer, get started() { return started; }};
+window.GAME = {sim(n) { for (let i = 0; i < n; i++) { elapsed += 1 / 30; updateHerd(1 / 30, elapsed); } }, E, W, herd, vehicles, setMode, openChat, answer, get started() { return started; }};
 </script>
 </body>
 </html>
