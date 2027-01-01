@@ -1,0 +1,7 @@
+All sounds are CC0 (public domain) clips from the ESC-50 dataset (github.com/karolpiczak/ESC-50), originally from freesound.org:
+Pigs: felix.blume (208757, 158746), TheAcidRomance (260640)
+Water splashes: Adam_N (164592-164595)
+Car horns: genel (178402), krissyeliot (125520)
+Truck engine: ibirdfilm (128160)
+Rain: Walter_Odington (26222)
+Thunder: chrscrwfrd18 (156993), raoul_slayer (101296)
